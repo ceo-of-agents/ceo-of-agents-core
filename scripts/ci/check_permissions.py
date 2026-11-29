@@ -20,6 +20,12 @@ it, generates the rules for fixture orgs, and checks:
   fixture, no rule is in both `allow` and `ask`, and no generated `allow` rule
   matches a `deny` rule;
 - the push-current rules are exact (no wildcard);
+- the push-clone rules (`git -C <path> push ...`, one pair per clone path, written to
+  .claude/settings.local.json): exact, allowed for an unprotected clone when the gate is
+  free or notice, asked for a protected or unregistered one and whenever the gate is ok,
+  regenerated without touching other entries (a worktree rule of the CEO's own stays); a
+  wildcard path is never allowed, while the deny baseline may carry wildcard paths for the
+  `git -C` forms of force, delete and default-branch pushes;
 - the deny baseline is in every generated `deny` (in `ask` instead, and not in
   `deny`, with `gates.destructive: ask`); real command spellings are refused,
   asked or allowed as the section "Never, in any mode" says;
@@ -30,7 +36,9 @@ it, generates the rules for fixture orgs, and checks:
   nothing.
 
 Run with `--render <org.yaml> [<settings.json>]` to print the merged settings
-file for an hq, without writing anything (used for dry runs).
+file for an hq, without writing anything (used for dry runs), or with
+`--render-local <org.yaml> <accounts.local.yaml> [<settings.local.json>]` for the
+local settings file with the push-clone rules.
 Needs PyYAML.
 """
 import copy
@@ -76,6 +84,12 @@ GH_READ = {
     "workflow": {"list", "view"}, "label": {"list"}, "search": None,
     "project": {"view", "list", "item-list", "field-list"},
 }
+
+
+# push-clone (section "Clone pushes"): exact rules per clone path, written to
+# .claude/settings.local.json. `<path>` is an absolute path without a space or a `*`.
+CLONE_PUSH = ["Bash(git -C <path> push origin HEAD)", "Bash(git -C <path> push -u origin HEAD)"]
+CLONE_RULE = re.compile(r"^Bash\(git -C (/[^\s*()]+) push (?:-u )?origin HEAD\)$")
 
 
 def load_groups():
@@ -264,6 +278,70 @@ def has_protected(org):
     return any(r.get("protected") is True for r in (org.get("repos") or []))
 
 
+def clone_protected(org, slug):
+    """Whether a clone's repo counts as protected: its item in `repos:`, else a matching
+    owner pattern `owner/*`, else (unregistered) protected."""
+    repos = org.get("repos") or []
+    for r in repos:
+        if r["slug"] == slug:
+            return r.get("protected", True) is not False
+    for r in repos:
+        if r["slug"].endswith("/*") and slug.startswith(r["slug"][:-1]):
+            return r.get("protected", True) is not False
+    return True
+
+
+def clone_path(path):
+    """The absolute path as the rules write it (no trailing slash), or None when the clone gets no rule."""
+    if not isinstance(path, str):
+        return None
+    path = path.rstrip("/")
+    if not re.match(r"^/[^\s*()]+$", path):
+        return None
+    return path
+
+
+def clone_rules(org, repo_paths, groups):
+    """(allow, ask) of the push-clone group for `repo_paths` (slug -> path or None), for
+    .claude/settings.local.json."""
+    g = next(x for x in groups if x["name"] == "push-clone")
+    tier = tier_of(g["actions"], org["gates"])
+    allow, ask = [], []
+    for slug, raw in (repo_paths or {}).items():
+        path = clone_path(raw)
+        if path is None:
+            continue
+        rules = [r.replace("<path>", path) for r in g["rules"]]
+        if g["when_free"] == "allow" and tier in ("free", "notice") and not clone_protected(org, slug):
+            allow += rules
+        else:
+            ask += rules
+    return dedupe(allow), dedupe(ask)
+
+
+def merge_local(settings, org, repo_paths, groups):
+    """settings.local.json with the push-clone rules rewritten: only rules of exactly the
+    push-clone forms for a path in `repo_paths` are removed; every other entry stays."""
+    allow, ask = clone_rules(org, repo_paths, groups)
+    managed = {clone_path(p) for p in (repo_paths or {}).values()} - {None}
+    out = copy.deepcopy(settings)
+    perms = out.setdefault("permissions", {})
+    for key, new in (("allow", allow), ("ask", ask)):
+        kept = []
+        for r in perms.get(key, []):
+            m = CLONE_RULE.match(r)
+            if not (m and m.group(1) in managed) or r in new:
+                kept.append(r)
+        kept += [r for r in new if r not in kept]
+        if kept:
+            perms[key] = kept
+        else:
+            perms.pop(key, None)
+    if not perms:
+        out.pop("permissions")
+    return out
+
+
 def hq_target(g, org, tier):
     """Where the rules of an hq group go: "allow", "ask" or None (nowhere)."""
     # A push cannot be told apart by repo, so an org with a protected repo is asked on every push.
@@ -419,6 +497,22 @@ ORGS = (("default", DEFAULT_ORG), ("own-repos", OWN_REPOS_ORG), ("merge-notice",
         ("all-free", ALL_FREE_ORG), ("destructive-ask", ASK_BASELINE_ORG))
 
 PUSH_CURRENT = ["Bash(git push origin HEAD)", "Bash(git push -u origin HEAD)"]
+
+# Clone paths of the example orgs: an unprotected clone, a protected one, one of a repo that is
+# not registered (counts as protected), one not cloned here, and paths that get no rule.
+REPO_PATHS = {
+    "acme/app": "/Users/me/code/acme-app/",
+    "partner/site": "/Users/me/code/partner-site",
+    "other/lib": "/Users/me/code/other-lib",
+    "acme/hq": None,
+    "acme/rel": "code/relative",
+    "acme/spaced": "/Users/me/my code/spaced",
+}
+APP, SITE, LIB = "/Users/me/code/acme-app", "/Users/me/code/partner-site", "/Users/me/code/other-lib"
+
+
+def pair(path):
+    return [r.replace("<path>", path) for r in CLONE_PUSH]
 RESET_ASK = ["Bash(git reset --hard*)", "Bash(git reset * --hard*)"]
 
 # Real spellings, and what Claude Code must do with each (deny > ask > allow).
@@ -430,6 +524,16 @@ DENY_COMMANDS = [
     "git -C repo push --force", "git -c a=b push -f origin x", "git -C repo push origin --delete x",
     "git push origin ':x'", 'git push origin ":x"',
     "git -C /x push origin :x", "git -C /x push origin ':x'", 'git -c a=b push origin ":x"',
+    # the git -C forms (clone pushes): force, delete, mirror, prune, default branch
+    f"git -C {APP} push --force", f"git -C {APP} push -u origin HEAD --force", f"git -C {APP} push --force-with-lease origin x",
+    f"git -C {APP} push -f", f"git -C {APP} push origin -f", f"git -C {APP} push origin +HEAD",
+    f"git -C {APP} push --delete origin x", f"git -C {APP} push origin --delete x", f"git -C {APP} push -d origin x",
+    f"git -C {APP} push origin -d x", f"git -C {APP} push origin :x", f"git -C {APP} push origin ':x'",
+    f'git -C {APP} push origin ":x"', f"git -C {APP} push --mirror", f"git -C {APP} push origin --prune",
+    f"git -C {APP} push origin main", f"git -C {APP} push origin master", f"git -C {APP} push origin HEAD:main",
+    f"git -C {APP} push origin HEAD:master", f"git -C {APP} push -u origin main", f"git -C {APP} push -u origin master",
+    f"git -C {APP} push -u origin HEAD:main", f"git -C {APP} push -u origin HEAD:master",
+    f"git -C {SITE} push origin main", f"git -C {LIB} push --force",
     "git filter-branch --tree-filter x", "git filter-repo --path x", "git reflog expire --all",
     "git reflog delete HEAD@{1}", "git clean -fdx", "git clean -f", "git clean -n -fd", "git clean --force",
     "gh repo delete acme/app --yes", "gh release delete v1", "gh release delete-asset v1 a.zip",
@@ -516,7 +620,8 @@ def check(groups, retired):
                  "Bash(git diff:*)", "Bash(git push *)", "Bash(git *)", "Bash(git remote:*)",
                  "Bash(gh issue create -R acme/app *)", "Bash(gh issue comment:*)", "Bash(gh api *)",
                  "Bash(gh auth status *)", "Bash(gh project item-add 3 --owner acme *)", "Bash(gh pr merge *)",
-                 "Bash(gh pr merge -R acme/app *)", "Bash(git push origin *)", "Bash(gh api repos/x *)"):
+                 "Bash(gh pr merge -R acme/app *)", "Bash(git push origin *)", "Bash(gh api repos/x *)",
+                 "Bash(git -C * push -u origin HEAD)", "Bash(git -C * push *)", "Bash(git -C /x/* push -u origin HEAD)"):
         if not risk(rule):
             errors.append(f"detector: does not flag {rule}")
     for rule in ("Bash(gh pr merge *)", "Bash(gh pr merge -R acme/* *)", "Bash(gh pr merge -R * *)",
@@ -527,7 +632,9 @@ def check(groups, retired):
                  "Bash(shellcheck *)", "Bash(git rev-list --count HEAD)", "Bash(git commit *)", "Bash(git add:*)",
                  "Bash(git remote add *)", "Bash(git -C /x status)", "Bash(gh auth status)",
                  "Bash(gh search issues *)", "Bash(gh project item-list:*)", "Bash(mkdir *)",
-                 "Bash(git push)", "Bash(git push -u origin HEAD)"):
+                 "Bash(git push)", "Bash(git push -u origin HEAD)",
+                 "Bash(git -C /Users/me/code/acme-app push -u origin HEAD)",
+                 "Bash(git -C /Users/me/code/acme-app push origin HEAD)"):
         if risk(rule):
             errors.append(f"detector: flags {rule}")
     for rule in ("Bash(gh api *)", "Bash(gh pr merge -R acme/app *)", "Bash(gh pr merge -R acme/my_app.io-2 *)"):
@@ -569,7 +676,7 @@ def check(groups, retired):
         for a in g["actions"]:
             if a not in actions:
                 errors.append(f"group {g['name']}: unknown action id {a}")
-        if g["scope"] not in ("hq", "repo", "tracker"):
+        if g["scope"] not in ("hq", "repo", "tracker", "clone"):
             errors.append(f"group {g['name']}: unknown scope {g['scope']}")
         for r in g["rules"]:
             if not RULE_FORM.match(r) or r.count("(") != r.count(")"):
@@ -591,14 +698,20 @@ def check(groups, retired):
         errors.append("push-current: expected actions hq-commit, push-non-deploy-branch, marked allow")
     if "Bash(git push *)" in table:
         errors.append("the table still has Bash(git push *)")
+    # push-clone: exact forms with a <path>, allow, clone scope; no wildcard ever in an allow rule
+    clone = [g for g in groups if g["name"] == "push-clone"]
+    if len(clone) != 1 or clone[0]["rules"] != CLONE_PUSH or any("*" in r for r in clone[0]["rules"]):
+        errors.append(f"push-clone rules are not exactly {CLONE_PUSH}")
+    elif clone[0]["when_free"] != "allow" or clone[0]["actions"] != ["push-non-deploy-branch"] or clone[0]["scope"] != "clone":
+        errors.append("push-clone: expected scope clone, action push-non-deploy-branch, marked allow")
     # merge: repo scope, marked allow; guards always with it
     if guards_of("Bash(gh pr merge -R <slug> *)") and [g["rules"] for g in groups if g["name"] == "merge-guards"] != [MERGE_GUARDS]:
         errors.append(f"merge-guards rules are not exactly {MERGE_GUARDS}")
     if [g["rules"] for g in groups if g["name"] == "github-api-write"] != [API_GUARDS]:
         errors.append(f"github-api-write rules are not exactly {API_GUARDS}")
     # deny baseline: the rules of the design must be there
-    if len(base) != 35:
-        errors.append(f"deny baseline: expected 35 rules, got {len(base)}")
+    if len(base) != 55:
+        errors.append(f"deny baseline: expected 55 rules, got {len(base)}")
     if any("-*f*" in r and "clean" not in r for r in base):
         errors.append("deny baseline: a -*f* rule would match `git push -u origin feature`")
     if "removed from `ask` only" not in DOC.read_text(encoding="utf-8"):
@@ -611,7 +724,15 @@ def check(groups, retired):
                  "Bash(git push *--mirror*)", "Bash(git push *--prune*)", "Bash(git filter-branch*)",
                  "Bash(git filter-repo*)", "Bash(git reflog expire*)", "Bash(git reflog delete*)",
                  "Bash(git clean *-*f*)", "Bash(git clean *--force*)", "Bash(gh repo delete*)",
-                 "Bash(gh release delete*)"):
+                 "Bash(gh release delete*)",
+                 "Bash(git -C * push *--force*)", "Bash(git -C * push -f*)", "Bash(git -C * push * -f*)",
+                 "Bash(git -C * push * +*)", "Bash(git -C * push *--delete*)", "Bash(git -C * push -d*)",
+                 "Bash(git -C * push * -d*)", "Bash(git -C * push * :**)", "Bash(git -C * push * ':**)",
+                 'Bash(git -C * push * ":**)', "Bash(git -C * push *--mirror*)", "Bash(git -C * push *--prune*)",
+                 "Bash(git -C * push origin main)", "Bash(git -C * push origin master)",
+                 "Bash(git -C * push origin HEAD:main)", "Bash(git -C * push origin HEAD:master)",
+                 "Bash(git -C * push -u origin main)", "Bash(git -C * push -u origin master)",
+                 "Bash(git -C * push -u origin HEAD:main)", "Bash(git -C * push -u origin HEAD:master)"):
         if must not in base:
             errors.append(f"deny baseline lacks {must}")
     if len([r for r in base if r.startswith("Bash(gh api ")]) != 8:
@@ -703,6 +824,76 @@ def check(groups, retired):
             errors.append(f"{label}: merge is ok but Bash(gh pr merge *) is not in ask")
         if any(r.startswith("Bash(gh pr merge -R") and r.endswith("/*)") for r in allow):
             errors.append(f"{label}: an owner pattern is allowed for merge")
+
+    # Clone pushes (settings.local.json): per org, rules and real spellings
+    for label, org in ORGS:
+        allow, ask, deny = generate(org, groups)
+        c_allow, c_ask = clone_rules(org, REPO_PATHS, groups)
+        tier = tier_of(["push-non-deploy-branch"], org["gates"])
+        free = tier in ("free", "notice")
+        want_allow = pair(APP) if free else []
+        want_ask = (pair(SITE) + pair(LIB)) if free else pair(APP) + pair(SITE) + pair(LIB)
+        diff_lists(errors, f"{label} clone allow", c_allow, want_allow)
+        diff_lists(errors, f"{label} clone ask", c_ask, want_ask)
+        for rule in c_allow + c_ask:
+            if "*" in rule or not CLONE_RULE.match(rule):
+                errors.append(f"{label}: clone rule is not exact: {rule}")
+        for rule in c_allow:
+            if risk(rule):
+                errors.append(f"{label}: clone allow rule is flagged ({risk(rule)}): {rule}")
+            for r, rx in deny_res:
+                if rx.match(rule[5:-1]):
+                    errors.append(f"{label}: clone allow rule {rule} matches deny rule {r}")
+        for rule in c_ask:
+            for r, rx in deny_res:
+                if rx.match(rule[5:-1]):
+                    errors.append(f"{label}: clone ask rule {rule} matches deny rule {r}")
+        all_allow, all_ask = allow + c_allow, ask + c_ask
+        for path, want in ((APP, "allow" if free else "ask"), (SITE, "ask"), (LIB, "ask")):
+            for c in ("git -C %s push -u origin HEAD" % path, "git -C %s push origin HEAD" % path):
+                got = verdict(c, all_allow, all_ask, deny)
+                if got != want:
+                    errors.append(f"{label}: {c!r} is {got}, expected {want}")
+        # not covered: a worktree, a git option, another form, a path with a space, a relative path
+        for c in ("git -C /Users/me/code/acme-app-wt push -u origin HEAD", "git -C /Users/me/code/acme-app/sub push -u origin HEAD",
+                  "git -c core.sshCommand=x -C %s push -u origin HEAD" % APP, "git -C %s push -u origin feature" % APP,
+                  "git -C %s push origin HEAD:other" % APP, "git -C %s push" % APP, "git -C %s push -u origin HEAD && ls" % APP,
+                  "git -C /Users/me/my code/spaced push -u origin HEAD", "git -C code/relative push -u origin HEAD",
+                  "git -C %s push --tags" % APP):
+            got = verdict(c, all_allow, all_ask, deny)
+            if got != "default":
+                errors.append(f"{label}: {c!r} is {got}, expected default (no rule)")
+
+    # merge_local: rewrites only the push-clone rules of paths in repo_paths
+    own = ["Bash(my own local)", "Bash(git -C /Users/me/code/acme-app-wt push -u origin HEAD)",
+           "Bash(git -C /Users/me/code/gone push origin HEAD)"]
+    local_before = {"enableAllProjectMcpServers": False,
+                    "permissions": {"allow": own + pair(SITE) + ["Bash(git -C /Users/me/code/acme-app push origin HEAD)"],
+                                    "ask": ["Bash(my own ask)"] + pair(APP), "deny": ["Bash(my own deny)"]}}
+    first = merge_local(local_before, DEFAULT_ORG, REPO_PATHS, groups)
+    if merge_local(first, DEFAULT_ORG, REPO_PATHS, groups) != first:
+        errors.append("merge_local is not idempotent")
+    lp = first["permissions"]
+    if first.get("enableAllProjectMcpServers") is not False or lp.get("deny") != ["Bash(my own deny)"]:
+        errors.append("merge_local changed another key or the deny list")
+    if any(r not in lp["allow"] for r in own) or "Bash(my own ask)" not in lp["ask"]:
+        errors.append("merge_local dropped an entry that is not a push-clone rule of a path in repo_paths")
+    if lp["allow"].count(pair(APP)[0]) != 1 or any(r in lp["ask"] for r in pair(APP)) or any(r not in lp["ask"] for r in pair(SITE) + pair(LIB)) \
+            or any(r in lp["allow"] for r in pair(SITE) + pair(LIB)) or any(r not in lp["allow"] for r in pair(APP)):
+        errors.append(f"merge_local did not move the clone rules to allow/ask: {lp}")
+    protected_app = copy.deepcopy(DEFAULT_ORG)
+    protected_app["repos"][0]["protected"] = True
+    moved = merge_local(first, protected_app, REPO_PATHS, groups)["permissions"]
+    if any(r in moved["allow"] for r in pair(APP)) or any(r not in moved["ask"] for r in pair(APP)):
+        errors.append("merge_local: protecting a repo did not move its clone rules to ask")
+    strict_local = merge_local(first, STRICT_ORG, REPO_PATHS, groups)["permissions"]
+    if any(CLONE_RULE.match(r) and CLONE_RULE.match(r).group(1) in (APP, SITE, LIB) for r in strict_local["allow"]):
+        errors.append("merge_local: with push in ok a clone rule is still in allow")
+    emptied = merge_local({"permissions": {"allow": pair(APP)}}, DEFAULT_ORG, {"acme/app": None}, groups)
+    if emptied != {"permissions": {"allow": pair(APP)}}:
+        errors.append("merge_local touched a rule when the path is no longer in repo_paths")
+    if merge_local({}, DEFAULT_ORG, {}, groups) != {}:
+        errors.append("merge_local wrote a file for no clone path")
 
     # Examples
     want_lists = examples(groups)
@@ -820,6 +1011,12 @@ def main(argv):
         org = yaml.safe_load(Path(argv[1]).read_text(encoding="utf-8"))
         settings = json.loads(Path(argv[2]).read_text(encoding="utf-8")) if len(argv) > 2 and Path(argv[2]).exists() else {}
         print(json.dumps(merge(settings, org, groups, retired), indent=2, ensure_ascii=False))
+        return 0
+    if len(argv) >= 3 and argv[0] == "--render-local":
+        org = yaml.safe_load(Path(argv[1]).read_text(encoding="utf-8"))
+        accounts = yaml.safe_load(Path(argv[2]).read_text(encoding="utf-8")) or {}
+        settings = json.loads(Path(argv[3]).read_text(encoding="utf-8")) if len(argv) > 3 and Path(argv[3]).exists() else {}
+        print(json.dumps(merge_local(settings, org, accounts.get("repo_paths") or {}, groups), indent=2, ensure_ascii=False))
         return 0
     errors = check(groups, retired)
     for error in errors:
