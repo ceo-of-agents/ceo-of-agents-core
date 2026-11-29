@@ -81,6 +81,7 @@ There is no `agents/` dir: Claude Code auto-registers every `.md` under a plugin
     decision-queue.md           open decision cards
     todo.md                     optional: tasks the CEO owns (T codes), not in the boot set
     ceo-voice.md                optional: the CEO's voice for drafts under their name, not in the boot set
+    icon.png                    optional: square PNG org icon, set by the desktop app or by hand (the app shows the org's initials when missing); binary, committed like any hq change, never read at session start, not in the boot set
     briefs/                     dated briefs
   decisions/README.md           index of decision records
   decisions/NNNN-<slug>.md      numbered decision records
