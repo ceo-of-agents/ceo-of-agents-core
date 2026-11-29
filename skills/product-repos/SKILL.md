@@ -29,7 +29,7 @@ The registry is a list of facts, not a decision: no decision card and no new rec
 
 ## Protected repos
 
-A repo with `protected: true` gets no write from any agent without the CEO's explicit OK (see "Approval gates" in `CLAUDE.md`). The flag changes only on the CEO's word: "free <repo>" sets it to `false`, "protect <repo>" sets it to `true`; confirm in one line, write the permission rules in `.claude/settings.json` again (`${CLAUDE_PLUGIN_ROOT}/gates/permissions.md`, section "Write the rules") and commit both with notice. The hq is never protected.
+A repo with `protected: true` gets no write from any agent without the CEO's explicit OK (see "Approval gates" in `CLAUDE.md`). The flag changes only on the CEO's word: "free <repo>" sets it to `false`, "protect <repo>" sets it to `true`; confirm in one line, write the permission rules again (`${CLAUDE_PLUGIN_ROOT}/gates/permissions.md`, section "Write the rules": `.claude/settings.json`, and the clone-push rules in `.claude/settings.local.json`) and commit the tracked files with notice. The hq is never protected.
 
 Owner patterns, only when the CEO asks for one (never propose it): an item with slug `<owner>/*` covers every repo of that owner that has no item of its own, with one `protected` value for all of them; an exact item for a repo of that owner is the exception and wins over the pattern. A pattern item has `issues_home: false`, no `planned` key and no clone path; for `visibility` take the CEO's answer for that owner's repos, and `public` when they are mixed or the CEO is not sure.
 
@@ -46,6 +46,10 @@ Ask once per computer for each registered repo other than the hq that is not pla
 - Never ask about folders while the hq is the only repo.
 
 Write the answers to `repo_paths:` in that file, creating it if missing (each slug maps to a path, or to `null` when not cloned here; then agents reach it with `gh -R <slug>` only). Never commit `accounts.local.yaml`.
+
+Then write the push rules for the clones into `.claude/settings.local.json` (`${CLAUDE_PLUGIN_ROOT}/gates/permissions.md`, section "Clone pushes"): one `git -C <path> push` rule pair per clone path, to `allow` for a repo that is not protected and to `ask` for a protected or unregistered one. Do this whenever `repo_paths` or the `protected` flag changes, and never commit that file. Say in one line that pushes from a worktree outside `repo_paths` ask; a CEO who wants one free adds the exact rule to that file, and a department never does.
+
+A department pushes from a clone with one bare command, `git -C <absolute clone path> push -u origin HEAD`, run while the branch is checked out in that clone: no `cd`, no pipe, no `&&`, no explicit branch name. Put this in every brief that has a department push a branch.
 
 ## Tools
 
