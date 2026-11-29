@@ -1,6 +1,6 @@
 ---
 name: product-repos
-description: Keep the product repos registry and the roadmap board of a ceo-of-agents hq. Registers a repo or a GitHub Project board in org.yaml, handles repos that do not exist yet, asks for local clone paths on this computer, and holds the gh rules. Use when the CEO names a new repo or board, when a planned repo may now exist, when a clone path is missing, or before the first gh call of a session.
+description: Keep the product repos registry and the roadmap board of a ceo-of-agents hq. Registers a repo or a GitHub Project board in org.yaml, handles repos that do not exist yet, asks for local clone paths on this computer, and holds the gh rules and the roadmap rules. Use when the CEO names a new repo or board, when a planned repo may now exist, when a clone path is missing, or before the first gh call of a session.
 user-invocable: false
 allowed-tools: Read Grep Glob Edit Write Bash(git remote) Bash(git remote -v) Bash(git status:*) Bash(git add:*) Bash(git commit:*) Bash(ls:*) Bash(date:*) Bash(gh auth status) Bash(gh repo view:*) Bash(gh project view:*) Bash(gh project field-list:*)
 ---
@@ -46,6 +46,13 @@ Ask once per computer for each registered repo other than the hq that is not pla
 - Never ask about folders while the hq is the only repo.
 
 Write the answers to `repo_paths:` in that file, creating it if missing (each slug maps to a path, or to `null` when not cloned here; then agents reach it with `gh -R <slug>` only). Never commit `accounts.local.yaml`.
+
+## Roadmap rules
+
+The rules of "Product repos and roadmap" in the hq's `CLAUDE.md` that are held here. While `repos` is `[]` and `tracker` is `none`, they do not apply.
+
+- **The roadmap stays current.** Every change checks and updates the tracker and its issues: when work is asked, starts, ships or is dropped, when a decision is recorded, when a PR opens or merges. Each piece of work has an issue in the repo it touches (cross-cutting work: in the issues home), the issue is on the tracker, its `status_field` matches reality, and stale issues are closed with a one-line note. With `tracker: none`, keep the issues current and skip the Project steps.
+- **Tracking writes are free** on a repo that is not protected (see Approval gates). Creating, editing and closing issues, adding Project items and setting their fields, labels, milestones and comments are free (`issues-and-labels`, `comments`): do them and mention them in one line (with a non-technical CEO, not at all: see How to talk to the CEO). Changing a Project's or a repo's settings, including its built-in workflows, is `org-or-repo-settings`.
 
 ## Tools
 

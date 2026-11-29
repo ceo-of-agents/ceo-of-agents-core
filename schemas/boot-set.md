@@ -8,7 +8,7 @@ Every budget is in bytes, as `wc -c` counts them; the KiB figure (1 KiB = 1,024 
 
 | File | Budget | What keeps it small |
 |---|---|---|
-| `CLAUDE.md` | 24 KiB (24,576 bytes) | Identity, gates, house rules and the map only; procedures live in plugin skills loaded on demand. A fresh render is 16 to 22 KiB, depending on purpose, departments and repos |
+| `CLAUDE.md` | 24 KiB (24,576 bytes) | Identity, gates, house rules and the map only; procedures live in plugin skills loaded on demand, and rules needed only on demand (documents, spawning limits, skills, plain words) live in `operating-model.md`, which is not a boot file. A fresh render is 16 to 22 KiB, depending on purpose, departments and repos |
 | `org.yaml` | 6 KiB (6,144 bytes) | Facts only; no prose |
 | `company/vision.md` | 4 KiB (4,096 bytes) | Stable; changes only through a decision record |
 | `company/strategy.md` | 4 KiB (4,096 bytes) | The stage and a short current focus |
