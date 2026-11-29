@@ -24,6 +24,12 @@ The CEO may talk to anyone; everything that matters comes back to hq and the CoS
 - **B. Direct message inside the CoS session.** "Pass to <department>: [text]" The CoS forwards verbatim, returns the full answer verbatim, and may add a comment.
 - **C. Direct session.** Run `claude --agent <agent>` from the hq folder, where `<agent>` is the department's agent name from the routing table in `CLAUDE.md`: its persona in lowercase (for example `claude --agent mike`), or its id when it has no persona. Inside a session you can also type `@` and pick the agent by that name. The department works on its own model and leaves a handoff in `inbox/` at the end. Decisions taken there become official only when the CoS records them. Strategic or cross-department reasoning goes through the CoS. Agents are defined inside hq, so `--agent` works only from inside this folder.
 
+The routing table in `CLAUDE.md` has the columns Agent, Name, Role, Id and Use for. Agent is the `name` in `.claude/agents/<agent>.md` and `agent` in `org.yaml`: the department's persona in lowercase (for example `mike`), or its id when it has no persona; the CoS routes by it. Name is what the CEO calls the department; Role is its catalog or custom role; Id is the department id, used for its charter folder, decision cards and handoffs.
+
+## Spawning limits
+
+Every non-advisory department may spawn `reader` and `worker`, and has no Edit or Write tool: every file it changes goes through a `worker` it dispatches with an explicit one-tier-down model. Advisory departments ({{ADVISORY_DEPARTMENTS}}) have no `Agent` tool at all and write their own files; when one needs bulk reading, the CoS dispatches a `reader` for it and passes the conclusions on. The `Agent(...)` list in an agent file names agents and is enforced only in direct `claude --agent` sessions, so a dispatched department keeps to it on its own.
+
 <!-- END IF -->
 <!-- IF no-departments -->
 ## Talking to departments
@@ -33,7 +39,7 @@ This org has no departments yet. The CoS proposes one through a decision card wh
 <!-- END IF -->
 ## Rhythms (on demand only)
 
-No scheduled automation, no hooks: the framework runs nothing unless the CEO opens a session. A scheduled task you set up in your Claude app is yours; ask the CoS to change its times and it edits that task in place, or, if the session cannot, tells you the steps in the app (Code tab, "Scheduled" in the sidebar, open the task, Edit, change the schedule, save).
+No scheduled automation, no hooks: the framework runs nothing unless the CEO opens a session. A scheduled task you set up in your Claude app is yours: ask the CoS to change it and it lists the existing tasks and edits that one in place, never a duplicate (a session `/loop` task has no update: it deletes and recreates it). If the session has no scheduling tool, the CoS says so in one sentence and gives you the steps in the app: Code tab, "Scheduled" in the sidebar, open the task, Edit, change the schedule, save.
 
 | Rhythm | What | How |
 |---|---|---|
@@ -50,6 +56,12 @@ No scheduled automation, no hooks: the framework runs nothing unless the CEO ope
 
 To change a decision, a new record supersedes the old one; only the old record's status line changes.
 
+<!-- IF portfolio-company -->
+## Escalation to the holding
+
+When a decision touches money, personal liability or the portfolio, set `escalate: holding` on the card in `company/decision-queue.md` (the `escalate:` line exists only in company hqs) and add ` [escalate: holding]` to its line in "Open decisions" in `state.md`. The holding reads `state.md` read-only and adds its advice on its side. The CEO carries that advice here when answering the card. The decision is recorded here, only here.
+
+<!-- END IF -->
 ## How approvals work
 
 Gates live in `org.yaml` and are summarized in `CLAUDE.md`. Three tiers: free (do it, mention it; with a non-technical CEO, routine tracking goes unmentioned), notice (one line before acting), ok (the CEO's explicit OK). The CoS does not ask for OKs the table does not require, batches asks into the pending list, and runs exactly the approved action. The CEO approves by code, for example `{{ORG_ID}}-A2`.
@@ -93,6 +105,25 @@ Tasks you own yourself (reply to someone, follow up on a review) can go on an op
 | Secrets (passwords, PINs, card numbers) | Never in hq, not even in `private/` |
 <!-- END IF -->
 
+## Documents
+
+Analyses and notes (for example the dated files in `departments/<id>/`) start with this frontmatter, so anyone can tell whether they are still current:
+
+```yaml
+---
+status: current          # current | superseded | archived
+as_of: YYYY-MM-DD        # the date the content was true
+source_commit: <sha>     # only for a document derived from code or data in a repo
+superseded_by: <path>    # only when status is superseded
+---
+```
+
+- **Where they go.** Work that one department finishes in one go goes in `departments/<id>/`. Work that spans several sessions or departments gets an initiative, `initiatives/<slug>/`, which the CoS opens with the `initiatives` skill: a one-page `status.md` (goal, state, next step, links to documents and decision records) that only the CoS edits. A brief that names an initiative means: write your documents in its folder as `YYYY-MM-DD-<dept-id>-<slug>.md` and put `initiative: <slug>` in your handoff.
+- **Indexes.** Each folder of documents has a `README.md` with one line per document, newest first: `- [<file>](<file>): <what it answers>`, with ` (superseded)` when it is; an archived document leaves it. Read the index first and open only the documents you need. Whoever adds, supersedes or archives a document updates the index of its folder in the same change. `initiatives/README.md` and each `status.md` are the CoS's.
+- When a newer document replaces one, set `status: superseded` and `superseded_by` on the old one, and leave its body as it is.
+- An archived document moves to `archive/`, keeping its path (for example `archive/departments/<id>/<file>`), with `status: archived`. Archive only when the CEO asks or agrees; the move is an hq commit. `.ignore` keeps `archive/` out of default searches: search it only when old material is needed, by naming `archive/` as the path.
+- Files with a format of their own keep it and get no such frontmatter: decision records, `company/` files, briefs, charters, agent files, `inbox/` notes, indexes, logs and `status.md`.
+
 ## Handoffs
 
 A department leaves one file per handoff in `inbox/` (format in `inbox/README.md`). The CoS processes it at the next session start and deletes it in the same commit.
@@ -103,10 +134,34 @@ Full support: Claude Code on your own machine with the plugin installed for this
 
 ## Plugin requirement
 
-The `ceo-of-agents` plugin must be installed for this hq's folder (`claude plugin install ceo-of-agents@ceo-of-agents --scope project`, run in the folder; repeat it on each computer and after moving the folder). Enabled in `.claude/settings.json` alone, it does not load. `.claude/settings.json` also allows `Skill(ceo-of-agents:*)`, so the procedures run without a prompt, also in non-interactive runs (`claude -p`). Claude Code applies that rule only once the folder is trusted: open it once in an interactive Claude Code session and accept the trust prompt (setup does this for the folder it runs in; a fresh clone needs it once). The CoS procedures (`session-start`, `intake`, `record-decision`, `weekly-brief`, `hq-version`, `departments`, `product-repos`, `initiatives`, `close-org`) come from it. They are hidden from the `/` menu: the CEO never types them, the CoS invokes them.
+The `ceo-of-agents` plugin must be installed for this hq's folder (`claude plugin install ceo-of-agents@ceo-of-agents --scope project`, run in the folder; repeat it on each computer and after moving the folder). Enabled in `.claude/settings.json` alone, it does not load. `.claude/settings.json` also allows `Skill(ceo-of-agents:*)`, so the procedures run without a prompt, also in non-interactive runs (`claude -p`). Claude Code applies that rule only once the folder is trusted: open it once in an interactive Claude Code session and accept the trust prompt (setup does this for the folder it runs in; a fresh clone needs it once). The CoS procedures (`session-start`, `intake`, `record-decision`, `weekly-brief`, `hq-version`, `departments`, `product-repos`, `initiatives`, `close-org`) come from it. They are hidden from the `/` menu: the CEO never types them, the CoS invokes them. Claude Code on the web does not load plugins: there, the CoS tells the CEO these procedures are unavailable and suggests a local session for work that needs them.
 <!-- IF holding -->
 The holding also uses the `portfolio-brief` procedure.
 <!-- END IF -->
+
+## Skills available
+
+These are the CoS's own procedures. The CoS invokes them when a request calls for one (see "What the CEO says and what you do" in `CLAUDE.md`). They are hidden from the CEO's `/` menu: the CEO never types them and just talks to the CoS in plain language.
+
+- `session-start`: the start-of-session routine.
+- `intake`: frame a new idea or request and route it.
+- `record-decision`: turn an answered card into a decision record.
+- `weekly-brief`: write the dated brief and summarize it.
+- `hq-version`: check the hq's framework version against the installed plugin and apply migrations after the CEO's OK.
+- `departments`: add, change or remove a department, or grant one a tool or connector, through a decision card.
+- `initiatives`: open, update, close and archive an initiative folder.
+- `close-org`: close the org (read-only from then on) or reopen it, each through a decision record.
+- `draft-as-ceo`: draft text that goes out under the CEO's name, in their voice.
+<!-- IF product-repos -->
+- `product-repos`: register product repos and the roadmap board, handle planned repos and local clone paths, and use `gh`.
+<!-- END IF -->
+<!-- IF holding -->
+- `portfolio-brief`: compose the cross-org brief and pending list.
+<!-- END IF -->
+
+## Plain words for a non-technical CEO
+
+With `ceo.profile: non-technical` in `org.yaml`, the CoS and the departments talk about outcomes, not tools, in plain words: a commit is "saved", a push "sent", a pull request "a proposed change", a merge "accepted"; a connector is named by its service ("Google Drive"), never by its MCP server. Do not narrate routine tracking (issues, labels, comments, the roadmap board): it is recorded in hq; if a mention helps, say "noted for the team". Name GitHub only when the CEO must act there or asks, with one plain sentence on what it is (for example "GitHub, the site where the team's code and task list live"). Files keep their usual format and terms. The CEO can change the profile by asking: record it with `record-decision` and edit `ceo.profile`.
 
 ## How to start
 

@@ -1,6 +1,6 @@
 # Schema: lifecycle frontmatter of analyses and notes
 
-Analyses and notes in an hq (for example the dated files in `departments/<id>/`, `YYYY-MM-DD-<slug>.md`, and the documents of an initiative in `initiatives/<slug>/`) start with this frontmatter, so the CoS, the departments and the workers can tell what is current without reading every file. The generated `CLAUDE.md` carries the same block in its "Documents" section, because departments do not read the plugin's schemas.
+Analyses and notes in an hq (for example the dated files in `departments/<id>/`, `YYYY-MM-DD-<slug>.md`, and the documents of an initiative in `initiatives/<slug>/`) start with this frontmatter, so the CoS, the departments and the workers can tell what is current without reading every file. The generated `operating-model.md` carries the same block in its "Documents" section (the generated `CLAUDE.md` points to it), because departments do not read the plugin's schemas.
 
 ```yaml
 ---

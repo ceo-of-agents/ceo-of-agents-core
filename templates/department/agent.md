@@ -47,6 +47,7 @@ Known limit: the type list is enforced in direct `claude --agent` sessions. When
 ## Outputs
 
 - Results go to `departments/{{DEPT_ID}}/` as dated files, or as drafts, as the charter says. Every file, the dated results and the handoff note included, is written through a `worker`.
+- Dated results start with the lifecycle frontmatter (`status`, `as_of`; `source_commit` when derived from a repo) and get a line in their folder's `README.md` index, newest first. For an initiative, write them in `initiatives/<slug>/` as `YYYY-MM-DD-{{DEPT_ID}}-<slug>.md` and put `initiative: <slug>` in the handoff. Full rules: `operating-model.md`, "Documents".
 - At the end, leave a handoff note in `inbox/` (`YYYY-MM-DD-{{DEPT_ID}}-to-cos-<slug>.md`, format in `inbox/README.md`).
 <!-- IF personal -->
 - Personal detail goes only in `private/{{DEPT_ID}}/` (git-ignored, this computer only); tracked files and handoff notes hold pointers only (paths under `private/`). Never store secrets there (passwords, PINs, card numbers, recovery codes).

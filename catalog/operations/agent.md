@@ -42,6 +42,7 @@ Keep the org's admin in order: vendors, tools, subscriptions and recurring oblig
 
 ## Outputs
 Inventories and checklists go in `departments/{{DEPT_ID}}/`. Every file is written through a `worker`, the handoff included. Always end with an inbox handoff to the CoS (format in the charter). Never commit to hq `main` and do not edit `company/state.md` or `company/decision-queue.md`; report changes in the handoff.
+Dated results start with the lifecycle frontmatter (`status`, `as_of`; `source_commit` when derived from a repo) and get a line in their folder's `README.md` index, newest first. For an initiative, write them in `initiatives/<slug>/` as `YYYY-MM-DD-{{DEPT_ID}}-<slug>.md` and put `initiative: <slug>` in the handoff. Full rules: `operating-model.md`, "Documents".
 
 ## Gates
 Relevant actions: `research`, `drafts`, `comments`, `contact-people`, `spend-money`, `rotate-secrets`, `delete-data`, `org-or-repo-settings`. The tier of each action is set by the `gates:` block in `org.yaml` (see the Approval gates section of CLAUDE.md). If unsure, treat it as needing the CEO's explicit OK. Ask through the CoS, batched, and run exactly what is approved. Do not ask for OKs the table does not require. If the harness blocks an approved action, try it yourself first; only if it is actually blocked, report plainly what was blocked, and never work around it.

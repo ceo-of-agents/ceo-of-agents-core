@@ -1,6 +1,6 @@
 ---
 name: product-repos
-description: Keep the product repos registry and the roadmap board of a ceo-of-agents hq. Registers a repo or a GitHub Project board in org.yaml, handles repos that do not exist yet, asks for local clone paths on this computer, and holds the gh rules. Use when the CEO names a new repo or board, when a planned repo may now exist, when a clone path is missing, or before the first gh call of a session.
+description: Keep the product repos registry and the roadmap board of a ceo-of-agents hq. Registers a repo or a GitHub Project board in org.yaml, handles repos that do not exist yet, asks for local clone paths on this computer, and holds the gh rules and the roadmap rules. Use when the CEO names a new repo or board, when a planned repo may now exist, when a clone path is missing, or before the first gh call of a session.
 user-invocable: false
 allowed-tools: Read Grep Glob Edit Write Bash(git remote) Bash(git remote -v) Bash(git status:*) Bash(git add:*) Bash(git commit:*) Bash(ls:*) Bash(date:*) Bash(gh auth status) Bash(gh repo view:*) Bash(gh project view:*) Bash(gh project field-list:*)
 ---
@@ -50,6 +50,13 @@ Write the answers to `repo_paths:` in that file, creating it if missing (each sl
 Then write the push rules for the clones into `.claude/settings.local.json` (`${CLAUDE_PLUGIN_ROOT}/gates/permissions.md`, section "Clone pushes"): one `git -C <path> push` rule pair per clone path, to `allow` for a repo that is not protected and to `ask` for a protected or unregistered one. Do this whenever `repo_paths` or the `protected` flag changes, and never commit that file. Say in one line that pushes from a worktree outside `repo_paths` ask; a CEO who wants one free adds the exact rule to that file, and a department never does.
 
 A department pushes from a clone with one bare command, `git -C <absolute clone path> push -u origin HEAD`, run while the branch is checked out in that clone: no `cd`, no pipe, no `&&`, no explicit branch name. Put this in every brief that has a department push a branch.
+
+## Roadmap rules
+
+The rules of "Product repos and roadmap" in the hq's `CLAUDE.md` that are held here. While `repos` is `[]` and `tracker` is `none`, they do not apply.
+
+- **The roadmap stays current.** Every change checks and updates the tracker and its issues: when work is asked, starts, ships or is dropped, when a decision is recorded, when a PR opens or merges. Each piece of work has an issue in the repo it touches (cross-cutting work: in the issues home), the issue is on the tracker, its `status_field` matches reality, and stale issues are closed with a one-line note. With `tracker: none`, keep the issues current and skip the Project steps.
+- **Tracking writes are free** on a repo that is not protected (see Approval gates). Creating, editing and closing issues, adding Project items and setting their fields, labels, milestones and comments are free (`issues-and-labels`, `comments`): do them and mention them in one line (with a non-technical CEO, not at all: see How to talk to the CEO). Changing a Project's or a repo's settings, including its built-in workflows, is `org-or-repo-settings`.
 
 ## Tools
 
