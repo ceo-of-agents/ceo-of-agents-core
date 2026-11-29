@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.26.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.25.1...v0.26.0) (2026-11-29)
+
+
+### Features
+
+* document the optional org icon file in the hq layout ([#143](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/143)) ([37199ca](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/37199cadbafc77fae8c722aae8110e993fb13fa5))
+
 ## [0.25.1](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.25.0...v0.25.1) (2026-11-25)
 
 
