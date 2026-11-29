@@ -10,7 +10,7 @@ Plain summary for the CEO: "I made my standing instructions file shorter so it n
 
 ## Edits
 
-How to apply, for the whole note. Do the `operating-model.md` edits (steps A) first, then the `CLAUDE.md` edits (steps B), so a rule is never in neither place. Find each place by its `##` heading, not by line number. For each section, compare the hq's text with the "Old text" given; if it matches with only small differences (a word, a name, punctuation), treat it as a match and replace it with the "New text". If the CEO has substantially customized a section, keep the custom text, do not replace it, and tell the CEO that section stays long. Skip the edits that name a section the hq does not have (for example no departments, no product repos, a holding, a job or personal hq); the condition is given with each edit. All edits go in one commit.
+How to apply, for the whole note. Do the `operating-model.md` edits (steps A) first, then the `CLAUDE.md` edits (steps B), then the department agent files (step C), so a rule is never in neither place. Find each place by its `##` heading, not by line number. For each section, compare the hq's text with the "Old text" given; if it matches with only small differences (a word, a name, punctuation), treat it as a match and replace it with the "New text". If the CEO has substantially customized a section, keep the custom text, do not replace it, and tell the CEO that section stays long. Skip the edits that name a section the hq does not have (for example no departments, no product repos, a holding, a job or personal hq); the condition is given with each edit. All edits go in one commit.
 
 ### A. In `operating-model.md` (add first)
 
@@ -26,17 +26,14 @@ The routing table in `CLAUDE.md` has the columns Agent, Name, Role, Id and Use f
 ## Spawning limits
 
 Every non-advisory department may spawn `reader` and `worker`, and has no Edit or Write tool: every file it changes goes through a `worker` it dispatches with an explicit one-tier-down model. Advisory departments (<advisory departments>) have no `Agent` tool at all and write their own files; when one needs bulk reading, the CoS dispatches a `reader` for it and passes the conclusions on. The `Agent(...)` list in an agent file names agents and is enforced only in direct `claude --agent` sessions, so a dispatched department keeps to it on its own.
-
-<!-- END IF -->
-<!-- IF no-departments -->
 ```
 
-A2. In "## Rhythms (on demand only)", after the first paragraph (the one that starts "No scheduled automation, no hooks:"), add this paragraph:
+A2. In "## Rhythms (on demand only)", replace the whole first paragraph (the one that starts "No scheduled automation, no hooks:") with this paragraph. If the hq also has a paragraph that starts "The CoS rule for a scheduled task.", delete it: its rule is now in this one.
 
 New text:
 
 ```
-The CoS rule for a scheduled task. A scheduled task the CEO set up in their Claude app is theirs: to change it, list the existing tasks and edit that one in place, never a duplicate (a session `/loop` task has no update: delete and recreate it). With no scheduling tool, say so in one sentence and give the app steps: Code tab, "Scheduled" in the sidebar, open the task, Edit, change the schedule, save.
+No scheduled automation, no hooks: the framework runs nothing unless the CEO opens a session. A scheduled task you set up in your Claude app is yours: ask the CoS to change it and it lists the existing tasks and edits that one in place, never a duplicate (a session `/loop` task has no update: it deletes and recreates it). If the session has no scheduling tool, the CoS says so in one sentence and gives you the steps in the app: Code tab, "Scheduled" in the sidebar, open the task, Edit, change the schedule, save.
 ```
 
 A3. Only a company hq whose `CLAUDE.md` has the section "## Escalation to the holding" (purpose product, startup or company; not a holding, job or personal hq). Before "## How approvals work", add the section:
@@ -135,15 +132,7 @@ New text:
 Route by agent name: the Agent column (`name` in `.claude/agents/<agent>.md`, `agent` in `org.yaml`); what the other columns mean is in `operating-model.md`, "Talking to departments":
 ```
 
-B3. Only an hq that has departments. Section "## Departments", the paragraph that starts "A department gets no connector unless a decision grants it". Keep its first sentence, and replace everything from "Adding, changing or removing a department," to the end of the paragraph with:
-
-New text:
-
-```
-Adding, changing or removing a department, and giving one a new tool or connector, goes through a decision card prepared with the `departments` skill: it holds the steps, the one-line reason each elevated grant needs, the account checks and the connector rules (a forbidden connector is never granted, an advisory department gets only read-only tools, a denied permission is not a grant by itself).
-```
-
-B4. Only an hq that has departments. Section "## Orchestration", the bullet that starts "- Spawning limits:". Replace the whole bullet (it ends with "so a dispatched department keeps to it on its own.") with:
+B3. Only an hq that has departments. Section "## Orchestration", the bullet that starts "- Spawning limits:". Replace the whole bullet (it ends with "so a dispatched department keeps to it on its own.") with:
 
 New text:
 
@@ -151,12 +140,12 @@ New text:
 - Spawning limits (what a department may spawn, advisory departments, the `Agent(...)` list): `operating-model.md`, "Spawning limits".
 ```
 
-B5. Only an hq that has a section "## Product repos and roadmap". In it: (a) the paragraph that starts "`repos:` in `org.yaml` lists": replace it with the paragraph below; (b) replace the bullet that starts "- **The roadmap stays current.**" with the bullet below; (c) delete the bullet that starts "- **Tracking writes are free**". Keep the bullets "Product repos own their technical facts" and "Public repos stay clean" as they are.
+B4. Only an hq that has a section "## Product repos and roadmap". In it: (a) the paragraph that starts "`repos:` in `org.yaml` lists": replace it with the paragraph below; (b) replace the bullet that starts "- **The roadmap stays current.**" with the bullet below; (c) delete the bullet that starts "- **Tracking writes are free**". Keep the bullets "Product repos own their technical facts" and "Public repos stay clean" as they are.
 
 New text for (a):
 
 ```
-`repos:` in `org.yaml` lists the org's product repos; `tracker:` names the roadmap, a GitHub Project, or `none`. Local clones are per machine, under `repo_paths` in `accounts.local.yaml`. Everyone reads the registry there: no charter, agent file or note copies the list. To register a repo or a roadmap, handle a repo that does not exist yet (`planned: true`), ask for a clone path or run `gh` on a repo or the tracker, use the `product-repos` skill: it holds the `gh` conventions and the roadmap rules.
+`repos:` in `org.yaml` lists the org's product repos (GitHub slug, role, visibility, and the issues home for cross-cutting issues); `tracker:` names the roadmap, a GitHub Project, or `none`. Local clones are per machine, under `repo_paths` in `accounts.local.yaml`. Everyone reads the registry there: no charter, agent file or note copies the list. While `repos` is `[]` and `tracker` is `none`, this section does not apply. To register a repo or a roadmap, handle a repo that does not exist yet (`planned: true`), ask for a clone path or run `gh` on a repo or the tracker, use the `product-repos` skill: it holds the `gh` conventions and the roadmap rules.
 ```
 
 New text for (b):
@@ -167,7 +156,7 @@ New text for (b):
 
 The "Roadmap rules" section that holds the old texts of (b) and (c) is in the plugin's `product-repos` skill; the hq needs nothing else.
 
-B6. Section "## Documents". Replace the whole body of the section (everything up to the next "##" heading; it starts "Analyses and notes (for example the dated files in" and holds the `yaml` block and five bullets: "Where they go", "Indexes", the superseded bullet, the archived bullet, and the bullet on files with a format of their own) with:
+B5. Section "## Documents". Replace the whole body of the section (everything up to the next "##" heading; it starts "Analyses and notes (for example the dated files in" and holds the `yaml` block and five bullets: "Where they go", "Indexes", the superseded bullet, the archived bullet, and the bullet on files with a format of their own) with:
 
 New text:
 
@@ -175,7 +164,7 @@ New text:
 Analyses and notes start with the lifecycle frontmatter (`status`, `as_of`). The frontmatter block, where documents go, the folder indexes, and the rules for superseding and archiving are in `operating-model.md`, "Documents": read it before you write, supersede or archive a document.
 ```
 
-B7. Only a company hq that has "## Escalation to the holding". Replace the body of the section (it starts "When a decision touches money, personal liability or the portfolio, set `escalate: holding`") with:
+B6. Only a company hq that has "## Escalation to the holding". Replace the body of the section (it starts "When a decision touches money, personal liability or the portfolio, set `escalate: holding`") with:
 
 New text:
 
@@ -183,25 +172,25 @@ New text:
 A decision that touches money, personal liability or the portfolio is escalated to the holding: set `escalate: holding` on its card. The full rule: `operating-model.md`, "Escalation to the holding"; the steps: the `intake` skill, step 5.
 ```
 
-B8. Section "## How to talk to the CEO", the bullet that starts "- Follow `ceo.profile` in `org.yaml`.". Replace the whole bullet with:
+B7. Section "## How to talk to the CEO", the bullet that starts "- Follow `ceo.profile` in `org.yaml`.". Replace the whole bullet with:
 
 New text:
 
 ```
-- Follow `ceo.profile` in `org.yaml`. With `non-technical`, you and the departments talk about outcomes, not tools, in plain words, and do not narrate routine tracking (issues, labels, comments, the roadmap board): it is recorded in hq. The word choices, the rule for naming GitHub and how the CEO changes the profile: `operating-model.md`, "Plain words for a non-technical CEO".
+- Follow `ceo.profile` in `org.yaml`. With `non-technical`, you and the departments talk about outcomes, not tools, in plain words: a commit is "saved", a push "sent", a pull request "a proposed change", a merge "accepted"; a connector is named by its service, never by its MCP server. Do not narrate routine tracking (issues, labels, comments, the roadmap board): it is recorded in hq; if a mention helps, say "noted for the team". Name GitHub only when the CEO must act there or asks. Examples and how the CEO changes the profile: `operating-model.md`, "Plain words for a non-technical CEO".
 ```
 
-B9. Section "## Skills available". Replace the whole body of the section (the intro sentence, the list of skills, and the paragraph that starts "The `ceo-of-agents` plugin must be installed for this project") with:
+B8. Section "## Skills available". Replace the whole body of the section (the intro sentence, the list of skills, and the paragraph that starts "The `ceo-of-agents` plugin must be installed for this project") with:
 
 New text:
 
 ```
-Your own procedures are the plugin's skills, invoked when a request calls for one (see "What the CEO says and what you do"). They are hidden from the CEO's `/` menu: the CEO never types them. The full list, what each does and the plugin install rule: `operating-model.md`, "Skills available".
+Your own procedures are the plugin's skills, invoked when a request calls for one (see "What the CEO says and what you do"). They are hidden from the CEO's `/` menu: the CEO never types them. The full list and what each does: `operating-model.md`, "Skills available"; the plugin install rule: `operating-model.md`, "Plugin requirement".
 ```
 
-B10. Section "## Rhythms" (it starts "Weekly brief, reviews and batched approvals run on demand only"). Delete the whole section, its heading included: the sentence moved into the paragraph of B1 and the rest is in `operating-model.md`, "Rhythms (on demand only)". If the hq has no such section, skip it.
+B9. Section "## Rhythms" (it starts "Weekly brief, reviews and batched approvals run on demand only"). Delete the whole section, its heading included: the sentence moved into the paragraph of B1 and the rest is in `operating-model.md`, "Rhythms (on demand only)". If the hq has no such section, skip it.
 
-B11. Section "## What the CEO says and what you do", the table. Replace the right-hand cell of these four rows (the left cell stays):
+B10. Section "## What the CEO says and what you do", the table. Replace the right-hand cell of these four rows (the left cell stays):
 
 - the row that starts "| A new idea or request, not yet framed |": right cell becomes `Use the `intake` skill. |`
 - the row that starts "| An answer to a card, "decision", or a confirmed direction |": right cell becomes `Use the `record-decision` skill. |`
@@ -210,6 +199,16 @@ B11. Section "## What the CEO says and what you do", the table. Replace the righ
 
 (What each skill does is in its own description and in `operating-model.md`, "Skills available", "Closing the org".)
 
+### C. In each department agent file
+
+Only an hq that has departments. Do this after B. For each department agent file `.claude/agents/<agent>.md` (not `reader` or `worker`, and not a department with `from_catalog: own` in `org.yaml`), add the bullet below to its `## Outputs` section, after the first bullet or paragraph, with `{{DEPT_ID}}` replaced by the department id. Skip a file that already has this rule (it mentions `operating-model.md`, "Documents"). If the section holds a plain paragraph instead of bullets, add the text as a new line after it, without the leading dash.
+
+C1. New text:
+
+```
+- Dated results start with the lifecycle frontmatter (`status`, `as_of`; `source_commit` when derived from a repo) and get a line in their folder's `README.md` index, newest first. For an initiative, write them in `initiatives/<slug>/` as `YYYY-MM-DD-{{DEPT_ID}}-<slug>.md` and put `initiative: <slug>` in the handoff. Full rules: `operating-model.md`, "Documents".
+```
+
 ## Check after applying
 
 - Run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/check-boot-set.sh"` from the hq root: `CLAUDE.md` is under 24,576 bytes (`ok`).
@@ -217,3 +216,5 @@ B11. Section "## What the CEO says and what you do", the table. Replace the righ
 - `operating-model.md` has the sections "Documents", "Skills available" and "Plain words for a non-technical CEO", and, when the hq has departments, "Spawning limits"; a company hq has "Escalation to the holding".
 - Every moved rule is in its new home: `operating-model.md` contains `source_commit: <sha>`, `.ignore` keeps `archive/` out of default searches, `never a duplicate`, `never by its MCP server`, and (departments) `keeps to it on its own`; a company hq's contains `The decision is recorded here, only here.`
 - No `{{...}}` placeholder or `<advisory departments>` was left in either file.
+- No `<!-- IF` or `<!-- END IF` marker was left in either file.
+- (Departments) every department agent file has the "Dated results start with the lifecycle frontmatter" line in `## Outputs`, with its own department id in place of `{{DEPT_ID}}`.

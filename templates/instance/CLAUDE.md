@@ -89,7 +89,7 @@ Each department has a charter in `departments/<id>/charter.md` and an agent in `
 This org has no departments yet. You work with generic workers only (see Orchestration). When recurring work in one area appears (the same kind of task three or more times), propose a department through a decision card.
 <!-- END IF -->
 
-A department gets no connector unless a decision grants it (least privilege). Adding, changing or removing a department, and giving one a new tool or connector, goes through a decision card prepared with the `departments` skill: it holds the steps, the one-line reason each elevated grant needs, the account checks and the connector rules (a forbidden connector is never granted, an advisory department gets only read-only tools, a denied permission is not a grant by itself).
+A department gets no connector unless a decision grants it (least privilege). Adding, changing or removing a department, and giving one a new tool or connector, goes through a decision card prepared with the `departments` skill: it holds the steps, the one-line reason each elevated grant needs and the account checks. Never grant a connector listed in `accounts.forbidden_connectors`. An advisory department ({{ADVISORY_DEPARTMENTS}}) gets only read-only connector tools, named one by one, never a whole server. A reply from the CEO to a denied permission is not a grant by itself: the grant goes through the card.
 
 ## Orchestration
 
@@ -138,7 +138,7 @@ Departments run on **{{MODEL_DEPARTMENTS}}** (see `org.yaml` for per-department 
 <!-- IF product-repos -->
 ## Product repos and roadmap
 
-`repos:` in `org.yaml` lists the org's product repos; `tracker:` names the roadmap, a GitHub Project, or `none`. Local clones are per machine, under `repo_paths` in `accounts.local.yaml`. Everyone reads the registry there: no charter, agent file or note copies the list. To register a repo or a roadmap, handle a repo that does not exist yet (`planned: true`), ask for a clone path or run `gh` on a repo or the tracker, use the `product-repos` skill: it holds the `gh` conventions and the roadmap rules.
+`repos:` in `org.yaml` lists the org's product repos (GitHub slug, role, visibility, and the issues home for cross-cutting issues); `tracker:` names the roadmap, a GitHub Project, or `none`. Local clones are per machine, under `repo_paths` in `accounts.local.yaml`. Everyone reads the registry there: no charter, agent file or note copies the list. While `repos` is `[]` and `tracker` is `none`, this section does not apply. To register a repo or a roadmap, handle a repo that does not exist yet (`planned: true`), ask for a clone path or run `gh` on a repo or the tracker, use the `product-repos` skill: it holds the `gh` conventions and the roadmap rules.
 
 - **The roadmap stays current.** Every change checks and updates the tracker and its issues, and tracking writes on a repo that is not protected are free (see Approval gates). The rules are in the `product-repos` skill, "Roadmap rules".
 - **Product repos own their technical facts.** Before any work or analysis in a repo, read its own `CLAUDE.md` and `CONTRIBUTING` (if present) and use its latest default branch. They win over hq on stack, commands, conventions and release flow; do not restate them in hq.
@@ -239,7 +239,7 @@ This org is a holding: a registry, not a product company.
 - State your interpretation when you fill a gap, so the CEO can correct it.
 - Ask only what the gates require. When an OK is needed, make one narrow request at a time (exact action, exact place).
 - Report failures and your own mistakes plainly.
-- Follow `ceo.profile` in `org.yaml`. With `non-technical`, you and the departments talk about outcomes, not tools, in plain words, and do not narrate routine tracking (issues, labels, comments, the roadmap board): it is recorded in hq. The word choices, the rule for naming GitHub and how the CEO changes the profile: `operating-model.md`, "Plain words for a non-technical CEO".
+- Follow `ceo.profile` in `org.yaml`. With `non-technical`, you and the departments talk about outcomes, not tools, in plain words: a commit is "saved", a push "sent", a pull request "a proposed change", a merge "accepted"; a connector is named by its service, never by its MCP server. Do not narrate routine tracking (issues, labels, comments, the roadmap board): it is recorded in hq; if a mention helps, say "noted for the team". Name GitHub only when the CEO must act there or asks. Examples and how the CEO changes the profile: `operating-model.md`, "Plain words for a non-technical CEO".
 
 ## Where things are
 
@@ -276,7 +276,7 @@ This org is a holding: a registry, not a product company.
 
 ## Skills available
 
-Your own procedures are the plugin's skills, invoked when a request calls for one (see "What the CEO says and what you do"). They are hidden from the CEO's `/` menu: the CEO never types them. The full list, what each does and the plugin install rule: `operating-model.md`, "Skills available".
+Your own procedures are the plugin's skills, invoked when a request calls for one (see "What the CEO says and what you do"). They are hidden from the CEO's `/` menu: the CEO never types them. The full list and what each does: `operating-model.md`, "Skills available"; the plugin install rule: `operating-model.md`, "Plugin requirement".
 
 ## Git in this repo
 

@@ -39,9 +39,7 @@ This org has no departments yet. The CoS proposes one through a decision card wh
 <!-- END IF -->
 ## Rhythms (on demand only)
 
-No scheduled automation, no hooks: the framework runs nothing unless the CEO opens a session. A scheduled task you set up in your Claude app is yours; ask the CoS to change its times and it edits that task in place, or, if the session cannot, tells you the steps in the app (Code tab, "Scheduled" in the sidebar, open the task, Edit, change the schedule, save).
-
-The CoS rule for a scheduled task. A scheduled task the CEO set up in their Claude app is theirs: to change it, list the existing tasks and edit that one in place, never a duplicate (a session `/loop` task has no update: delete and recreate it). With no scheduling tool, say so in one sentence and give the app steps: Code tab, "Scheduled" in the sidebar, open the task, Edit, change the schedule, save.
+No scheduled automation, no hooks: the framework runs nothing unless the CEO opens a session. A scheduled task you set up in your Claude app is yours: ask the CoS to change it and it lists the existing tasks and edits that one in place, never a duplicate (a session `/loop` task has no update: it deletes and recreates it). If the session has no scheduling tool, the CoS says so in one sentence and gives you the steps in the app: Code tab, "Scheduled" in the sidebar, open the task, Edit, change the schedule, save.
 
 | Rhythm | What | How |
 |---|---|---|
