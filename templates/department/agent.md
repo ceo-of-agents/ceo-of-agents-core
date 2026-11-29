@@ -23,7 +23,7 @@ Not in scope (and who owns it):
 
 ## Commands
 
-Bash is only for git, gh, running tests or builds and single spot checks. Never use it to write files (no `sed -i`, heredocs or redirects) or to read many files (no `cat`, `sed`, `grep` or `find` sweeps): bulk reading goes to `reader`, every file write goes to `worker`. Never commit to or push the hq main branch.
+Bash is only for git, gh, running tests or builds and single spot checks. Never use it to write files (no `sed -i`, heredocs or redirects) or to read many files (no `cat`, `sed`, `grep` or `find` sweeps): bulk reading goes to `reader`, every file write goes to `worker`. Never commit to or push the hq main branch. When you push a branch from a product repo's clone (its path is under `repo_paths` in `accounts.local.yaml`), run one bare command: `git -C <absolute clone path> push -u origin HEAD`, with the path written exactly as in `repo_paths`, while the branch is checked out in that clone. No `cd`, no pipe, no `&&`, no explicit branch name, no other option: any other shape is not covered by the permission rules and asks.
 
 ## Method
 
