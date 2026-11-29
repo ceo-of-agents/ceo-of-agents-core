@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.27.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.26.1...v0.27.0) (2026-11-29)
+
+
+### Features
+
+* **templates:** shorten the instance claude.md under the boot budget ([#145](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/145)) ([e8d7ec2](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/e8d7ec2b6b47dacd1fdd3ec5929ec45a439b0b4e))
+
 ## [0.26.1](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.26.0...v0.26.1) (2026-11-29)
 
 
