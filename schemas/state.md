@@ -49,9 +49,9 @@ Open decisions (one line per open card in decision-queue.md):
 The card in decision-queue.md carries the same fact as `- proposed_by: <dept-id|cos>` or `- needs analysis by: <dept-id>` (exactly one). Append ` [escalate: holding]` when the card has `escalate: holding` (company level only).
 
 Waiting on the CEO (THE pending list: every open A item and every open D item):
-`- ACME-A2 [high] {ok}: **<title>**: <what the CoS will do once the CEO approves> (since YYYY-MM-DD)`
+`- ACME-A2 [high] {ok}: **<title>**: <what the CoS will do once you approve> (since YYYY-MM-DD)`
 `- ACME-A3 [normal] {ok}: **<title>**: start <issue or task>, <who would do it> (since YYYY-MM-DD)` (open work the CoS holds: not started, not routed; the OK starts it; work already running is not listed)
-`- ACME-A4 [normal] {do}: **<title>**: <exact action the CEO performs: where, what, link> (since YYYY-MM-DD)`
+`- ACME-A4 [normal] {do}: **<title>**: <exact action you perform: where, what, link> (since YYYY-MM-DD)`
 `- ACME-D3 [normal] {decide}: **<title>**: decide <question>, see decision queue (since YYYY-MM-DD)`
 
 For example: `- ACME-A2 [high] {ok}: **Merge the login fix**: merge the login fix pull request once you approve (since 2026-01-14)`.
@@ -94,6 +94,10 @@ Everything else (decision records, logs, briefs, notes, handoffs, `CLAUDE.md`, t
 Policy exception: a company hq can pin a holding policy (`policy:` in org.yaml) whose `language.files` fixes the file language. Then the CEO-facing lines are written in the policy's `language.files` too, not in the chat language, unless the policy sets `language.ceo_lines: chat` (`schemas/policy.yaml`). The effective language comes from the policy when one is pinned, from `language.chat` otherwise.
 
 Transition: new and edited lines are written in the effective language. The existing lines were rewritten once, by the update that introduced this rule (see its migration note), so a list is in one language. A reader still accepts a line in either language (for example in an hq not yet updated).
+
+### Voice of CEO-facing lines
+
+The CEO-facing lines (the same list as in "Language of CEO-facing lines") and every other text the CoS writes for the CEO to read (the weekly brief, the plain summary of an update, the summary of an initiative) speak to the CEO directly, in the second person: "you asked for ...", "you decide ...", "your pending list", never "the CEO" in the third person. The reader is always the CEO. In a language with a formal and an informal "you" (Italian tu/Lei, French tu/vous, German du/Sie, Spanish tú/usted, ...), use the informal one, unless the CEO asked for the formal one (for example in the voice file, `ceo.voice` in org.yaml). Other people stay in the third person, and so do departments and the CoS ("the CoS proposes" or "I propose" are both fine). Records not read by the CEO stay in the third person: decision records, logs, briefs and handoffs. When a card's text goes into a decision record (`record-decision`), it is rewritten in the third person ("the CEO asked") as well as translated into the file language. Transition: new and edited lines follow this rule; the update that introduced it rewrote the open cards and pending lines once (see its migration note). A reader accepts either form.
 
 ## Parent and child items
 

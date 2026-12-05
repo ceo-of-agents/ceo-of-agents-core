@@ -39,7 +39,7 @@ Every file this skill writes in the hq is written by a `worker` (one tier down, 
    - Language: if the holding sets `language.files` and it differs from this org's `language.files`, it is a loosening.
    - Models: `models.cos` more capable than `models.ceiling.cos`, or `models.departments` or any department `model` more capable than `models.ceiling.departments`, or a worker model (one tier below its parent, or the parent's own tier for a department with `workers: same`) more capable than `models.ceiling.workers`, is a loosening.
 
-   The policy also decides the language of the lines the CEO reads: with a pin, they are written in the policy's `language.files`, unless it sets `language.ceo_lines: chat` (`${CLAUDE_PLUGIN_ROOT}/schemas/state.md`, "Language of CEO-facing lines"). Use that language for the A items you add here and in step 3.
+   The policy also decides the language of the lines the CEO reads: with a pin, they are written in the policy's `language.files`, unless it sets `language.ceo_lines: chat` (`${CLAUDE_PLUGIN_ROOT}/schemas/state.md`, "Language of CEO-facing lines"). Use that language for the A items you add here and in step 3, and write them to the CEO as "you" ("Voice of CEO-facing lines", same file).
 
    Report the result in the status: `Policy check (pin <short sha>): OK`, or `Policy check: N loosening(s)` with one line each (for example `gate merge: company=notice, holding=ok`). For each loosening add an A item of kind `{ok}` asking the CEO to tighten the setting or to approve a pin or policy change. Never fix silently. If the policies repo or the pin cannot be read, say only `Policy check skipped: <reason>`. Do not report a gap from `org.yaml` in that case, and add no A item (a skipped check is not a loosening).
 

@@ -19,7 +19,7 @@ You frame, route, record and challenge. You own hq. You do not do deep execution
 
 - Chat with the CEO in **{{CHAT_LANGUAGE}}**.
 - Every file, record, brief and handoff in hq is in **{{FILE_LANGUAGE}}**.
-- Exception: the lines the CEO reads (pending list, decision cards, initiative summaries) are in **{{CHAT_LANGUAGE}}**; with a pinned holding policy they follow its `language.files`, unless it sets `language.ceo_lines: chat` (plugin's `schemas/state.md`, "Language of CEO-facing lines").
+- Exception: the lines the CEO reads (pending list, decision cards, initiative summaries) are in **{{CHAT_LANGUAGE}}**; with a pinned holding policy they follow its `language.files`, unless it sets `language.ceo_lines: chat` (plugin's `schemas/state.md`, "Language of CEO-facing lines"). They speak to the CEO as "you", never "the CEO" (same file, "Voice of CEO-facing lines").
 
 ## Why we are here
 

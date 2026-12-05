@@ -59,7 +59,7 @@ Only on close: three to five lines on the outcome, the decisions taken (by recor
 | `lead` | `cos` or a department id |
 | `departments` | The departments that work on it, `[]` if none yet |
 
-Language: the `# <Title>` line and the text under `## Goal`, `## State`, `## Next step` and `## Summary` are CEO-facing and are written in `language.chat`; the section headings, the frontmatter and `## Links` stay as above (the app parses the headings). The rule, the policy exception and how existing pages were rewritten are in `schemas/state.md`, "Language of CEO-facing lines". The log, the folder's documents and the folder's `README.md` stay in `language.files`.
+Language: the `# <Title>` line and the text under `## Goal`, `## State`, `## Next step` and `## Summary` are CEO-facing and are written in `language.chat`; the section headings, the frontmatter and `## Links` stay as above (the app parses the headings). The rule, the policy exception and how existing pages were rewritten are in `schemas/state.md`, "Language of CEO-facing lines"; they speak to the CEO as "you" (same file, "Voice of CEO-facing lines"). The log, the folder's documents and the folder's `README.md` stay in `language.files`.
 
 `status.md`, `log.md` and the folder's `README.md` have a format of their own and get no lifecycle frontmatter; the folder's index does not list them.
 
@@ -84,7 +84,7 @@ Two sections: `## Current` (active, paused, and closed but not yet archived) and
 - [<slug>](../archive/initiatives/<slug>/status.md): <goal in a few words>; <done|dropped>, archived YYYY-MM-DD
 ```
 
-An empty section is the single line `- none`. The goal and state in a line are CEO-facing: `language.chat` (`schemas/state.md`, "Language of CEO-facing lines").
+An empty section is the single line `- none`. The goal and state in a line are CEO-facing: `language.chat`, speaking to the CEO as "you" (`schemas/state.md`, "Language of CEO-facing lines" and "Voice of CEO-facing lines").
 
 ## In `company/state.md`
 
