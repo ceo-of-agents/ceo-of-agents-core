@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.29.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.28.0...v0.29.0) (2026-12-05)
+
+
+### Features
+
+* map terminal-only steps to app actions in app sessions ([#160](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/160)) ([7a02977](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/7a02977216d56a5a95a10570d44bcb9b856aa4f8))
+
 ## [0.28.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.27.0...v0.28.0) (2026-12-05)
 
 
