@@ -47,6 +47,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python scripts/ci/check_boot_set.py
 
+      - name: Department looks check script
+        if: ${{ !cancelled() }}
+        run: python scripts/ci/check_looks.py
+
       - name: Permission rules from the gates
         if: ${{ !cancelled() }}
         run: python scripts/ci/check_permissions.py

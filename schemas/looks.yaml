@@ -1,0 +1,154 @@
+# Schema: company/looks.yaml (`looks/1`)
+#
+# Optional file at company/looks.yaml in the hq. It holds the look of each
+# department, of the chief of staff and of the CEO: an icon, a colour and an
+# optional picture, shown by the desktop app (org chart, side panel, chat). The
+# annotated example below is itself valid YAML.
+#
+# Where it lives and who touches it
+#   - Org level: not in any department folder and not in org.yaml. schemas/org.yaml is
+#     unchanged: there is no `look` key in org.yaml.
+#   - Set by the desktop app (click an avatar) or by hand, or by the chief of staff
+#     from chat. The app writes the working tree only; the chief of staff commits it
+#     with the next hq changes, like any hq change. Never read at session start, not
+#     in the boot set (schemas/boot-set.md).
+#   - A missing file is valid: every tile shows its default (see "Defaults").
+#   - Changing only a look is not a department change: a plain hq write (gate
+#     `hq-write`, free), no decision card.
+#
+# Keys
+#   schema                  required, exactly "looks/1"
+#   ceo                     optional entry for the CEO (same fields as a department)
+#   cos                     optional entry for the chief of staff (same fields)
+#   departments             optional map; keys are department ids from org.yaml
+#
+# Fields of an entry (all optional; a missing field takes its default, a missing
+# entry takes the full default)
+#   icon                    a Lucide icon name, kebab-case (see "Icons")
+#   colour                  a swatch name or a hex value (see "Colour values").
+#                           `color` is accepted as an alias. If both are present
+#                           and differ, `colour` wins and the entry is flagged
+#   picture                 true or false, default false. true means: show the
+#                           picture file at the fixed path below. The icon and
+#                           colour stay stored, so turning the picture off
+#                           restores them
+#
+# Rules
+#   - Department ids must exist in org.yaml and match ^[a-z0-9][a-z0-9-]*$ before any
+#     path is built from them. An entry for an id not in org.yaml is ignored by the
+#     app and flagged by the hygiene check.
+#   - A custom hex value MUST be quoted: an unquoted # starts a YAML comment, so the
+#     value would be read as empty.
+#   - File size at most 64 KB; a larger file is not read (file-level problem).
+#   - Unknown keys are ignored (forward compatible). An unknown `schema` value is a
+#     file-level problem: every tile shows its default.
+#
+# Pictures (read only when `picture: true`)
+#   company/avatars/ceo.png                  the CEO
+#   company/avatars/cos.png                  the chief of staff
+#   company/avatars/departments/<id>.png     a department
+#   Stored as PNG, exactly 256x256, at most 1 MB. The app takes a PNG, JPEG or WebP
+#   source up to 10 MB, crops it to a square and exports the 256x256 PNG, which drops
+#   EXIF and location data (same limits as the org icon company/icon.png). A picture
+#   is saved in the org folder and committed with it, so anyone with access to the
+#   hq repository can see it.
+#   The chief of staff cannot crop. It can place a ready square PNG the CEO gives it,
+#   after checking 256x256 and at most 1 MB.
+#
+# Colour values (case-insensitive)
+#   - a swatch name from the table below;
+#   - the reserved names violet-ceo and teal-cos;
+#   - a hex string #RGB or #RRGGBB. The app writes "#RRGGBB" uppercase and quoted.
+#
+# Swatches (picker order). The glyph on the tile is ink #0F172A or paper #F8FAFC,
+# whichever has the higher WCAG 2.x contrast with the fill. Contrast computed
+# 2026-12-05 with the WCAG relative luminance formula.
+#
+#   | Swatch  | Hex     | Glyph | Glyph contrast |
+#   |---------|---------|-------|----------------|
+#   | neutral | #1E293B | paper | 13.98:1        |
+#   | steel   | #475569 | paper | 7.24:1         |
+#   | silver  | #CBD5E1 | ink   | 12.02:1        |
+#   | blue    | #60A5FA | ink   | 7.02:1         |
+#   | navy    | #1E40AF | paper | 8.34:1         |
+#   | pink    | #F472B6 | ink   | 6.74:1         |
+#   | fuchsia | #E879F9 | ink   | 7.25:1         |
+#   | plum    | #9D174D | paper | 7.54:1         |
+#   | lime    | #A3E635 | ink   | 11.84:1        |
+#   | moss    | #365314 | paper | 8.35:1         |
+#
+#   Reserved, not in the swatch grid, the defaults of the CEO and the chief of staff:
+#   violet-ceo #A78BFA (ink glyph, 6.56:1) and teal-cos #2DD4BF (ink glyph, 9.59:1).
+#   The swatches avoid the hues that carry meaning in the app (teal, violet and the
+#   status colours green, yellow, orange, red). A custom hex is never blocked.
+#   Glyph rule for a custom hex: ink if contrast(fill, ink) >= contrast(fill, paper),
+#   else paper; the glyph contrast is never below 4.13:1.
+#
+# Icons
+#   Any icon of the Lucide set bundled with the desktop app, by its kebab-case name
+#   (for example code, pen-tool, scale), except deprecated icons (this removes brand
+#   logos) and any icon whose name has a "-"-separated part equal to star, stars,
+#   sparkle, sparkles or asterisk (no spark glyphs). The hygiene check tests only
+#   that the name is kebab-case; the app checks the real Lucide names.
+#
+# Defaults (no entry or no field). The default comes from the department's
+# `from_catalog` in org.yaml:
+#
+#   | Catalog id                        | Icon                               | Colour   |
+#   |-----------------------------------|------------------------------------|----------|
+#   | engineering                       | code                               | blue     |
+#   | design-brand                      | palette                            | pink     |
+#   | business                          | briefcase                          | navy     |
+#   | growth-social                     | megaphone                          | fuchsia  |
+#   | legal                             | scale                              | steel    |
+#   | finance                           | wallet                             | moss     |
+#   | tax                               | calculator                         | silver   |
+#   | operations                        | workflow                           | lime     |
+#   | health                            | heart-pulse                        | plum     |
+#   | money                             | piggy-bank                         | moss     |
+#   | paperwork                         | folder-open                        | steel    |
+#   | custom or own (no catalog id)     | none (initials)                    | neutral  |
+#   | CEO                               | none (first letter of the name)    | violet-ceo |
+#   | chief of staff                    | none (first letter of the name)    | teal-cos |
+#
+#   Duplicate defaults in one org: the first department in org.yaml order keeps its
+#   default colour; each later one takes the first swatch in picker order (neutral
+#   excluded) that is neither the resolved colour of another department nor the
+#   default colour of one. The setup wizard writes these resolved defaults for every
+#   department into company/looks.yaml, so they stay stable; it writes no ceo or cos
+#   entry.
+#
+# Precedence when reading
+#   company/looks.yaml if present; otherwise the legacy departments/<id>/app-look.yaml
+#   (`version: 1`, fields icon and colour; the first department in org.yaml order that
+#   has one). If both exist, the new file wins and the legacy file is flagged by the
+#   hygiene check. The migration note moves the legacy file into company/looks.yaml.
+#
+# Hygiene check (scripts/check-looks.py, run by the weekly brief). It flags and never
+# blocks:
+#   - invalid YAML or an unknown schema value;
+#   - entries for ids not in org.yaml;
+#   - colour values that are neither a known name nor a hex;
+#   - a `colour:` or `color:` line followed by an unquoted # (read as a comment, so
+#     the value is empty);
+#   - icon names that are not kebab-case;
+#   - `picture: true` with a missing file, a file that is not a PNG, not 256x256 or
+#     over 1 MB;
+#   - a legacy departments/*/app-look.yaml still present.
+
+schema: looks/1
+ceo:                      # optional
+  icon: user              # Lucide name, optional
+  colour: violet-ceo      # optional
+  picture: false          # optional, default false
+cos:                      # optional, same fields
+  colour: teal-cos
+departments:              # keys are department ids from org.yaml
+  engineering:
+    icon: code
+    colour: blue
+  design-brand:
+    icon: pen-tool
+    colour: "#E879F9"     # custom hex MUST be quoted: unquoted # starts a YAML comment
+  legal:
+    picture: true         # uses company/avatars/departments/legal.png
