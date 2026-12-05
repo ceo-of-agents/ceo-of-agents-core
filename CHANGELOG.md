@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.30.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.29.0...v0.30.0) (2026-12-05)
+
+
+### Features
+
+* write the lines the CEO reads in the chat language ([#159](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/159)) ([590f80c](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/590f80c1acecee52a55e4263d6b1cbd85652010f))
+
 ## [0.29.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.28.0...v0.29.0) (2026-12-05)
 
 
