@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300" role="img" aria-labelledby="t d">
+  <title id="t">ceo-of-agents logo</title>
+  <desc id="d">The org-tree mark: a violet CEO node above a teal chief-of-staff node, with three grey branches to three teal commit rings on a teal hq line, on an ink square.</desc>
+  <rect width="300" height="300" fill="#0F172A"/>
+  <rect x="0.5" y="0.5" width="299" height="299" fill="none" stroke="#334155" stroke-width="1"/>
+  <svg x="50" y="50" width="200" height="200" viewBox="220 223 584 584">
+  <g id="tree" fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <!-- Connectors: you to chief of staff, chief of staff to the three commits. connector #64748B: 3.75:1 on ink, 3.07:1 on surface. -->
+    <g id="connectors" stroke="#64748B" stroke-width="24">
+      <path d="M512 362 L512 434"/>
+      <path d="M512 558 C512 636 312 612 312 688"/>
+      <path d="M512 558 L512 688"/>
+      <path d="M512 558 C512 636 712 612 712 688"/>
+    </g>
+    <!-- hq git line, broken at each commit so the rings stay open (no ink fill needed). teal 9.59:1 on ink. -->
+    <g id="hq-line" stroke="#2DD4BF" stroke-width="24">
+      <path d="M232 736 L266 736"/>
+      <path d="M358 736 L466 736"/>
+      <path d="M558 736 L666 736"/>
+      <path d="M758 736 L792 736"/>
+    </g>
+    <!-- Commits on the hq line: open rings. -->
+    <g id="commits" stroke="#2DD4BF" stroke-width="24">
+      <circle cx="312" cy="736" r="44"/>
+      <circle cx="512" cy="736" r="44"/>
+      <circle cx="712" cy="736" r="44"/>
+    </g>
+    <!-- Chief of staff: the system at work (teal). -->
+    <circle id="cos" cx="512" cy="496" r="62" fill="#2DD4BF" stroke="none"/>
+    <!-- You, the CEO (violet). violet 6.56:1 on ink. -->
+    <circle id="you" cx="512" cy="300" r="62" fill="#A78BFA" stroke="none"/>
+  </g>
+  </svg>
+</svg>
