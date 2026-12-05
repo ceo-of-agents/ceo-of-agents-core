@@ -106,6 +106,16 @@ If the hq is the only thing you keep on GitHub, you have nothing more to do: the
 
 **You've basically built your org already, you just didn't know it.** You keep everything: your notes, your CLAUDE.md files and your own agents stay where they are, nothing is moved or copied, and the hq lives in its own folder next to them. With the plugin in Claude Code, bring your own agents or skills in at setup, by name or path, and they work as they are; point your chief of staff to a note whenever you need it.
 
+### Coming from your own system
+
+If you already keep notes (a "second brain"), a CLAUDE.md, skills, agents, plugins or MCP servers, start setup with **"I already have a system"** instead of "Start fresh". Setup then looks at what you have and asks you what to do with each item. It never changes your files and copies nothing unless you say so.
+
+- **What it reads.** Names, folder structure and counts only: the skills and agents in `~/.claude` and in the project folders you name, the installed plugins, the names of your MCP servers, your CLAUDE.md files (headings and length) and a notes folder you pick. It never opens a note and never reads the settings of an MCP server, which may hold keys.
+- **Before each part, it tells you.** In plain words: what will be read, why, that your computer is about to ask for permission (Claude Code asks before reading outside the hq folder; on a Mac the system may ask whether the app can reach Documents, Desktop or iCloud Drive), what to answer, and what happens if you decline: that part is skipped and setup goes on. Nothing is read without your yes. If a read fails, it says what could not be read and asks whether to skip it or try again.
+- **Your notes folder.** In the desktop app you pick it with the system folder picker. In the terminal you type its path.
+- **You confirm a table, row by row.** For each skill or agent: an own department (used as it is, never rewritten) or a tool your chief of staff uses; for the notes folder: a link kept on this computer only (in `accounts.local.yaml`, which git ignores); for a CLAUDE.md: a few proposed vision or operating lines you can edit or drop. Each row ends in **link** (point to it where it is), **copy** (only skills, agents and CLAUDE.md lines; never notes) or **leave**. Nothing is copied by default, and no MCP server is granted to anyone.
+- **Scripts and front-ends.** An [answers file](schemas/setup-answers.yaml) can say `existing: true`, or `existing: {notes_path: /absolute/path}`; it never starts the scan by itself. See [examples/setup-answers/express-existing.yaml](examples/setup-answers/express-existing.yaml).
+
 ### Install the plugin
 
 Install the plugin in your hq folder, not for your whole computer. Open the empty hq folder in Claude Code (terminal: `cd` into it and run `claude`; desktop app: open it in the Code tab), then run the two commands in [Get started](#get-started-in-30-seconds), step 1, one at a time.

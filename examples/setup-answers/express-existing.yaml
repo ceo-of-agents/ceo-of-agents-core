@@ -1,0 +1,17 @@
+# Sample answers, express path for someone who already has their own system (notes, CLAUDE.md,
+# skills, agents). `existing` is the answer to "Start fresh or I already have a system":
+# `notes_path` is the notes folder a front-end picked with the system folder picker. The file
+# never starts the scan: the wizard still tells what will be read, asks for a yes per part and
+# shows a mapping table to confirm row by row (nothing is copied by default). The notes path is
+# kept only on this computer, in the git-ignored accounts.local.yaml, if the user links it.
+# Validate: python3 scripts/ci/check_setup_answers.py --file examples/setup-answers/express-existing.yaml
+schema: setup-answers/1
+mode: express
+language:
+  chat: en
+org:
+  purpose: personal
+  name: Home Base
+existing:
+  notes_path: /Users/me/Notes
+departments: suggested

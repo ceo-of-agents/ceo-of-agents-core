@@ -14,7 +14,7 @@ Every budget is in bytes, as `wc -c` counts them; the KiB figure (1 KiB = 1,024 
 | `company/strategy.md` | 4 KiB (4,096 bytes) | The stage and a short current focus |
 | `company/state.md` | 8 KiB (8,192 bytes) | One line per item, each at most 300 characters; details in a linked note |
 | `company/decision-queue.md` | 10 KiB (10,240 bytes) | Open cards only; answered cards leave with `record-decision` |
-| `accounts.local.yaml` | 2 KiB (2,048 bytes) | Clone paths only |
+| `accounts.local.yaml` | 2 KiB (2,048 bytes) | Clone paths and linked paths (notes folder, CLAUDE.md) only |
 | Whole boot set | 40 KiB (40,960 bytes) | The sum of the files above |
 
 `inbox/` is listed at session start, not read; its notes are read by the `intake` skill and deleted once processed. Folder indexes (`departments/<id>/README.md`, `initiatives/README.md`) and initiative pages (`initiatives/<slug>/status.md`) are not in the boot set either: they are read when the work needs them. Nor is the optional CEO todo list, `company/todo.md` (`schemas/todo.md`): the skills that use it read it. Nor is the optional org icon, `company/icon.png` (a square PNG, binary): no skill reads it, and it is committed like any other hq file. An open initiative costs one line in `company/state.md`.
