@@ -43,3 +43,17 @@ Suggestions only. The wizard shows the line for the chosen purpose next to the l
 | `company` (company level) | `engineering`, `business`, `legal`, `finance`, `tax`, `operations`, `design-brand` (when the company has a brand or a public face to look after) |
 | `company` (holding level) | None. Departments are optional for a holding; do not suggest any. |
 | `personal` (company level) | `health`, `money`, `paperwork` (advisory: they prepare and remember, the professional decides); custom departments for other areas of the CEO's life. Not suggested: `legal`, `finance`, `tax` (they cover a company's functions; `money` and `paperwork` cover the personal side), `engineering`, `design-brand`, `business`, `growth-social`, `operations` (they work for an organization). |
+
+## Express suggested sets
+
+The express path of the setup wizard (`skills/init-fleet/SKILL.md`, "Express path") takes the suggested set of the purpose when the CEO answers "suggested" for departments. It is the table above, without the entries that depend on a condition, so that nothing is added that the CEO has not said anything about. The CEO sees the list in the summary and can change it before anything is written.
+
+| Purpose | Express set |
+|---|---|
+| `job` | `operations`; plus `engineering` when the CEO said they are at ease with technical terms |
+| `product` | `engineering`, `design-brand`, `growth-social`, `business` |
+| `startup` | `engineering`, `business`, `design-brand`, `growth-social`, `legal`, `finance` |
+| `company` (company level) | `engineering`, `business`, `legal`, `finance`, `tax`, `operations` (`design-brand` is left out: it depends on the company having a public brand) |
+| `personal` | `health`, `money`, `paperwork` |
+
+Express is not offered for a holding. `scripts/ci/check_setup_answers.py` holds the same sets for answers files.

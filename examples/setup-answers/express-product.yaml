@@ -1,0 +1,15 @@
+# Sample answers, express path: the four answers and nothing else.
+# `mode: express` makes every omitted key take its documented default (schemas/setup-answers.yaml,
+# "Express path"): file language = chat language, non-technical profile, "not decided yet" for what
+# and why, stage idea, default gates and models, no hq remote, no repos, no roadmap, default
+# attribution. `departments: suggested` stands for the suggested set of the purpose (product:
+# engineering, design-brand, growth-social, business). The org id is derived from the name (BL).
+# Validate: python3 scripts/ci/check_setup_answers.py --file examples/setup-answers/express-product.yaml
+schema: setup-answers/1
+mode: express
+language:
+  chat: en
+org:
+  purpose: product
+  name: Bolt Labs
+departments: suggested

@@ -1,0 +1,23 @@
+# Sample answers, express path with a chosen department list and a few overrides.
+# The four answers are language, purpose, name and departments; any other key given here wins over
+# its default (here: a technical profile, files in another language than the chat, and what the
+# job is about). Everything else is defaulted: for a job that is employer rules none, remote
+# hosting undecided, no hq remote.
+# Validate: python3 scripts/ci/check_setup_answers.py --file examples/setup-answers/express-job.yaml
+schema: setup-answers/1
+mode: express
+language:
+  chat: it
+  files: en
+org:
+  purpose: job
+  name: Il mio lavoro
+ceo:
+  profile: technical
+about:
+  what: Lead of the platform team, working with five engineers.
+departments:
+  - from: catalog
+    id: operations
+  - from: catalog
+    id: engineering

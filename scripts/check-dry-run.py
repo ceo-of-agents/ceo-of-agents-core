@@ -276,6 +276,7 @@ def main(argv):
             report.problem(f"answers file: {line}")
         print(f"verdict: {len(report.problems)} problem(s)")
         return 1
+    answers = sa.expand_express(answers)
     check_leftovers(root, report)
     org = None
     if (root / "org.yaml").is_file():

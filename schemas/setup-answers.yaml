@@ -12,9 +12,56 @@
 #     what is missing or invalid, all at once, then shows the same summary as the
 #     interactive path and asks for the same confirmation. The generated files are the same.
 #   - A key that is absent is "not answered" (the wizard asks). Nothing is preselected and
-#     nothing is assumed from a missing key. The one exception is `services`, where absent
-#     means no.
+#     nothing is assumed from a missing key. The exceptions are `services`, where absent
+#     means no, and a file with `mode: express` (next section), where an absent key takes
+#     its documented default instead of being asked.
 #   - Unknown keys are errors, so a typo never silently drops an answer.
+#
+# Express path (`mode: express`)
+#   The short way to a working hq: four answers, and every other setting takes a default that is
+#   written down here and listed again, one by one, in the summary before anything is written.
+#   Leave `mode` out (or write `mode: full`) for the full path, where nothing is defaulted.
+#   An express file needs only:
+#     schema: setup-answers/1
+#     mode: express
+#     language.chat           the language
+#     org.purpose, org.name   the purpose (job | product | startup | company | personal) and the
+#                             name; the id is derived from the name (org.id may still be given)
+#     departments             `suggested`, or a list as described under departments below
+#   Any other key given in an express file is used as given and wins over its default. Every
+#   key left out takes this default:
+#     language.files          the same as language.chat
+#     ceo.profile             non-technical
+#     org.level               company (express is never a holding: a holding needs a policies
+#                             repo path, so org.level holding is an error here; use the full path)
+#     about.what, about.why   "not decided yet" (each one separately)
+#     about.stage             idea; for purpose job: new in the role; for personal: setting up
+#     names.cos               Chief of staff
+#     names.ceo               later (one low-priority item asks for it at the first session)
+#     names.departments       the role name of each department (the catalog role, or a custom
+#                             department's role; a brought-in one keeps its id); agent names are
+#                             derived as usual
+#     gates                   accept (gates/default.md as it is); destructive: deny
+#     models                  cos opus, departments opus (the org template's defaults); no
+#                             overrides and no "top model, workers included" department
+#     remote.hq               none; for purpose job also remote.hosted_on: undecided
+#     policy                  none (purposes product, startup, company)
+#     employer_rules          none (purpose job)
+#     repos, roadmap          none (GitHub later: no issues_home, and the org records repos: []
+#                             and tracker none). These are `none`, not `later`, so no pending
+#                             item is created; add them any time by telling the chief of staff
+#     attribution             default
+#     enable_plugin           true
+#     services                no, as always
+#   `departments: suggested` stands for the suggested set of the purpose, all taken from the
+#   catalog as they are (catalog/README.md, "Express suggested sets", which follows "Suggestions
+#   by purpose" and keeps only the unconditional entries):
+#     job        operations (plus engineering when ceo.profile is technical)
+#     product    engineering, design-brand, growth-social, business
+#     startup    engineering, business, design-brand, growth-social, legal, finance
+#     company    engineering, business, legal, finance, tax, operations
+#     personal   health, money, paperwork
+#   `departments: []` is valid (no department). Samples: examples/setup-answers/express-*.yaml.
 #
 # Conventions
 #   - `none` and `later` are plain strings. `later` is an explicit deferral and is allowed
@@ -29,7 +76,7 @@
 #     Quote any other value that YAML could read as a boolean or a number: the language
 #     `"no"` (Norwegian), an org id such as `"ON"` or `"NO"`, a pin made only of digits.
 #
-# Required keys (always): schema, language, org (purpose, name), ceo, about, departments,
+# Required keys (always; an express file needs only the keys listed under "Express path"): schema, language, org (purpose, name), ceo, about, departments,
 #   names, gates, models, remote (hq), attribution, enable_plugin
 # Required by purpose and level:
 #   org.level            when purpose is company (optional otherwise, then it must be company)
@@ -43,6 +90,7 @@
 #
 # Allowed values and rules
 #   schema                  exactly "setup-answers/1"
+#   mode                    optional: express | full. Absent means full. See "Express path"
 #   language.chat           ISO 639-1 code (the file keeps codes; the interactive wizard asks for a
 #                           language name and maps it itself): the language the wizard and the CoS use with the CEO, and of
 #                           the lines shown to the CEO (pending list, decision cards, initiative summaries)
@@ -337,6 +385,9 @@ enable_plugin: true
 
 # Validation checklist (scripts/ci/check_setup_answers.py checks the example above and every
 # file in examples/setup-answers/)
+#   - mode is express, full or absent. An express file has the keys of "Express path", is expanded
+#     with the defaults there, and the expanded file must pass every rule below; level holding is
+#     an error. At least one sample is express with `departments: suggested`, one with a list.
 #   - Parses as YAML; schema is "setup-answers/1"; no unknown key at any level.
 #   - Every required key is present; a key outside its case (policy for a job, repos for a
 #     holding, and so on) is absent.
