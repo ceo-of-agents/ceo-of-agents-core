@@ -23,7 +23,7 @@ Every file this skill writes in the hq is written by a `worker` (one tier down, 
 
 1. **Pull.** If `git remote` is empty, skip pull and push and say once in the status: "No remote: pull and push skipped". Otherwise `git pull` the hq (the CEO may work from several computers; the remote main branch is the reference). If the pull fails, say so in the status and continue with the local copy.
 
-2. **Read.** `org.yaml`, `company/vision.md`, `company/strategy.md`, `company/state.md`, `company/decision-queue.md`, `accounts.local.yaml` (if present), and list `inbox/`.
+2. **Read.** `org.yaml`, `company/vision.md`, `company/strategy.md`, `company/state.md`, `company/decision-queue.md`, `accounts.local.yaml` (if present; read `repo_paths`, ignore other keys such as `linked_paths`), and list `inbox/`.
 
    **Closed org.** When `org.status` in `org.yaml` is `closed` (absent means `open`), the status (step 11) opens with one line: the org is closed since <date of the latest record titled `Close the org` in `decisions/README.md`> (decision NNNN), read-only, and the CEO can say "reopen". Still pull (step 1, a read) and give the status, but skip every step that writes or starts work: add no A item (step 3 reports the version in one line only and migrates nothing; step 4 reports only), ask no clone-path question (step 5), do not process the inbox (step 9: list the notes only, they stay unprocessed) and propose no first task (step 10). Take no new work until the CEO reopens the org (`close-org` skill).
 
