@@ -911,6 +911,35 @@ def express_coverage(docs):
     return errors
 
 
+def express_defaults_in_sync():
+    """The express defaults in this script match the "Express path" text of the schema and the catalog table.
+
+    The schema documents the defaults in comments (prose, not data), so this script keeps its own copy
+    for expanding express files; this check fails when the copies differ.
+    """
+    errors = []
+    text = SCHEMA_FILE.read_text(encoding="utf-8")
+    flat = re.sub(r"\s*\n#\s*", " ", text)
+    catalog_text = (ROOT / "catalog" / "README.md").read_text(encoding="utf-8").split("## Express suggested sets", 1)[-1]
+    for purpose, ids in EXPRESS_SUGGESTED.items():
+        ids = ", ".join(ids)
+        # the schema lists each set on one line: `#     <purpose>  <id>, <id>`
+        match = re.search(r"^#\s+%s\s+([a-z, -]+?)(?: \(plus [^)]*\))?\s*$" % purpose, text, re.M)
+        if not match or match.group(1).strip() != ids:
+            errors.append(f"schemas/setup-answers.yaml: express set of `{purpose}` does not match EXPRESS_SUGGESTED ({ids})")
+        row = re.search(r"^\| `%s`[^|]*\|([^|]*)\|" % purpose, catalog_text, re.M)
+        listed = re.findall(r"`([a-z-]+)`", row.group(1).split(";")[0].split("(")[0]) if row else None
+        if listed != list(EXPRESS_SUGGESTED[purpose]):
+            errors.append(f"catalog/README.md: express set of `{purpose}` does not match EXPRESS_SUGGESTED ({ids})")
+    stage = re.search(r"about\.stage\s+(\w+); for purpose job: ([\w ]+); for personal: ([\w ]+)\n", text)
+    if not stage or (stage.group(1), stage.group(2), stage.group(3)) != (
+            "idea", EXPRESS_STAGE["job"], EXPRESS_STAGE["personal"]):
+        errors.append("schemas/setup-answers.yaml: express `about.stage` default does not match EXPRESS_STAGE")
+    if f'"{EXPRESS_NOT_DECIDED}"' not in flat.split("about.what, about.why", 1)[-1][:60]:
+        errors.append("schemas/setup-answers.yaml: express `about.what`/`about.why` default does not match EXPRESS_NOT_DECIDED")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--file", help="check this one answers file only")
@@ -942,6 +971,7 @@ def main():
                 pass
         errors += coverage(docs, SAMPLES)
         errors += express_coverage(docs)
+        errors += express_defaults_in_sync()
         count = 1 + len(paths)
     for error in errors:
         print(f"error: {error}")
