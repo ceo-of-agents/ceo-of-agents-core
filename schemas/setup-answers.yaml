@@ -43,7 +43,8 @@
 #
 # Allowed values and rules
 #   schema                  exactly "setup-answers/1"
-#   language.chat           ISO 639-1 code: the language the wizard and the CoS use with the CEO, and of
+#   language.chat           ISO 639-1 code (the file keeps codes; the interactive wizard asks for a
+#                           language name and maps it itself): the language the wizard and the CoS use with the CEO, and of
 #                           the lines shown to the CEO (pending list, decision cards, initiative summaries)
 #   language.files          ISO 639-1 code: the language of every other file in hq
 #   org.purpose             job | product | startup | company | personal
