@@ -1,12 +1,14 @@
 # Sample answers files
 
-One complete answers file per purpose, in the format of [schemas/setup-answers.yaml](../../schemas/setup-answers.yaml). All names, addresses and paths are placeholders. Together they cover the four ways to build departments, a deferred answer, a planned repo, a protected repo, a roadmap board, each form of attribution, employer rules and a holding's policies repo.
+One complete answers file per purpose, plus two express files (four answers, defaults for the rest), in the format of [schemas/setup-answers.yaml](../../schemas/setup-answers.yaml). All names, addresses and paths are placeholders. Together they cover the four ways to build departments, a deferred answer, a planned repo, a protected repo, a roadmap board, each form of attribution, employer rules and a holding's policies repo.
 
 - [job.yaml](job.yaml): purpose `job`; employer rules, where the remote lives, a deferred hq remote, no repos, attribution none.
 - [product.yaml](product.yaml): purpose `product`; all four ways to build departments, a planned and protected repo, a roadmap board, attribution default.
 - [startup.yaml](startup.yaml): purpose `startup`; a catalog entry that gains an ability, a custom department, a stricter and a looser gate, a deferred holding policy, your own attribution text.
 - [company.yaml](company.yaml): purpose `company`, level company; a pinned holding policy, an own agent that replaces a catalog entry, an agent name set apart to resolve a clash, a protected repo.
 - [holding.yaml](holding.yaml): purpose `company`, level holding; the policies repo path and ceilings, a deferred attribution answer.
+- [express-product.yaml](express-product.yaml): the express path (`mode: express`): only language, purpose, name and `departments: suggested`; every other setting takes its default.
+- [express-job.yaml](express-job.yaml): the express path with a chosen department list and three overrides (technical profile, file language, what the job is about).
 - [personal.yaml](personal.yaml): purpose `personal`; health, money and paperwork, no repos and no roadmap, attribution none.
 
 ## Check a file
