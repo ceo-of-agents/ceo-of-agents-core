@@ -1,4 +1,7 @@
-# [ceo-of-agents](https://github.com/ceo-of-agents)
+<p align="center">
+  <img src="assets/app-icon.svg" alt="ceo-of-agents app icon: an org tree, you in violet above a teal chief of staff, branching into three commits on a teal git line, on a dark rounded square" width="140">
+</p>
+<h1 align="center"><a href="https://github.com/ceo-of-agents">ceo-of-agents</a></h1>
 
 <p align="center">
   <img src="assets/banner.svg" width="100%" alt="ceo-of-agents, a plugin for Claude Code. You're the CEO. Your agents are the company. On the right, the logo: an org tree whose three branches land as commits on a git line.">
