@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.34.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.33.0...v0.34.0) (2026-12-05)
+
+
+### Features
+
+* **init-fleet:** setup path for users with their own system ([#175](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/175)) ([45c3ef2](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/45c3ef26ee7fe472f6096910e5373b2eb72ac6ff))
+
 ## [0.33.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.32.0...v0.33.0) (2026-12-05)
 
 
