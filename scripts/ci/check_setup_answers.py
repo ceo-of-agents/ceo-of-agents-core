@@ -67,7 +67,7 @@ SLUG_RE = re.compile(r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
 PIN_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 PROJECT_RE = re.compile(r"^https://github\.com/(orgs|users)/[A-Za-z0-9-]+/projects/[0-9]+$")
 LATER_PATHS = {"names.ceo", "policy", "employer_rules", "remote.hq", "policies_repo.remote", "repos", "roadmap", "attribution"}
-TOP_KEYS = ("schema", "mode", "language", "org", "services", "ceo", "about", "departments", "names", "gates", "destructive", "models",
+TOP_KEYS = ("schema", "mode", "language", "org", "services", "existing", "ceo", "about", "departments", "names", "gates", "destructive", "models",
             "policy", "employer_rules", "remote", "policies_repo", "repos", "issues_home", "roadmap",
             "attribution", "enable_plugin")
 ALWAYS_REQUIRED = ("schema", "language", "org", "ceo", "about", "departments", "names", "gates", "models",
@@ -296,6 +296,7 @@ class Checker:
         self.check_language(doc.get("language"))
         purpose, level = self.check_org(doc.get("org"))
         self.check_services(doc)
+        self.check_existing(doc)
         self.check_ceo(doc.get("ceo"))
         self.check_about(doc.get("about"), purpose, level)
         depts = self.check_departments(doc.get("departments"), purpose)
@@ -376,6 +377,27 @@ class Checker:
     def check_services(self, doc):
         if "services" in doc and doc["services"] not in (False, "no"):
             self.err("services", "can only be `no`: reading services needs the CEO's confirmation per service in the chat")
+
+    def check_existing(self, doc):
+        """`existing`: absent, a boolean, or {notes_path: absolute path | none}."""
+        if "existing" not in doc:
+            return
+        value = doc["existing"]
+        if isinstance(value, bool):
+            return
+        value = self.mapping(value, "existing", optional=("notes_path",))
+        if value is None:
+            return
+        if not value:
+            self.err("existing", "an empty mapping: write `true` for \"I already have a system\", or give notes_path")
+            return
+        path = value.get("notes_path")
+        if path == "none":
+            return
+        if not is_line(path) or not (path.startswith("/") or re.match(r"^[A-Za-z]:[\\/]", path)):
+            self.err("existing.notes_path", "must be an absolute path (starts with / or a drive letter) or `none`")
+        elif any(ord(ch) < 32 for ch in path):
+            self.err("existing.notes_path", "must not hold control characters")
 
     def check_ceo(self, value):
         m = self.mapping(value, "ceo", required=("profile",))
@@ -892,6 +914,7 @@ def coverage(docs, samples_dir):
         "attribution none": "none" in forms,
         "attribution with your own text": any(isinstance(f, dict) for f in forms),
         "employer rules for a job": any(isinstance(doc.get("employer_rules"), str) and doc["employer_rules"] not in ("none", "later") for doc in everything),
+        "an existing system with a notes folder": any(isinstance(doc.get("existing"), dict) and doc["existing"].get("notes_path") not in (None, "none") for doc in everything),
         "a holding's policies repo path": any(isinstance(doc.get("policies_repo"), dict) and doc["policies_repo"].get("path") for doc in everything),
     })
     for case, covered in cases.items():

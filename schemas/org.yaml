@@ -122,7 +122,10 @@
 #                           gets no repo_paths entry
 #                           Local clone paths are per machine and are not stored here: they
 #                           live under repo_paths in accounts.local.yaml (not tracked by
-#                           git), written by the CoS on each machine
+#                           git), written by the CoS on each machine. The same file may hold
+#                           linked_paths: a list of {kind: notes | claude-md, label, path}, the
+#                           user's own notes folder or CLAUDE.md linked at setup (read-only,
+#                           never copied into the hq)
 #   tracker                 "none", or a mapping (always "none" in a holding and in a
 #                           personal hq):
 #     kind                  github-project
