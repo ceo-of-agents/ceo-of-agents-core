@@ -35,7 +35,7 @@ Owner patterns, only when the CEO asks for one (never propose it): an item with 
 
 ## Planned repos
 
-A repo marked `planned: true` does not exist yet. Before the first write to it, check once with `gh repo view <slug>`. While it does not exist, skip each issue or tracker write for it with one line (this is not a failure) and make sure an A item of kind `{do}` (with a title, for example `**Create the site repo**`) asks the CEO to create it with the exact command, for example `gh repo create <slug> --private` (add one unless it is already open). Once it exists, remove `planned: true` from `org.yaml`, write the permission rules in `.claude/settings.json` again (`${CLAUDE_PLUGIN_ROOT}/gates/permissions.md`, section "Write the rules") and commit both with notice, clear the A item, and ask for its clone path.
+A repo marked `planned: true` does not exist yet. Before the first write to it, check once with `gh repo view <slug>`. While it does not exist, skip each issue or tracker write for it with one line (this is not a failure) and make sure an A item of kind `{do}` (with a title, for example `**Create the site repo**`) asks the CEO to create it with the exact command, for example `gh repo create <slug> --private` (add one unless it is already open; the title and text in the chat language, `${CLAUDE_PLUGIN_ROOT}/schemas/state.md`, "Language of CEO-facing lines"). Once it exists, remove `planned: true` from `org.yaml`, write the permission rules in `.claude/settings.json` again (`${CLAUDE_PLUGIN_ROOT}/gates/permissions.md`, section "Write the rules") and commit both with notice, clear the A item, and ask for its clone path.
 
 ## Clone paths
 

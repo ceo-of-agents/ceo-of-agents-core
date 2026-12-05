@@ -8,6 +8,7 @@ accounts:
   forbidden_connectors: []   # added later through a CEO-approved commit (change-policy-rules)
 language:
   files: {{FILE_LANGUAGE}}   # required file language, or null
+  # ceo_lines: files         # optional: files (default) or chat; chat lets companies write the lines the CEO reads (pending list, decision cards, initiative summaries) in their own chat language
 models:
   ceiling:
     cos: {{CEILING_COS}}                   # most capable model a company CoS may use (a name from the tiers)

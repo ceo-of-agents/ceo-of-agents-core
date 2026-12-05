@@ -42,6 +42,7 @@ Never record a decision the CEO did not take. An answer must come from the CEO i
    ## Consequences
    ## Links
    ```
+   The record itself is in the file language, even when the card was in the chat language: translate Context and Options when you copy them. The pending lines and cards you write in later steps, and the Summary, are in the chat language (`${CLAUDE_PLUGIN_ROOT}/schemas/state.md`, "Language of CEO-facing lines").
    Context and Options come from the card (the card's `proposed_by: <dept-id|cos>` or `needs analysis by: <dept-id>` line is not copied; name the proposer in Context if relevant; keep them short; quote the CEO only where it captures intent). Decision names the chosen option first, then the specifics. Consequences list what changes and any accepted risk. Links point to the card code, related records, issues or files. Date is today (`date +%F`). The Summary is written now, with the record; it is how you name the decision to the CEO from now on (never by its number alone).
 
 5. Update `decisions/README.md`: add a row `| [NNNN](NNNN-<slug>.md) | <Title> | YYYY-MM-DD | accepted | <Summary> |` to the `| # | Decision | Date | Status | Summary |` index. If the index has only four columns, add the `Summary` header and an empty cell to every row first (the migration does this; do it here if it is not done yet).

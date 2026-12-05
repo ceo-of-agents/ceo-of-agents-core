@@ -59,6 +59,8 @@ Only on close: three to five lines on the outcome, the decisions taken (by recor
 | `lead` | `cos` or a department id |
 | `departments` | The departments that work on it, `[]` if none yet |
 
+Language: the `# <Title>` line and the text under `## Goal`, `## State`, `## Next step` and `## Summary` are CEO-facing and are written in `language.chat`; the section headings, the frontmatter and `## Links` stay as above (the app parses the headings). The rule, the policy exception and the transition (a page is rewritten at its next edit) are in `schemas/state.md`, "Language of CEO-facing lines". The log, the folder's documents and the folder's `README.md` stay in `language.files`.
+
 `status.md`, `log.md` and the folder's `README.md` have a format of their own and get no lifecycle frontmatter; the folder's index does not list them.
 
 ## Folder index: `initiatives/<slug>/README.md`
@@ -82,7 +84,7 @@ Two sections: `## Current` (active, paused, and closed but not yet archived) and
 - [<slug>](../archive/initiatives/<slug>/status.md): <goal in a few words>; <done|dropped>, archived YYYY-MM-DD
 ```
 
-An empty section is the single line `- none`.
+An empty section is the single line `- none`. The goal and state in a line are CEO-facing: `language.chat` (`schemas/state.md`, "Language of CEO-facing lines").
 
 ## In `company/state.md`
 
@@ -90,7 +92,7 @@ An open initiative has one line in "Products and status", which links its page:
 
 `- <Title>: <state in a few words>, see initiatives/<slug>/status.md (as of YYYY-MM-DD)`
 
-The detail lives in `status.md`, so the line stays under the line budget of `schemas/boot-set.md`. Pending items stay in "Waiting on the CEO"; `status.md` only names their codes. On close the line goes.
+The line is CEO-facing: it is written in `language.chat`, except the path and the date (`schemas/state.md`, "Language of CEO-facing lines"). The detail lives in `status.md`, so the line stays under the line budget of `schemas/boot-set.md`. Pending items stay in "Waiting on the CEO"; `status.md` only names their codes. On close the line goes.
 
 ## Lifecycle
 

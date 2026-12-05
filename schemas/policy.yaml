@@ -16,6 +16,11 @@
 #                                action is in is its MINIMUM tier for companies
 #   accounts.forbidden_connectors connector patterns no company agent may use
 #   language.files               required file language, or null for no requirement
+#   language.ceo_lines           optional: `files` (default when absent) or `chat`. With `files`, the
+#                                CEO-facing lines of a company (pending list, decision cards, initiative
+#                                summaries) follow `language.files` too. With `chat`, they may be written
+#                                in each company's `language.chat`. Everything else follows language.files.
+#                                Rule: ceo-of-agents `schemas/state.md`, "Language of CEO-facing lines"
 #   models.ceiling.cos           most capable model a company CoS may use
 #   models.ceiling.departments   most capable model a company department may use
 #   models.ceiling.workers       most capable model a company worker may use
@@ -29,6 +34,7 @@ accounts:
   forbidden_connectors: []
 language:
   files: en
+  # ceo_lines: files   # optional: files (default) or chat
 models:
   ceiling:
     cos: opus
@@ -44,7 +50,12 @@ models:
 #   2. Connectors: any holding forbidden_connectors entry present in any department's
 #      connectors is a loosening.
 #   3. Language: holding language.files set and different from the company
-#      language.files is a loosening.
+#      language.files is a loosening. The key `language.ceo_lines` is an optional rule on
+#      top: when the holding sets `language.files` and `ceo_lines` is absent or `files`, a
+#      company writes its CEO-facing lines in that file language too; with `ceo_lines: chat`
+#      it may write them in its own `language.chat`. The check itself compares config only,
+#      so a company hq that writes CEO lines in the chat language against that rule is not
+#      reported by it; the rule is stated here and in `schemas/state.md`.
 #   4. Models: models.cos more capable than models.ceiling.cos, or models.departments
 #      or any department model more capable than models.ceiling.departments, or a worker model (one tier below its parent) more
 #      capable than models.ceiling.workers, is a loosening.
@@ -53,7 +64,8 @@ models:
 # pin cannot be read.
 #
 # Validation checklist
-#   - Parses as YAML; schema is "policy/1"; all four sections present.
+#   - Parses as YAML; schema is "policy/1"; all four sections present; `language.ceo_lines`,
+#     when present, is `files` or `chat` (the schema stays policy/1: the key is optional).
 #   - Gate action ids are known (see gates/default.md) and appear in one list only.
 #   - Tier order is free < notice < ok; an action absent here inherits the framework
 #     default for companies (no extra restriction from the holding).

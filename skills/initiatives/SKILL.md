@@ -13,6 +13,8 @@ Closed org: when `org.status` in `org.yaml` is `closed`, say that the org is clo
 
 Only the chief of staff (CoS) runs this skill. Departments write documents into an initiative's folder and add their lines to its `README.md`, but never edit its `status.md`: that rule is in the "Documents" section of the hq's `operating-model.md`, which `CLAUDE.md` points departments to.
 
+Language: the `# <Title>` line and the Goal, State, Next step and Summary text of `status.md`, and the initiative's lines in `initiatives/README.md` and `company/state.md`, are in the chat language (`${CLAUDE_PLUGIN_ROOT}/schemas/state.md`, "Language of CEO-facing lines"); the log and the documents stay in the file language.
+
 Formats: `${CLAUDE_PLUGIN_ROOT}/schemas/initiative.md` (the folder, `status.md`, the indexes, the line in `company/state.md`) and `${CLAUDE_PLUGIN_ROOT}/schemas/document.md` (document frontmatter, folder indexes, archiving).
 
 Every file this skill writes in the hq is written by a `worker` (one tier down, explicit model) from your instructions, and you read the diff; commits, pushes and `gh` writes stay with you.

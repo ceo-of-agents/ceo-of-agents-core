@@ -19,7 +19,7 @@ Layering: framework defaults < these policies < company settings. A company may 
 |---|---|---|
 | Approval gates | Move an action to a stricter tier (free < notice < ok) | `merge` from notice to ok |
 | Account separation | Add a restriction | Forbid one more connector |
-| Language | Add a requirement | Files must be in a stated language |
+| Language | Add a requirement | Files must be in a stated language (the lines the CEO reads follow it too, unless `language.ceo_lines: chat`) |
 | Models | Lower a ceiling | Cap workers to the cheapest tier |
 
 ## Create the repo
