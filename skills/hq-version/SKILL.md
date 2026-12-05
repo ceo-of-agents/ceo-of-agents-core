@@ -30,7 +30,7 @@ Then:
 - Equal: report nothing.
 - Behind: build the chain of migrations. Start at the hq version and look for `${CLAUDE_PLUGIN_ROOT}/migrations/<from>-to-<to>.md` (use `ls` on the folder). Follow each file's `<to>` as the next `<from>`, until the installed version. For a one-line description of each step, use "Current status" in `${CLAUDE_PLUGIN_ROOT}/migrations/README.md`. If a step is missing, say from which version no migration exists and that this part must be done by hand with the CEO. Never guess edits. Put one line in the status, for example: `hq on 0.5.0, plugin 0.7.0: 2 updates to apply (0.5.0-to-0.6.0: product repos and roadmap; 0.6.0-to-0.7.0: agents named after personas, version check).`
   Then add one A item to "Waiting on the CEO", unless an open A item for the hq update already exists, in the exact line format of `${CLAUDE_PLUGIN_ROOT}/schemas/state.md`: `- <ORG_ID>-A<n> [normal] {ok}: **<title, for example Update the hq>**: approve updating hq from <hq> to <installed> (migrations <list>, in the plugin's migrations/ folder) (since YYYY-MM-DD)`. Increment `next_action`. If an open item has an older target, update its text instead of adding another.
-- Ahead: say `hq on X is newer than the installed plugin Y: update the plugin (/plugin, Installed tab, Update now). If it is already up to date, a second, older install at another scope may be the one loaded: check /plugin, Installed tab, and remove the extra copy (for example claude plugin uninstall ceo-of-agents@ceo-of-agents --scope user).` and continue.
+- Ahead: say `hq on X is newer than the installed plugin Y: update the plugin (/plugin, Installed tab, Update now). If it is already up to date, a second, older install at another scope may be the one loaded: check /plugin, Installed tab, and remove the extra copy (for example claude plugin uninstall ceo-of-agents@ceo-of-agents --scope user).` In an app session say "use the Update button in the app's top bar" instead of "/plugin, Installed tab, Update now", and give the uninstall command with the `!` prefix. Then continue.
 - Unknown: say `Version check skipped: <reason>` and continue.
 
 ### Installs in more than one scope
@@ -40,7 +40,7 @@ Run `claude plugin list --json` from the hq root. Keep the entries whose `id` is
 - One entry or none left, or the command fails or is not available: say nothing.
 - Two or more left: add one line to the status with each scope and its version, the version loaded here (step 1), and the command for each extra copy. Keep the project install; for each other scope give the remove command `claude plugin uninstall ceo-of-agents@ceo-of-agents --scope <scope>` and the update alternative `claude plugin update ceo-of-agents@ceo-of-agents --scope <scope>`. If no project install is among them, keep the one whose version is loaded and name the others. For example: `Plugin installed in 2 scopes: user 0.20.0, project 0.23.0; loaded here: 0.23.0. Remove the user copy with claude plugin uninstall ceo-of-agents@ceo-of-agents --scope user (install at project scope in your other hqs first), or update it with claude plugin update ceo-of-agents@ceo-of-agents --scope user.`
 
-This is a report only: add no A item. It runs in a closed org too, because it is read-only.
+In an app session, give the uninstall and update commands with the `!` prefix (the app runs them after the CEO confirms). This is a report only: add no A item. It runs in a closed org too, because it is read-only.
 
 Never edit any other hq file during the check.
 
