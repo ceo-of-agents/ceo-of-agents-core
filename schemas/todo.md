@@ -27,15 +27,16 @@ An empty section body is the single line `- none`.
 ## Line formats
 
 Open:
-`- ACME-T3 [high]: <task> (since YYYY-MM-DD)`
-`- ACME-T3 [high]: <task>. Status: <where it stands> (since YYYY-MM-DD)`
+`- ACME-T3 [high]: **<title>**: <task> (since YYYY-MM-DD)`
+`- ACME-T3 [high]: **<title>**: <task>. Status: <where it stands> (since YYYY-MM-DD)`
 
 Open child (under a parent task):
-`  - ACME-T6 [normal]: <task> (since YYYY-MM-DD)`
+`  - ACME-T6 [normal]: **<title>**: <task> (since YYYY-MM-DD)`
 
 Done:
-`- ACME-T2 [normal]: <task> (done YYYY-MM-DD)`
+`- ACME-T2 [normal]: **<title>**: <task> (done YYYY-MM-DD)`
 
+- **Title (optional).** Same form and rules as in `schemas/state.md`, "Titles": `**<title>**: ` right after the code and urgency, 3 to 6 words in `language.chat`, at most 60 characters, no `*` or `:`. A line without a title stays valid for a reader (an hq not yet migrated); the migration that introduced titles added one to every open line, and a new line always has one. The category tag and `Status:` follow the task text as before.
 - A child line is indented by exactly two spaces under its parent or a sibling, one level only: a child has no children. Children exist only in Open; Done is flat.
 
 - **Category (optional).** A category is one `#tag` at the end of the task text, before `. Status:` if present, otherwise before the date: `- ACME-T3 [high]: Review the vendor contract #admin. Status: waiting on Legal (since 2026-01-10)`. At most one tag per line; lowercase letters, digits and hyphens only. An untagged line is valid. A child without a tag belongs to its parent's category. Done lines keep their tag.
@@ -63,7 +64,7 @@ Categories let the CEO read the list as a board grouped by type (for example `ad
 
 - **Add.** When the CEO names a task they will do themselves, add an Open line with the next code and today's `since`, increment `next_todo`, set `last_updated`. A task that is part of an open task goes under it as a child.
 - **Update.** When the CEO reports progress, rewrite its `Status:`.
-- **Done.** When the CEO says the task is done ("ACME-T3 done"), move its line to `## Done (last 7 days)`, drop the `Status:` and replace `(since ...)` with `(done YYYY-MM-DD)`. A done child moves there as a top-level line. A parent moves to Done only when it has no open children; if the CEO says a parent is done while children are open, ask once whether those are done too or dropped.
+- **Done.** When the CEO says the task is done ("the vendor contract is reviewed", or its code), move its line to `## Done (last 7 days)`, drop the `Status:` and replace `(since ...)` with `(done YYYY-MM-DD)`. A done child moves there as a top-level line. A parent moves to Done only when it has no open children; if the CEO says a parent is done while children are open, ask once whether those are done too or dropped.
 - **Prune.** Whenever the file is edited, delete Done lines whose `done` date is more than 7 days before today. Git history keeps them.
 - **Drop.** A task the CEO no longer wants is deleted from Open without moving to Done. Dropping a parent while children are open follows the same rule as Done: ask once whether the children are done too or dropped.
 - **Promote.** A task that turns out to need the org (an approval, a decision) becomes an A or D item in `company/state.md` with its own new code, and its T line is deleted.
@@ -81,11 +82,11 @@ categories: [admin, people]
 # CEO todo list
 
 ## Open
-- ACME-T3 [high]: Review the vendor contract #admin. Status: waiting on Legal (since 2026-01-10)
-- ACME-T4 [normal]: Reply to the beta tester about the export bug #people (since 2026-01-14)
+- ACME-T3 [high]: **Review the vendor contract**: Review the vendor contract #admin. Status: waiting on Legal (since 2026-01-10)
+- ACME-T4 [normal]: **Reply to the beta tester**: Reply to the beta tester about the export bug #people (since 2026-01-14)
 
 ## Done (last 7 days)
-- ACME-T2 [low]: Renew the domain (done 2026-01-12)
+- ACME-T2 [low]: **Renew the domain**: Renew the domain (done 2026-01-12)
 ```
 
 ## Validation checklist
@@ -93,7 +94,7 @@ categories: [admin, people]
 - Frontmatter has the three required fields; `schema` is `todo/1`. `categories`, when present, is a list of names without `#`.
 - The two H2 headings exist, spelled exactly, in the stated order, with no extra H2.
 - No section is empty: use `- none`.
-- Every Open line follows `- <ORG_ID>-T<n> [high|normal|low]: <task> (since YYYY-MM-DD)`, with an optional one `#tag` at the end of the task and an optional `. Status: <status>` before the date; every Done line ends with `(done YYYY-MM-DD)`. `scripts/check-boot-set.sh` in the plugin reports the lines that do not, when the file exists.
+- Every Open line follows `- <ORG_ID>-T<n> [high|normal|low]: [**<title>**: ]<task> (since YYYY-MM-DD)`, with an optional one `#tag` at the end of the task and an optional `. Status: <status>` before the date; every Done line ends with `(done YYYY-MM-DD)`. `scripts/check-boot-set.sh` in the plugin reports the lines that do not, when the file exists.
 - A child line (two spaces, `- `, the same format with `since`) sits only in Open, right under a top-level Open item; an orphan child, any other indentation and any indented line in Done are reported by the script. T items have no kinds, so there is no `wait` here.
 - Every `#tag` is lowercase letters, digits and hyphens, at most one per line, and listed in `categories`.
 - Every T number is less than `next_todo`, and no code appears twice in the file.

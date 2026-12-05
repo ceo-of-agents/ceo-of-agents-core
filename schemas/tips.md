@@ -55,7 +55,7 @@ A reader that does not know a key treats the tip as not applicable, so new keys 
 | `{initiative}` | An open initiative idle past the tip's threshold | `pricing-page` |
 | `{repo}` | A repo named in the chat but missing from `repos:` | `acme/web` |
 
-The starter set uses only `{codes}` and `{cos_name}`. The others are reserved for later tips.
+The starter set uses only `{cos_name}`. The others, `{codes}` and `{decision_code}` included, are reserved for later tips. A phrase never asks the CEO to type a code: it names things in the CEO's own words, and the chief of staff matches them to the item (it shows items by title, never by code alone).
 
 - A tip whose placeholders cannot all be filled is not shown. There is no generic fallback with blanks.
 - Values are read at display time, so a tip never shows a closed code.

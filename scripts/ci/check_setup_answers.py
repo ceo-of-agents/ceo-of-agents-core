@@ -45,6 +45,21 @@ STAGES = {
     "personal": ("setting up", "running"),
 }
 ID_RE = re.compile(r"^[A-Z][A-Z0-9]{1,7}$")
+DERIVE_EXAMPLES = (
+    ("Blue Owl Studio", "BOS"), ("Acme", "ACME"), ("Bolt Labs", "BL"), ("3D Print Shop", "PS"),
+    ("Zo\u00eb Caf\u00e9", "ZC"), ("Supercalifragilistic", "SUPERCAL"),
+)
+
+
+def derive_org_id(name):
+    """The org id derived from the org name (skills/init-fleet, question 2), or None when no id can be derived."""
+    text = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c)).upper()
+    words = re.findall(r"[A-Z0-9]+", text)
+    candidate = ("".join(w[0] for w in words) if len(words) >= 2 else "".join(words)).lstrip("0123456789")[:8]
+    if len(candidate) < 2:
+        candidate = "".join(words).lstrip("0123456789")[:8]
+    return candidate if len(candidate) >= 2 else None
+
 KEBAB_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 AGENT_RE = re.compile(r"^[a-z][a-z0-9-]*$")
 LANG_RE = re.compile(r"^[a-z]{2}$")
@@ -223,7 +238,7 @@ class Checker:
                     self.err(f"language.{key}", f"must be a two-letter code such as en{hint}")
 
     def check_org(self, value):
-        m = self.mapping(value, "org", required=("purpose", "id", "name"), optional=("level",))
+        m = self.mapping(value, "org", required=("purpose", "name"), optional=("level", "id"))
         if not m:
             return None, None
         purpose = m.get("purpose")
@@ -237,11 +252,13 @@ class Checker:
             self.err("org.level", f"must be company (or absent) for purpose {purpose}: only purpose company can be a holding")
         if purpose != "company":
             level = "company"
-        if not (isinstance(m.get("id"), str) and ID_RE.match(m["id"])):
+        if "id" in m and not (isinstance(m.get("id"), str) and ID_RE.match(m["id"])):
             hint = " (quote an id that YAML reads as a boolean, such as \"NO\" or \"ON\")" if isinstance(m.get("id"), bool) else ""
             self.err("org.id", f"must match ^[A-Z][A-Z0-9]{{1,7}}$ (2 to 8 characters, capital letters and digits, starting with a letter){hint}")
         if not is_text(m.get("name")):
             self.err("org.name", "must be non-empty text")
+        elif "id" not in m and derive_org_id(m["name"]) is None:
+            self.err("org.id", "is required: no id can be derived from the name")
         return purpose, level
 
     def check_services(self, doc):
@@ -777,6 +794,9 @@ def main():
     args = parser.parse_args()
     errors = []
     warnings = []
+    for name, want in DERIVE_EXAMPLES:
+        if derive_org_id(name) != want:
+            errors.append(f"derive_org_id({name!r}) gives {derive_org_id(name)!r}, expected {want!r}")
     if args.file:
         found, warned = check_file(Path(args.file), args.file)
         errors += found

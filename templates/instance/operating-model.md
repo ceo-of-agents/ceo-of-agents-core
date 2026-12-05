@@ -44,14 +44,14 @@ No scheduled automation, no hooks: the framework runs nothing unless the CEO ope
 | Rhythm | What | How |
 |---|---|---|
 | Weekly brief | What changed, numbers, decisions needed, and a cleanup check that proposes what to archive | The CEO asks for a brief; the CoS runs its `weekly-brief` procedure and writes `company/briefs/YYYY-MM-DD-weekly.md`. |
-| Batched approvals | Several OKs in one pass | Departments prepare, the CoS lists the codes in "Waiting on the CEO", the CEO approves by code. |
+| Batched approvals | Several OKs in one pass | Departments prepare, the CoS lists the items by title in "Waiting on the CEO", the CEO approves in free words. |
 | Review | Risks, metrics trend, charters | On request. |
 
 ## How decisions flow
 
-1. A question needing the CEO becomes a **decision card** in `company/decision-queue.md` with its own code `{{ORG_ID}}-D<n>`: context, options, recommendation, and exactly one of `proposed_by: <dept-id|cos>` or `needs analysis by: <dept-id>`.
+1. A question needing the CEO becomes a **decision card** in `company/decision-queue.md` with its own code `{{ORG_ID}}-D<n>` and a short `title`: context, options, recommendation, and exactly one of `proposed_by: <dept-id|cos>` or `needs analysis by: <dept-id>`.
 2. The card is listed in "Waiting on the CEO" in `company/state.md`.
-3. The CEO answers (in chat, by code).
+3. The CEO answers in chat, in free words (the CoS matches them to the card and the option).
 4. The CoS runs `record-decision`: a numbered, immutable record in `decisions/`, an index row, the card removed, state updated.
 
 To change a decision, a new record supersedes the old one; only the old record's status line changes.
@@ -64,7 +64,7 @@ When a decision touches money, personal liability or the portfolio, set `escalat
 <!-- END IF -->
 ## How approvals work
 
-Gates live in `org.yaml` and are summarized in `CLAUDE.md`. Three tiers: free (do it, mention it; with a non-technical CEO, routine tracking goes unmentioned), notice (one line before acting), ok (the CEO's explicit OK). The CoS does not ask for OKs the table does not require, batches asks into the pending list, and runs exactly the approved action. The CEO approves by code, for example `{{ORG_ID}}-A2`.
+Gates live in `org.yaml` and are summarized in `CLAUDE.md`. Three tiers: free (do it, mention it; with a non-technical CEO, routine tracking goes unmentioned), notice (one line before acting), ok (the CEO's explicit OK). The CoS does not ask for OKs the table does not require, batches asks into the pending list, and runs exactly the approved action. The CEO approves in free words; the CoS matches them to one item, names it by title ("Approving: Merge the login fix") and then acts. An explicit code also works.
 
 ## Permission rules
 
@@ -76,13 +76,22 @@ An org can end. When the CEO asks, the CoS lists what is still open, asks for co
 
 ## The pending list and codes
 
-"Waiting on the CEO" in `company/state.md` is the one list. Actions are `{{ORG_ID}}-A<n>`, decisions are `{{ORG_ID}}-D<n>`. Numbers grow monotonically and are never reused. Each line also says what it needs from the CEO: `{ok}` (approve, then the CoS does it), `{do}` (the CEO does it) or `{decide}` (a decision card).
+"Waiting on the CEO" in `company/state.md` is the one list. Actions are `{{ORG_ID}}-A<n>`, decisions are `{{ORG_ID}}-D<n>`. Numbers grow monotonically and are never reused. Codes are internal keys; you talk to the CoS by title. Every item has a title of 3 to 6 words in your chat language, in bold after the kind (`**Merge the login fix**: ...`). Each line also says what it needs from the CEO: `{ok}` (approve, then the CoS does it), `{do}` (the CEO does it) or `{decide}` (a decision card).
 
 Open work the CoS holds instead of routing it (not started, not assigned) is on the list too, as one `{ok}` item `start <issue or task>, <who would do it>`: your OK starts it. Work already routed and running is not listed.
 
-An item can have child items, indented under it one level deep: the asks it is made of, or the follow-ups a decision opens. Each child keeps its own code and you answer it by that code; approving a parent never approves its children. A parent stays until its children are done; when its own part is answered first, it shows `{wait}`. Your todo list can nest tasks the same way.
+An item can have child items, indented under it one level deep: the asks it is made of, or the follow-ups a decision opens. Each child keeps its own code and title and you answer it on its own; approving a parent never approves its children. A parent stays until its children are done; when its own part is answered first, it shows `{wait}`. Your todo list can nest tasks the same way.
 
-Tasks you own yourself (reply to someone, follow up on a review) can go on an optional todo list, `company/todo.md`, as `{{ORG_ID}}-T<n>` items. Ask the CoS to track one and it creates the file; say "`{{ORG_ID}}-T3` done" when you finish. They stay out of the pending list, so `company/state.md` holds only what the org needs from you.
+Tasks you own yourself (reply to someone, follow up on a review) can go on an optional todo list, `company/todo.md`, as `{{ORG_ID}}-T<n>` items. Ask the CoS to track one and it creates the file; say that it is done when you finish. They stay out of the pending list, so `company/state.md` holds only what the org needs from you.
+
+## Titles and links in chat
+
+The CoS names every pending item, decision card and decision record by a short title, never by its code or record number alone, and never asks you to type a code. Codes and record numbers stay unchanged in files, commits, issues and links.
+
+- **Titles.** An item's title is 3 to 6 words in your chat language, plain words, at most 60 characters (`schemas/state.md`, "Titles" in the plugin). A decision card has the same title in its `title` field. A decision record has a one-line `Summary` (at most 80 characters) that says what was decided, next to its number; the index `decisions/README.md` has a Summary column. A summary is written when the record is created. Adding a missing Summary (and its index cell) to a record that has none is the one change allowed to a record, besides its status line.
+- **App session.** The desktop app starts a session with a line in the system prompt that starts `[ceo-of-agents] app session`, and sets `CEO_OF_AGENTS_APP=1` for scripts and hooks. When that line is present, the CoS and the departments write an item as a link with the custom scheme, `[Merge the login fix](coa:item/{{ORG_ID}}-A2)`, and a decision as `[Flat price for the beta](coa:decision/0002)` (the record number, four digits as in the file name). The code or number is never visible text.
+- **Terminal session.** Without that line, the title is followed by the code: `Merge the login fix ({{ORG_ID}}-A2)`; a decision is `flat price for the beta (decision 0002)`.
+- **Free-words approvals.** The CoS matches your words to one pending item by title, content or code. It asks only when two or more items match, and names the candidates by title. Before acting it says "Approving: <title>" in one line. An explicit code still works. A reply "yes" to a list is not an approval of every item: the CoS confirms which ones it understood.
 
 ## What lives where
 
@@ -165,7 +174,7 @@ With `ceo.profile: non-technical` in `org.yaml`, the CoS and the departments tal
 
 ## How to start
 
-Open a Claude Code session in the hq folder and say what you need in plain language. The CoS opens with a short status and the pending list. If technical words get in the way, ask the CoS for plain words: it records your profile in `ceo.profile` in `org.yaml`. For example: describe an idea, say "decide X", "brief" or "approve {{ORG_ID}}-A1".
+Open a Claude Code session in the hq folder and say what you need in plain language. The CoS opens with a short status and the pending list. If technical words get in the way, ask the CoS for plain words: it records your profile in `ceo.profile` in `org.yaml`. For example: describe an idea, say "decide X", "brief" or "approve the login fix".
 <!-- IF departments -->
 To talk to a department through the CoS, say "pass to <department>: <text>".
 <!-- END IF -->

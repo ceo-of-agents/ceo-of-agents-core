@@ -44,47 +44,59 @@ Risks:
 `- <risk>: <impact>; owner: <cos|dept-id>`
 
 Open decisions (one line per open card in decision-queue.md):
-`- ACME-D3: <question> (since YYYY-MM-DD; proposed by <dept-id|cos>)`
-`- ACME-D3: <question> (since YYYY-MM-DD; needs analysis by <dept-id>)`
+`- ACME-D3: **<title>**: <question> (since YYYY-MM-DD; proposed by <dept-id|cos>)`
+`- ACME-D3: **<title>**: <question> (since YYYY-MM-DD; needs analysis by <dept-id>)`
 The card in decision-queue.md carries the same fact as `- proposed_by: <dept-id|cos>` or `- needs analysis by: <dept-id>` (exactly one). Append ` [escalate: holding]` when the card has `escalate: holding` (company level only).
 
 Waiting on the CEO (THE pending list: every open A item and every open D item):
-`- ACME-A2 [high] {ok}: <what the CoS will do once the CEO approves> (since YYYY-MM-DD)`
-`- ACME-A3 [normal] {ok}: start <issue or task>, <who would do it> (since YYYY-MM-DD)` (open work the CoS holds: not started, not routed; the OK starts it; work already running is not listed)
-`- ACME-A4 [normal] {do}: <exact action the CEO performs: where, what, link> (since YYYY-MM-DD)`
-`- ACME-D3 [normal] {decide}: decide <question>, see decision queue (since YYYY-MM-DD)`
+`- ACME-A2 [high] {ok}: **<title>**: <what the CoS will do once the CEO approves> (since YYYY-MM-DD)`
+`- ACME-A3 [normal] {ok}: **<title>**: start <issue or task>, <who would do it> (since YYYY-MM-DD)` (open work the CoS holds: not started, not routed; the OK starts it; work already running is not listed)
+`- ACME-A4 [normal] {do}: **<title>**: <exact action the CEO performs: where, what, link> (since YYYY-MM-DD)`
+`- ACME-D3 [normal] {decide}: **<title>**: decide <question>, see decision queue (since YYYY-MM-DD)`
+
+For example: `- ACME-A2 [high] {ok}: **Merge the login fix**: merge the login fix pull request once you approve (since 2026-01-14)`.
+
+### Titles
+
+Every item has a title: a short name the CoS uses with the CEO instead of the code (the chat rules are in the hq's `CLAUDE.md` and `operating-model.md`).
+
+- It goes right after the kind's colon (after `CODE: ` on an "Open decisions" line), in bold, followed by a colon: `**<title>**: `. A reader finds it with the pattern `^\*\*([^*:\n]{1,60})\*\*: ` on the text after `{kind}: ` (or after `CODE: `).
+- 3 to 6 words, in `language.chat` of org.yaml, plain words: no code, no record number, no `*`, no `:`. At most 60 characters.
+- A decision card carries the same title in its `title` field (`schemas/decision-card.md`), and the card's D line in both sections repeats it exactly. Child items have titles too, in the same format.
+- A title is optional for a reader: a line without one stays valid (a line written before titles existed). The migration that introduced titles added one to every existing line, so a line without one should not exist; if you find one, add its title. A skill that writes a new line always adds one.
+- A title is not an identifier: two items may share words. The code stays the exact key in the files.
 
 The kind, in braces right after the urgency, tells a reader (or a script, or a front-end) what the item needs from the CEO:
 
-| Kind | Code | Meaning | The CEO answers |
+| Kind | Code | Meaning | The CEO says |
 |---|---|---|---|
-| `ok` | A | An approval: the CoS (or a department) carries out the action once the CEO says yes | "approve ACME-A2" |
-| `do` | A | A task only the CEO can perform (a click in a console, a signature, a command on their computer, an answer only they have) | "ACME-A4 done" |
-| `decide` | D | A decision card in `company/decision-queue.md` | "ACME-D3: option b" |
+| `ok` | A | An approval: the CoS (or a department) carries out the action once the CEO says yes | "yes, merge it" (free words; the CoS matches them to one item) |
+| `do` | A | A task only the CEO can perform (a click in a console, a signature, a command on their computer, an answer only they have) | "the listing is approved" or "done" (free words) |
+| `decide` | D | A decision card in `company/decision-queue.md` | "option b for the beta price" (free words) |
 | `wait` | A or D | A parent whose own ask is answered, or that only groups its children: nothing on this line needs the CEO | nothing; the line goes with its last child |
 
-Every line has exactly one kind. An A item is `ok` or `do`; a D item is `decide`; `wait` is only for a parent line, A or D, with at least one child (see "Parent and child items").
+An explicit code ("approve ACME-A2") always works, but the CoS never asks the CEO to type one. Every line has exactly one kind. An A item is `ok` or `do`; a D item is `decide`; `wait` is only for a parent line, A or D, with at least one child (see "Parent and child items").
 
 ## Parent and child items
 
 One piece of work often breaks down into several asks, and one decision can open follow-ups. A top-level item can have child items, one level deep, so the list shows what belongs together and what blocks what.
 
 ```markdown
-- ACME-A7 [high] {ok}: launch the beta once the items below are done (since 2026-01-12)
-  - ACME-A8 [normal] {ok}: approve the store copy in docs/beta-copy.md (since 2026-01-12)
-  - ACME-D5 [normal] {decide}: decide the beta price, see decision queue (since 2026-01-13)
-- ACME-D3 [normal] {wait}: pricing model decided (decision 0012); follow-ups below (since 2026-01-10)
-  - ACME-A9 [low] {do}: update the price in the store console, Pricing > Edit (since 2026-01-15)
+- ACME-A7 [high] {ok}: **Launch the beta**: launch the beta once the items below are done (since 2026-01-12)
+  - ACME-A8 [normal] {ok}: **Store copy for the beta**: approve the store copy in docs/beta-copy.md (since 2026-01-12)
+  - ACME-D5 [normal] {decide}: **Price for the beta**: decide the beta price, see decision queue (since 2026-01-13)
+- ACME-D3 [normal] {wait}: **Pricing model**: decided (decision 0012); follow-ups below (since 2026-01-10)
+  - ACME-A9 [low] {do}: **Update the store price**: update the price in the store console, Pricing > Edit (since 2026-01-15)
 ```
 
 - A child line is indented by exactly two spaces and sits right under its parent or a sibling. It has the full line format (own code, urgency, kind, since date). No grandchildren: a child is never a parent.
 - Any top-level A or D item can be a parent; children can be A or D items. A D parent is the usual way to group the follow-ups a decision opens.
-- Every item is answered by its own code. Approving a parent never approves its children, and approving a child never approves its parent: gates stay per action.
+- Every item is answered on its own (by its title, its content or its code). Approving a parent never approves its children, and approving a child never approves its parent: gates stay per action.
 - Children block their parent: the CoS carries out a parent's approved action only once all its children are done or dropped.
 - Clearing a child removes only its line. When a parent's own ask is answered while children are still open, the parent line stays as the group's head: its kind becomes `{wait}` and its text says what was answered and when (for example `launch the beta: approved 2026-01-14, runs when the items below are done`). A decided D parent keeps its line the same way, with the decision record number, while it has open children; its card has left the decision queue and "Open decisions".
 - A parent goes when its own ask is answered and its last child is gone: the CoS then carries out an approved parent action (citing the OK) and removes the line. A parent whose own ask is still open stays as an ordinary item once its children are gone.
 - A new ask that belongs to an open item goes under it as a child. An existing item can move under a parent: it keeps its code and since date.
-- Counting: a summary counts every line that asks something (kind `ok`, `do` or `decide`), children included; a `{wait}` line is a group, not an ask (for example "6 items, 2 groups"). When listing codes, each child comes after its parent: `ACME-A7 (ACME-A8, ACME-D5)`.
+- Counting: a summary counts every line that asks something (kind `ok`, `do` or `decide`), children included; a `{wait}` line is a group, not an ask (for example "6 items, 2 groups"). When listing items, each child comes after its parent: `Launch the beta (Store copy for the beta, Price for the beta)`.
 - `wait` is valid for an A or a D code, only on a top-level line that has at least one child.
 - "Open decisions" stays flat (never indented).
 
@@ -93,6 +105,7 @@ One piece of work often breaks down into several asks, and one decision can open
 - `<ORG_ID>-A<n>` is an action for the CEO; `<ORG_ID>-D<n>` is a decision. Every decision card has its own D code.
 - `<ORG_ID>-T<n>` is a task the CEO owns personally (reply to someone, chase an answer). T items live only in the optional `company/todo.md` (`schemas/todo.md`), with their own counter `next_todo` there; they never go in state.md, so "Waiting on the CEO" keeps only A and D items. A reader may show open T items next to them.
 - Numbers are monotonic per org and never reused, even after an item is removed. The next numbers live in `next_action` and `next_decision`; increment them when a code is issued.
+- Codes are internal keys: they stay unchanged in files, commits, issues and links, and are never shown as the only name of an item in chat (see "Titles").
 - Urgency is `high`, `normal` or `low`.
 - Remove an item as soon as it is done; do not keep a "done" log (history lives in git and decision records).
 
@@ -126,12 +139,12 @@ next_decision: 4
 - Single maintainer for the release process: a release stalls if unavailable; owner: cos
 
 ## Open decisions
-- ACME-D3: Adopt usage-based pricing for the beta? (since 2026-01-10; needs analysis by business) [escalate: holding]
+- ACME-D3: **Price for the beta**: Adopt usage-based pricing for the beta? (since 2026-01-10; needs analysis by business) [escalate: holding]
 
 ## Waiting on the CEO
-- ACME-A2 [high] {do}: Approve the store listing in the developer console, Listings > Draft > Approve (since 2026-01-13)
-- ACME-A4 [normal] {ok}: approve merging the release pull request https://github.com/acme/app/pull/12 (since 2026-01-14)
-- ACME-D3 [normal] {decide}: decide pricing model for the beta, see decision queue (since 2026-01-10)
+- ACME-A2 [high] {do}: **Approve the store listing**: Approve the store listing in the developer console, Listings > Draft > Approve (since 2026-01-13)
+- ACME-A4 [normal] {ok}: **Merge the release**: approve merging the release pull request https://github.com/acme/app/pull/12 (since 2026-01-14)
+- ACME-D3 [normal] {decide}: **Price for the beta**: decide pricing model for the beta, see decision queue (since 2026-01-10)
 ```
 
 ## Validation checklist
@@ -141,6 +154,7 @@ next_decision: 4
 - The five H2 headings exist, spelled exactly, in the stated order, with no extra H2.
 - No section is empty: use `- none`.
 - Every code starts with `<org_id>-A` or `<org_id>-D` followed by an integer; no code is below the `next_*` counters' history (all issued numbers are less than `next_action` / `next_decision`).
+- A title, where present, follows the pattern of "Titles" (`**<title>**: ` right after the kind's colon; 3 to 6 words; at most 60 characters; no `*` or `:`); a D line repeats its card's title. A line without a title is valid.
 - Every line in Waiting on the CEO has a kind: `{ok}` or `{do}` for an A code, `{decide}` for a D code, `{wait}` for a parent of either code (`scripts/check-boot-set.sh` in the plugin reports the lines that do not).
 - Child lines are indented by exactly two spaces, follow a top-level item, never carry `{wait}` and have no children of their own; every `{wait}` line has at least one child (`scripts/check-boot-set.sh` in the plugin reports the lines that do not).
 - No code appears twice within a section; no code is ever reused for a different item.

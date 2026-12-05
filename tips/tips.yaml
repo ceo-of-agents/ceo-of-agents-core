@@ -6,8 +6,8 @@ tips:
     since: "0.14.0"
     when:
       pending: {kind: ok, min: 3}
-    text: "Several items wait on your OK. You can clear them in one message."
-    phrase: "Approve {codes}"
+    text: "Several items wait on your OK. Say which ones in your own words and clear them in one message."
+    phrase: "Approve ..."
 
   - id: resume
     since: "0.14.0"

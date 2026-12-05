@@ -31,7 +31,7 @@ Do not open one for work that one department finishes in one go: it stays in `de
 
 1. Pick the slug: short kebab-case, unique in `initiatives/README.md` and under `archive/initiatives/`.
 2. If `initiatives/README.md` is missing, create it from `${CLAUDE_PLUGIN_ROOT}/templates/instance/initiatives/README.md`.
-3. Create `initiatives/<slug>/status.md` from the skeleton in the schema: `state: active`, `opened` and `updated` today (`date +%F`), the lead and the departments, Goal, State and Next step in plain words, and Links to what already exists (documents elsewhere, decision records, issues, pending codes). Link existing documents; do not move them, because moving breaks links.
+3. Create `initiatives/<slug>/status.md` from the skeleton in the schema: `state: active`, `opened` and `updated` today (`date +%F`), the lead and the departments, Goal, State and Next step in plain words, and Links to what already exists (documents elsewhere, decision records, issues, pending items). Link existing documents; do not move them, because moving breaks links.
 4. Create `initiatives/<slug>/README.md` from the index skeleton in the schema, with `- none`.
 5. Add its line under `## Current` in `initiatives/README.md` (replace `- none` if it is there).
 6. In `company/state.md`, "Products and status", add one line: `- <Title>: <state in a few words>, see initiatives/<slug>/status.md (as of YYYY-MM-DD)`.
@@ -44,7 +44,7 @@ When a handoff names the initiative (`initiative: <slug>`, or a path under its f
 - Update `status.md`: State, Next step, Links, `departments`, and `updated` to today. Rewrite State and Next step to where the work stands now; never append a work log to them. What they said before goes, when it is worth keeping, to `initiatives/<slug>/log.md` as a new dated entry, verbatim (create the file the first time, as in `${CLAUDE_PLUGIN_ROOT}/schemas/log.md`). Keep the page within its budget; the detail goes in a document that it links.
 - Check that the documents the handoff names have their line in the folder's `README.md`; add a missing line yourself.
 - Update its line in `initiatives/README.md` and in `company/state.md` when the state changed.
-- Pending items stay in "Waiting on the CEO" in `company/state.md`, the one list; `status.md` names their codes only.
+- Pending items stay in "Waiting on the CEO" in `company/state.md`, the one list; `status.md` names them by title and code only, without copying their text.
 - `paused`: when the CEO puts the work on hold; say why under State. `active` again when it resumes.
 
 ## Close

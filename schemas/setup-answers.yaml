@@ -29,7 +29,7 @@
 #     Quote any other value that YAML could read as a boolean or a number: the language
 #     `"no"` (Norwegian), an org id such as `"ON"` or `"NO"`, a pin made only of digits.
 #
-# Required keys (always): schema, language, org (purpose, id, name), ceo, about, departments,
+# Required keys (always): schema, language, org (purpose, name), ceo, about, departments,
 #   names, gates, models, remote (hq), attribution, enable_plugin
 # Required by purpose and level:
 #   org.level            when purpose is company (optional otherwise, then it must be company)
@@ -51,7 +51,9 @@
 #   services                [later is not allowed] `no`, or absent. Reading the services the CEO
 #                           already uses needs the CEO's confirmation per service in the chat,
 #                           so a file never starts it
-#   org.id                  2-8 characters, A-Z and 0-9, starts with a letter
+#   org.id                  optional. Absent: derived from org.name by the rule of the init-fleet
+#                           skill, question 2 (initials of the words, or the one word; accents removed;
+#                           up to 8 characters). Present: 2-8 characters, A-Z and 0-9, starts with a letter
 #   org.name                free text, non-empty
 #   ceo.profile             technical | non-technical: the answer to the wizard's question about
 #                           whether the user is a technical person

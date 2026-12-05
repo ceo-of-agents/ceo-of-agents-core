@@ -15,6 +15,7 @@ A decision card is one pending question for the CEO. Every card has its own D co
 
 ```
 ## ACME-D3: <question>
+- title: <3 to 6 words, language.chat>
 - status: open
 - since: YYYY-MM-DD
 - urgency: high | normal | low
@@ -32,6 +33,7 @@ A decision card is one pending question for the CEO. Every card has its own D co
 | Field | Rule |
 |---|---|
 | Heading | `## <ORG_ID>-D<n>: <question>`; the code is unique and never reused |
+| `title` | Required. 3 to 6 words in `language.chat` of org.yaml, plain words (no code, no number of a record, no `*`, no `:`), at most 60 characters. The CoS uses it with the CEO instead of the code; the card's D lines in state.md carry the same title (`schemas/state.md`, "Titles") |
 | `status` | `open` (answered cards are removed, not marked) |
 | `since` | `YYYY-MM-DD` |
 | `urgency` | `high`, `normal` or `low` |
@@ -50,6 +52,7 @@ Use either `proposed_by: <dept-id|cos>` or the line `- needs analysis by: <dept-
 Open decisions for the CEO. Answer in chat; the CoS records the answer with record-decision.
 
 ## ACME-D3: Adopt usage-based pricing for the beta?
+- title: Price for the beta
 - status: open
 - since: 2026-01-10
 - urgency: normal
@@ -68,7 +71,8 @@ The beta has 40 testers and no pricing. Usage-based pricing affects revenue fore
 
 - Heading code uses the org id and `D`, and matches a line in state.md "Open decisions" and "Waiting on the CEO".
 - No two cards share a code; a code is never reused after the card is answered.
-- All field lines present in the stated order; `status` is `open`.
+- All field lines present in the stated order (`title` first); `status` is `open`.
+- `title` is 3 to 6 words, at most 60 characters, without `*` or `:`, and equals the title on the card's lines in state.md.
 - `urgency` is one of the three allowed values; `since` is a valid date.
 - Exactly one of `proposed_by` or `needs analysis by` is given.
 - Context, Options and Recommendation H3 headings exist, in order; Options has at least two lettered items.

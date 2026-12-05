@@ -103,7 +103,7 @@ def check_org_yaml(org, answers, report):
     level = answers["org"].get("level", "company")
     report.expect("org.purpose", (org.get("org") or {}).get("purpose"), purpose)
     report.expect("org.level", (org.get("org") or {}).get("level"), level)
-    report.expect("org.id", (org.get("org") or {}).get("id"), answers["org"]["id"])
+    report.expect("org.id", (org.get("org") or {}).get("id"), answers["org"].get("id") or sa.derive_org_id(answers["org"]["name"]))
     report.expect("org.name", (org.get("org") or {}).get("name"), answers["org"]["name"])
     report.expect("language.chat", (org.get("language") or {}).get("chat"), answers["language"]["chat"])
     report.expect("language.files", (org.get("language") or {}).get("files"), answers["language"]["files"])
