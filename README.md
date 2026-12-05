@@ -104,7 +104,7 @@ If the hq is the only thing you keep on GitHub, you have nothing more to do: the
 
 ### Already have a second brain?
 
-You keep it. Your notes, your CLAUDE.md files and your own agents stay where they are: nothing is moved or copied, and the hq lives in its own folder next to them. With the plugin in Claude Code, bring your own agents or skills in at setup, by name or path, and they work as they are; point your chief of staff to a note whenever you need it.
+**You've basically built your org already, you just didn't know it.** You keep everything: your notes, your CLAUDE.md files and your own agents stay where they are, nothing is moved or copied, and the hq lives in its own folder next to them. With the plugin in Claude Code, bring your own agents or skills in at setup, by name or path, and they work as they are; point your chief of staff to a note whenever you need it.
 
 ### Install the plugin
 
