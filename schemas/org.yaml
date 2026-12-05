@@ -46,7 +46,7 @@
 #                           persona name, the CEO's choice (same rule as department
 #                           display names)
 #   language.chat           language the CoS uses with the CEO, and of the CEO-facing lines in hq
-#                           (pending list, decision cards, initiative summaries; ISO 639-1 code)
+#                           (pending list, decision cards, summaries of ongoing work; ISO 639-1 code)
 #   language.files          language of every other file in hq (ISO 639-1 code)
 #   models.tiers            list, most to least capable
 #   models.cos              one of models.tiers

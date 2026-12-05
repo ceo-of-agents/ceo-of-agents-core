@@ -11,6 +11,8 @@ Reply to the CEO in the chat language set in `org.yaml` (`language.chat`); write
 
 Closed org: when `org.status` in `org.yaml` is `closed`, say that the org is closed and read-only, and stop: this skill writes nothing. Only the Reopen procedure of the `close-org` skill writes in a closed org.
 
+Initiatives are the CoS's internal working memory, not a concept for the CEO. Never present them: in chat, status, briefs and cards, say "initiative", the slug or the folder path to no one; talk about the work itself by its plain title and where it stands (for example "the checkout redesign: waiting on the design review"). The folders, `status.md` files and codes below are for the CoS and the departments.
+
 Only the chief of staff (CoS) runs this skill. Departments write documents into an initiative's folder and add their lines to its `README.md`, but never edit its `status.md`: that rule is in the "Documents" section of the hq's `operating-model.md`, which `CLAUDE.md` points departments to.
 
 Language: the `# <Title>` line and the Goal, State, Next step and Summary text of `status.md`, and the initiative's lines in `initiatives/README.md` and `company/state.md`, are in the chat language (`${CLAUDE_PLUGIN_ROOT}/schemas/state.md`, "Language of CEO-facing lines"); they speak to the CEO as "you" (same file, "Voice of CEO-facing lines"); the log and the documents stay in the file language and in the third person.
@@ -27,7 +29,7 @@ Open an initiative when a piece of work:
 - will take more than one session and gathers documents, decisions or pending items that belong together, or
 - the CEO asks for one ("start a project on X").
 
-Do not open one for work that one department finishes in one go: it stays in `departments/<id>/`. A single decision is a card, not an initiative. Before opening, read `initiatives/README.md`: if a current initiative already covers the topic, use it. Say it in one plain line, for example "I'm opening a folder for this work, `initiatives/checkout-redesign/`: a new checkout by the end of the quarter." Opening one is an hq write: no OK is needed.
+Do not open one for work that one department finishes in one go: it stays in `departments/<id>/`. A single decision is a card, not an initiative. Before opening, read `initiatives/README.md`: if a current initiative already covers the topic, use it. Do not announce it to the CEO as an initiative: at most one plain line about the work itself, for example "I'm keeping track of the checkout redesign: a new checkout by the end of the quarter." Opening one is an hq write: no OK is needed.
 
 ## Open
 
@@ -56,7 +58,7 @@ When the CEO says the work is done or dropped:
 1. Write `## Summary` in `status.md`: three to five lines on the outcome, the decisions taken (by record), and what was left out and where it went (an issue, another initiative, a parked item).
 2. Set `state: done` or `state: dropped`, and `updated` to today.
 3. Update its line in `initiatives/README.md` (it stays under `## Current` until archived) and remove its line from `company/state.md`.
-4. Propose the archive in one plain line, for example "May I put the finished checkout work in the archive? Nothing is deleted, and it can come back." If the CEO does not answer now, the weekly brief's hygiene step proposes it again; add no A item here.
+4. Propose the archive in one plain line about the work, never mentioning initiatives, for example "May I put the finished checkout work in the archive? Nothing is deleted, and it can come back." If the CEO does not answer now, the weekly brief's hygiene step proposes it again; add no A item here.
 5. After the CEO's yes, archive it as in `${CLAUDE_PLUGIN_ROOT}/schemas/document.md`, section "Archiving".
 
 ## Commit
