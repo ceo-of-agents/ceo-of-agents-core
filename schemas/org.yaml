@@ -36,12 +36,6 @@
 #                           outcomes in plain words, not tools or routine GitHub
 #                           tracking (a commit is "saved", a push is "sent"); files
 #                           keep their usual format
-#   ceo.voice               optional: path to the CEO's voice file for text written under
-#                           the CEO's name (company/ceo-voice.md, schema voice/1,
-#                           schemas/ceo-voice.md); absent or null means
-#                           company/ceo-voice.md if it exists, else no voice. Not
-#                           how agents talk to the CEO (that is ceo.profile). Adding or
-#                           removing it does not change the schema version
 #   cos.display_name        required, non-empty; the role name ("Chief of staff") or a
 #                           persona name, the CEO's choice (same rule as department
 #                           display names)
@@ -165,7 +159,6 @@ ceo:
   role_id: ceo
   display_name: ""
   profile: technical   # technical | non-technical: how the chief of staff words things in chat
-  # voice: company/ceo-voice.md   # optional: the CEO's voice for text written under their name; absent = company/ceo-voice.md if it exists
 cos:
   display_name: Chief of staff
 language:
@@ -250,7 +243,6 @@ employer_rules: null
 #     record in decisions/ that the last reopening record, if any, does not follow.
 #   - cos.display_name is present and non-empty.
 #   - ceo.profile, when present, is technical or non-technical.
-#   - ceo.voice, when present and not null, is a path to an existing file in the hq.
 #   - employer_rules is null unless org.purpose is job.
 #   - models.cos, models.departments and every department model are in models.tiers.
 #   - models.workers is one-down; no worker model is more capable than its parent.
