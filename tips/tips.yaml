@@ -41,8 +41,8 @@ tips:
     since: "0.12.0"
     when:
       chat: recurring-topic
-    text: "Work that spans several sessions can be tracked as an initiative."
-    phrase: "Open an initiative for ..."
+    text: "Work that spans several sessions is kept track of for you: say where it stands and {cos_name} remembers the state and next step."
+    phrase: "Keep track of ..."
 
   - id: own-todo
     since: "0.17.0"
