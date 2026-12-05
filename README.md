@@ -61,7 +61,7 @@ Using the `/plugin` menu instead? In the "Add Marketplace" field, type only `ceo
 /ceo-of-agents:init-fleet
 ```
 
-**3. Talk.** No more commands: talk to your chief of staff in plain language. It shows what waits on you, and you approve by code, for example "Approve ACME-A2."
+**3. Talk.** No more commands: talk to your chief of staff in plain language. It shows what waits on you, and you approve in your own words, for example "Yes, merge the login fix."
 
 Full steps: [Install](#3-install) · [First run](#4-first-run) · [Daily use](#5-daily-use)
 
@@ -131,7 +131,7 @@ In your hq folder, run the setup command from [Get started](#get-started-in-30-s
 1. Answer the setup questions:
    - the language to chat in (asked first, unless you already wrote something)
    - purpose (for a company: company or holding)
-   - org name and short id for codes (for example `ACME`)
+   - org name (the short id used inside the files is derived from it; you can change it)
    - what the org does and why
    - the language of the files
    - departments (from the catalog, your own, or none), and names for your CoS and departments
@@ -159,15 +159,15 @@ Your hq grows every day, but each session reads only a small set of files at the
 | You say | What happens |
 |---|---|
 | "I have an idea: a referral program for early users." | The CoS frames it, checks for duplicates, picks the route (a decision card, a department task or a note) and runs it. |
-| "Decide whether we keep the free tier." | A decision card with a code (for example `ACME-D3`), options and a recommendation, added to your pending list. |
-| "Approve ACME-A2." or "ACME-D3: b." | The CoS runs exactly that, or records your decision, then clears the item and updates the state. |
+| "Decide whether we keep the free tier." | A decision card with a short title, options and a recommendation, added to your pending list. |
+| "Yes, merge the login fix." or "Option b for the beta price." | The CoS runs exactly that, or records your decision, then clears the item and updates the state. |
 | "Brief." | A dated brief, saved in the hq: changes, sourced numbers, risks, pending items, and a cleanup check that proposes what to archive. |
 | "Pass to engineering: why did the last release fail?" | The CoS forwards your text, returns the answer verbatim and adds its comment. |
 | "Resume." | The CoS picks up from the state, the latest brief and the inbox, and proposes a next step. |
 
 ### What needs your OK
 
-Your agents do safe things on their own (drafts, research), tell you before saving changes, and ask for your OK before anything that goes outside or can't be undone: merging, publishing, spending money, contacting people. What waits for you gets a short code, so you can approve several at once (for example "approve ACME-A2").
+Your agents do safe things on their own (drafts, research), tell you before saving changes, and ask for your OK before anything that goes outside or can't be undone: merging, publishing, spending money, contacting people. What waits for you gets a short title, so you can approve several at once in your own words (for example "approve the login fix and the store copy"). The chief of staff names each item before acting.
 
 On a repo that other people work on, your agents ask you before they write anything there, even an issue or a comment. Setup asks about each repo you register, except the hq, which is yours.
 

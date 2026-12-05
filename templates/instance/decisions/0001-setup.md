@@ -1,6 +1,7 @@
 # 0001. Initial setup of {{ORG_NAME}}
 
 - Date: {{DATE}}
+- Summary: {{SETUP_SUMMARY}}
 - Status: accepted
 - Card: none
 - Decided by: {{CEO_ROLE_ID}}

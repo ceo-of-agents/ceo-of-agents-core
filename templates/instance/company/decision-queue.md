@@ -4,6 +4,7 @@ Open decisions for the CEO. Answer in chat; the CoS records the answer with `rec
 
 <!-- Card skeleton (a template, not a card; one card per open decision, own D code, never reused):
 ## {{ORG_ID}}-D<n>: <question>
+- title: <3 to 6 words, plain, in the chat language>
 - status: open
 - since: YYYY-MM-DD
 - urgency: high | normal | low

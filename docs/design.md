@@ -43,7 +43,7 @@ The pattern was proven in one running instance (the reference instance, the auth
 | Decision card | A pending question: context, options, recommendation, and who proposes it (or "needs analysis by <department>") |
 | Decision record | A numbered, immutable file in `decisions/` recording an answered card |
 | Approval gate | A rule saying which actions are free, need notice, or need the CEO's explicit OK |
-| CEO pending list | The one list of what waits on the CEO: actions (`A`) and decisions (`D`), with codes and a kind (`{ok}` approve, `{do}` the CEO does it, `{decide}` a card) that a script or a front-end can read. Lives in `company/state.md` under "Waiting on the CEO". Tasks the CEO owns personally (`T` codes) live apart, in the optional `company/todo.md`. Items can have one level of child items (indented, each with its own code and kind); a parent whose own ask is answered shows `{wait}` until its children are done. |
+| CEO pending list | The one list of what waits on the CEO: actions (`A`) and decisions (`D`), with codes, titles and a kind (`{ok}` approve, `{do}` the CEO does it, `{decide}` a card) that a script or a front-end can read. Lives in `company/state.md` under "Waiting on the CEO". Tasks the CEO owns personally (`T` codes) live apart, in the optional `company/todo.md`. Items can have one level of child items (indented, each with its own code and kind); a parent whose own ask is answered shows `{wait}` until its children are done. |
 
 ## 4. Framework vs instance
 
@@ -135,6 +135,16 @@ Fixed sections, in order: Products and status; Key numbers (each with source and
 
 Codes are written namespaced in every file (`ACME-D12`, `ACME-A3`), are monotonic per org and never reused; `next_action` and `next_decision` hold the next numbers. Every decision card carries its own D code.
 
+### Titles, links and the app signal
+
+Codes are internal keys: the user talks to the chief of staff in titles and plain words, and never has to type a code.
+
+- **Title.** Every pending line, decision card and open-decision line has a title of 3 to 6 words (at most 60 characters, no `*` or `:`) in `language.chat`. On a pending line it follows the kind's colon, in bold: `- ACME-A2 [high] {ok}: **Merge the login fix**: <what the CoS will do> (since YYYY-MM-DD)`. A reader parses `**<title>**: ` with `[^*:\n]{1,60}` right after `{kind}: ` (or after `CODE: ` on an open-decision line). A line without a title stays valid and gets one at its next rewrite; the same optional form applies to T lines. A decision card carries it in a `title:` field.
+- **Decision summary.** A decision record has a `Summary` line (one plain line in `language.chat`, at most 80 characters), and the index `decisions/README.md` a `Summary` column. It is the human name of a decision, so the chief of staff never says "decision 0061" alone. An older record gets its Summary only when it is next cited: the one change allowed to a record besides its status line.
+- **App signal.** The desktop app starts every session with a line in `--append-system-prompt` that starts `[ceo-of-agents] app session` and sets the environment variable `CEO_OF_AGENTS_APP=1`. The chief of staff and departments treat a session as an app session when that line is present, otherwise as a terminal session. The variable is for scripts and hooks.
+- **Links.** In an app session a pending item is written `[Merge the login fix](coa:item/ACME-A2)` and a decision `[Flat price for the beta](coa:decision/0002)` (the four-digit record number); the code or number is never visible text. In a terminal session: `Merge the login fix (ACME-A2)`, `flat price for the beta (decision 0002)`. Codes and numbers stay unchanged in files, commits, issues and links.
+- **Free-words approvals.** The user's words are matched to one pending item (title, content or code). The chief of staff asks only when two or more items match, names the item by title in one line ("Approving: Merge the login fix") and then acts. An explicit code still works.
+
 The holding keeps `portfolio.yaml`:
 
 ```yaml
@@ -188,7 +198,7 @@ When a company decision touches money, personal liability or the portfolio, the 
 `/ceo-of-agents:init-fleet` runs in an empty directory, where the plugin is installed at project scope (that install writes only `.claude/settings.json`), and asks:
 
 1. Purpose and level: what the fleet is for (job, product, startup, company, personal); level (holding or company) is asked only for company, and job, product, startup and personal are company-level hqs.
-2. Org name and short id (used in codes).
+2. Org name. The short id used in codes is derived from the name, not asked: remove accents and uppercase; split into words (runs of A-Z and 0-9); with two or more words take the first character of each, with one word take the word; drop leading digits and cut to 8 characters; if fewer than 2 characters remain, join all the words, drop leading digits and cut to 8; if still fewer than 2, ask for an id ("Blue Owl Studio" gives `BOS`, "Bolt Labs" `BL`, "3D Print Shop" `PS`, "Supercalifragilistic" `SUPERCAL`). The summary shows the id as changeable. In setup-answers mode `org.id` is optional.
 3. What the org is about: what it does and for whom, why it exists, and its stage (for a job: role and team, what good work looks like; for a holding: personal goals and portfolio direction; for personal: the part of life the fleet looks after and what would make it worth it, stage setting up or running). The answers become `company/vision.md` and `company/strategy.md`, which the CoS reads at session start.
 4. Language for files. (The chat language is asked first, before question 1, or inferred from text typed with the command.) Free-text answers can be multi-line lists and are kept verbatim.
 5. Departments: nothing is preselected, with relevance notes from question 3. One question covers four ways to build the org: take catalog entries as they are (the plain path, with no further question), take an entry and change it (scope, exclusions and tools; everything else stays from the catalog), define custom ones, or bring the CEO's own agents or skills, registered as they are (charter, routing row, gates and account rules; their files are never edited, and they can replace a generated department or be the only ones). An overlap check then warns, never blocks, when two departments cover the same work; it runs again when a department is added later with the `departments` skill. None is valid. The advisory entries health, money and paperwork are listed only for a personal hq. For every custom department the wizard asks scope, triggers, exclusions and the single core job, so no placeholder is left in its files. Every non-advisory department gets a limited `Bash` and no Edit or Write, so the wizard does not ask about commands.

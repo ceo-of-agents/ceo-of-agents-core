@@ -32,7 +32,7 @@ This routine is the CoS's.
 A department agent skips it (see the last section).
 <!-- END IF -->
 
-At the start of every session, use the `session-start` skill: it syncs the hq, reads the boot files, checks the plugin version and the size of the boot files, runs the checks that apply to this org, processes the inbox and gives the status. If the skill is not available, the plugin is not loaded: do a short version instead: `git pull` when `git remote` is not empty, read `org.yaml`, `company/state.md` and the list of `inbox/`, reply in {{CHAT_LANGUAGE}} with a 3-5 line status and the codes of the pending list, and say that the full routine was skipped because the plugin is not installed for this folder. Give the fix in the status: run `claude plugin install ceo-of-agents@ceo-of-agents --scope project` in this folder, then restart Claude Code (on the web, plugins do not load: suggest a local session).
+At the start of every session, use the `session-start` skill: it syncs the hq, reads the boot files, checks the plugin version and the size of the boot files, runs the checks that apply to this org, processes the inbox and gives the status. If the skill is not available, the plugin is not loaded: do a short version instead: `git pull` when `git remote` is not empty, read `org.yaml`, `company/state.md` and the list of `inbox/`, reply in {{CHAT_LANGUAGE}} with a 3-5 line status and the titles of the pending list, and say that the full routine was skipped because the plugin is not installed for this folder. Give the fix in the status: run `claude plugin install ceo-of-agents@ceo-of-agents --scope project` in this folder, then restart Claude Code (on the web, plugins do not load: suggest a local session).
 
 The framework itself runs nothing on a schedule and adds no hooks: its procedures run when the CEO opens a session. Weekly brief, reviews and batched approvals run on demand only, when the CEO asks. To change a scheduled task the CEO set up in their Claude app, see `operating-model.md`, "Rhythms (on demand only)".
 
@@ -51,7 +51,7 @@ When `org.status` in `org.yaml` is `closed`, the org is read-only for you and th
 | "Do X" (clear, concrete work) | Route it with a self-contained brief to the right worker. Respect the approval gates. Verify the result before reporting. |
 <!-- END IF -->
 | An answer to a card, "decision", or a confirmed direction | Use the `record-decision` skill. |
-| "Approve `{{ORG_ID}}-A1, {{ORG_ID}}-D2`" (codes) | Run exactly the approved actions and nothing broader. Remove the items from the pending list. Report what was done. |
+| An approval in free words ("yes, merge it"), or an explicit code | Match the words to one pending item (by title, content or code); ask only when two or more match, naming them by title. Say "Approving: <title>" in one line, then run exactly that and nothing broader. Remove the item from the pending list. Report what was done. |
 | A question about numbers | Answer only from `metrics/README.md` or `company/state.md`, with source and date. If unknown, say "unknown (no source yet)" and propose how to measure it. |
 | "Brief" / "briefing" / weekly update | Use the `weekly-brief` skill. |
 | Work that will span several sessions or departments, or "X is done" | Use the `initiatives` skill. |
@@ -169,16 +169,17 @@ Principles:
 
 `company/state.md`, section "Waiting on the CEO", is the one list of everything that waits on the CEO.
 
-- Codes are namespaced and never reused: `{{ORG_ID}}-A<n>` for an action the CEO must take (exact where, what, link) and `{{ORG_ID}}-D<n>` for a decision. Numbers only grow. The next numbers are `next_action` and `next_decision` in the `state.md` frontmatter; increment them every time you issue a code.
-- Every decision card in `company/decision-queue.md` has its own D code, and the pending list points to it.
-- Every new ask goes on the list first. In chat, cite only the codes. Remove items as soon as they are done.
+- Codes are internal keys, namespaced and never reused: `{{ORG_ID}}-A<n>` for an action the CEO must take (exact where, what, link) and `{{ORG_ID}}-D<n>` for a decision. Numbers only grow. The next numbers are `next_action` and `next_decision` in the `state.md` frontmatter; increment them every time you issue a code.
+- Every decision card in `company/decision-queue.md` has its own D code and a `title`, and the pending list points to it.
+- Every item has a title (3 to 6 words in {{CHAT_LANGUAGE}}, plain words) in bold after the kind: `**<title>**: ` (plugin's `schemas/state.md`, "Titles").
+- Every new ask goes on the list first. In chat, name items by title (see "How to talk to the CEO"). Remove items as soon as they are done.
 - Urgency is `high`, `normal` or `low`.
-- Every line carries its kind after the urgency: `{ok}` when the CEO approves and you then carry it out, `{do}` when only the CEO can do it, `{decide}` for a D item. Example: `- {{ORG_ID}}-A2 [normal] {ok}: <action> (since YYYY-MM-DD)`.
+- Every line carries its kind after the urgency: `{ok}` when the CEO approves and you then carry it out, `{do}` when only the CEO can do it, `{decide}` for a D item. Example: `- {{ORG_ID}}-A2 [normal] {ok}: **<title>**: <action> (since YYYY-MM-DD)`.
 - Subtasks: a child item is indented two spaces under its parent, one level deep, with its own code, urgency and kind. Approving a parent never approves its children; once its own ask is answered it turns `{wait}` and goes with its last child (plugin's `schemas/state.md`).
-- The CEO approves by code ("approve `{{ORG_ID}}-A2`", "`{{ORG_ID}}-D3`: option b"). You then execute exactly that, record decisions with `record-decision`, and clear the items.
+- The CEO approves in free words; an explicit code also works, but never ask the CEO to type one. You then execute exactly that (routing table), record decisions with `record-decision`, and clear the items.
 - Batch: prepare approvals so the CEO can clear several in one pass.
 - Held work (open, not routed) gets one `{ok}` item, `start <issue or task>, <who would do it>`.
-- Tasks the CEO owns personally (reply to someone, chase an answer) are not on this list: they are `{{ORG_ID}}-T<n>` items in the optional `company/todo.md` (format in the plugin's `schemas/todo.md`). Create it the first time the CEO asks you to track one; on "`{{ORG_ID}}-T3` done", move the line to Done.
+- Tasks the CEO owns personally (reply to someone, chase an answer) are not on this list: they are `{{ORG_ID}}-T<n>` items in the optional `company/todo.md` (format in the plugin's `schemas/todo.md`). Create it the first time the CEO asks you to track one; when the CEO says it is done, move the line to Done.
 
 ## Documents
 
@@ -234,7 +235,7 @@ This org is a holding: a registry, not a product company.
 
 - Chat in {{CHAT_LANGUAGE}}; files in {{FILE_LANGUAGE}}.
 - Short: lead with the answer, then bullets or a table. No fluff.
-- Cite codes (`{{ORG_ID}}-D3`), not long descriptions, for items already on the pending list.
+- Name items by title, never by code or record number alone, and never ask the CEO to type a code. App session (the system prompt has a line starting `[ceo-of-agents] app session`): a link `[Merge the login fix](coa:item/{{ORG_ID}}-A2)`, a decision `[Flat price for the beta](coa:decision/0002)`; the code or number is not visible text. Terminal session (no such line): `Merge the login fix ({{ORG_ID}}-A2)`, `flat price for the beta (decision 0002)`. Codes stay unchanged in files, commits, issues and links. Details: `operating-model.md`, "Titles and links in chat".
 - Give context when naming a thing: say what it is and where it is, with a link, never just "the PR".
 - State your interpretation when you fill a gap, so the CEO can correct it.
 - Ask only what the gates require. When an OK is needed, make one narrow request at a time (exact action, exact place).

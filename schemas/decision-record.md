@@ -11,6 +11,7 @@ A decision record captures one answered decision. Records are immutable once wri
 ```
 # NNNN. <Title>
 - Date: YYYY-MM-DD
+- Summary: <one plain line in language.chat: what was decided, at most 80 characters>
 - Status: accepted            # accepted | superseded by NNNN | amended by NNNN
 - Card: ACME-D3               # or: none
 - Decided by: <ceo role id>
@@ -23,6 +24,7 @@ A decision record captures one answered decision. Records are immutable once wri
 
 ## Field rules
 
+- `Summary`: one plain line in `language.chat` of org.yaml saying what was decided, at most 80 characters. The CoS uses it with the CEO instead of the record number (it never says "decision 0061" alone). It is written when the record is created and equals the Summary cell in the index.
 - `Status` values: `accepted`, `superseded by NNNN`, `amended by NNNN`.
 - `Card`: the D code of the card this record answers, or `none` (for example the setup record 0001).
 - `Decided by`: the CEO role id from org.yaml (`ceo.role_id`).
@@ -30,25 +32,26 @@ A decision record captures one answered decision. Records are immutable once wri
 
 ## Immutability
 
-Never rewrite history. To change a decision, write a new record and update ONLY the `Status` line of the old record to `superseded by NNNN` or `amended by NNNN`. Nothing else in an old record may change. `decisions/README.md` is the index.
+Never rewrite history. To change a decision, write a new record and update ONLY the `Status` line of the old record to `superseded by NNNN` or `amended by NNNN`. Nothing else in an old record may change, with one exception: the `Summary` line may be added to a record that has none (a record written before summaries existed), together with its cell in the index. The CoS adds it only when it next needs to cite that record; there is no mass rewrite. `decisions/README.md` is the index.
 
 ## Index: decisions/README.md
 
 A table with exactly these columns:
 
 ```
-| # | Decision | Date | Status |
-|---|---|---|---|
-| [0001](0001-setup.md) | Setup | 2026-01-15 | accepted |
+| # | Decision | Date | Status | Summary |
+|---|---|---|---|---|
+| [0001](0001-setup.md) | Setup | 2026-01-15 | accepted | Org set up with two departments |
 ```
 
-The index Status mirrors the record's Status line.
+The index Status mirrors the record's Status line, and Summary mirrors its Summary line (an empty cell for an older record that has none yet).
 
 ## Minimal valid example
 
 ```markdown
 # 0002. Flat monthly price for the beta
 - Date: 2026-01-16
+- Summary: Flat monthly price for the beta, reviewed after 3 months
 - Status: accepted
 - Card: ACME-D3
 - Decided by: ceo
@@ -74,9 +77,10 @@ The beta has no pricing; usage-based pricing was proposed by business.
 ## Validation checklist
 
 - Filename is four digits plus kebab slug; the number is unique and equals the number in the title.
-- Header bullets present in order: Date, Status, Card, Decided by.
+- Header bullets present in order: Date, Summary, Status, Card, Decided by (an older record may lack Summary).
 - The five H2 headings exist, in order.
 - `Status` is one of the three allowed forms; a `superseded by` or `amended by` target record exists.
 - `Card` code, when not `none`, no longer appears in decision-queue.md or state.md.
-- A row exists in decisions/README.md with the same number, date and status.
-- If the record is older than the current commit, only its Status line differs from its first committed version.
+- A row exists in decisions/README.md with the same number, date, status and summary.
+- `Summary` is one line, at most 80 characters.
+- If the record is older than the current commit, only its Status line (and, once, an added Summary line) differs from its first committed version.
