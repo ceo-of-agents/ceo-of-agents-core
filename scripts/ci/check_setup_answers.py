@@ -67,11 +67,96 @@ SLUG_RE = re.compile(r"^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$")
 PIN_RE = re.compile(r"^[0-9a-fA-F]{7,40}$")
 PROJECT_RE = re.compile(r"^https://github\.com/(orgs|users)/[A-Za-z0-9-]+/projects/[0-9]+$")
 LATER_PATHS = {"names.ceo", "policy", "employer_rules", "remote.hq", "policies_repo.remote", "repos", "roadmap", "attribution"}
-TOP_KEYS = ("schema", "language", "org", "services", "ceo", "about", "departments", "names", "gates", "destructive", "models",
+TOP_KEYS = ("schema", "mode", "language", "org", "services", "ceo", "about", "departments", "names", "gates", "destructive", "models",
             "policy", "employer_rules", "remote", "policies_repo", "repos", "issues_home", "roadmap",
             "attribution", "enable_plugin")
 ALWAYS_REQUIRED = ("schema", "language", "org", "ceo", "about", "departments", "names", "gates", "models",
                    "remote", "attribution", "enable_plugin")
+
+
+# Express path (`mode: express`): the departments that `departments: suggested` stands for, by purpose.
+# They are the unconditional entries of catalog/README.md, "Suggestions by purpose". A job hq also gets
+# `engineering` when the CEO's profile is technical. An express file never has level holding.
+EXPRESS_SUGGESTED = {
+    "job": ("operations",),
+    "product": ("engineering", "design-brand", "growth-social", "business"),
+    "startup": ("engineering", "business", "design-brand", "growth-social", "legal", "finance"),
+    "company": ("engineering", "business", "legal", "finance", "tax", "operations"),
+    "personal": ("health", "money", "paperwork"),
+}
+EXPRESS_REQUIRED = ("schema", "mode", "language", "org", "departments")
+EXPRESS_NOT_DECIDED = "not decided yet"
+EXPRESS_STAGE = {"job": "new in the role", "personal": "setting up"}  # every other purpose: idea
+
+
+def express_fill(target, defaults):
+    """Add the missing keys of `defaults` to `target` (a mapping given by the file, or absent)."""
+    if not isinstance(target, dict):
+        return dict(defaults)
+    merged = dict(defaults)
+    merged.update(target)
+    return merged
+
+
+def expand_express(doc, catalog=None):
+    """The full answers of an express file: every omitted key takes its documented default.
+
+    A file without `mode: express` is returned as it is. A key given in an express file always wins
+    over its default. Returns the expanded mapping; the normal rules then check it, so an express
+    file is valid exactly when the full file it stands for is valid (plus the express rules in
+    Checker.check_express).
+    """
+    if not isinstance(doc, dict) or doc.get("mode") != "express":
+        return doc
+    catalog = catalog if catalog is not None else catalog_entries()
+    full = dict(doc)
+    org = dict(doc["org"]) if isinstance(doc.get("org"), dict) else {}
+    purpose = org.get("purpose")
+    if purpose == "company" and "level" not in org:
+        org["level"] = "company"
+    full["org"] = org
+    lang = full["language"] = dict(doc["language"]) if isinstance(doc.get("language"), dict) else {}
+    if "chat" in lang:
+        lang.setdefault("files", lang["chat"])
+    full["ceo"] = express_fill(doc.get("ceo"), {"profile": "non-technical"})
+    full["about"] = express_fill(doc.get("about"), {
+        "what": EXPRESS_NOT_DECIDED, "why": EXPRESS_NOT_DECIDED, "stage": EXPRESS_STAGE.get(purpose, "idea")})
+    depts = doc.get("departments")
+    if depts == "suggested":
+        ids = list(EXPRESS_SUGGESTED.get(purpose, ()))
+        if purpose == "job" and full["ceo"].get("profile") == "technical":
+            ids.append("engineering")
+        depts = [{"from": "catalog", "id": i} for i in ids]
+    full["departments"] = depts
+    display = {}
+    if isinstance(depts, list):
+        for item in depts:
+            if isinstance(item, dict) and isinstance(item.get("id"), str):
+                role = (catalog.get(item["id"]) or {}).get("role") if item.get("from") == "catalog" else item.get("role")
+                display[item["id"]] = role or item["id"]
+    names = dict(doc["names"]) if isinstance(doc.get("names"), dict) else {}
+    names.setdefault("cos", "Chief of staff")
+    names.setdefault("ceo", "later")
+    given = names.get("departments") if isinstance(names.get("departments"), dict) else {}
+    names["departments"] = {**display, **given}
+    full["names"] = names
+    full.setdefault("gates", "accept")
+    full["models"] = express_fill(doc.get("models"), {"cos": "opus", "departments": "opus"})
+    remote = dict(doc["remote"]) if isinstance(doc.get("remote"), dict) else {}
+    remote.setdefault("hq", "none")
+    if purpose == "job":
+        remote.setdefault("hosted_on", "undecided")
+    full["remote"] = remote
+    full.setdefault("attribution", "default")
+    full.setdefault("enable_plugin", True)
+    if purpose in ("product", "startup", "company"):
+        full.setdefault("policy", "none")
+    if purpose == "job":
+        full.setdefault("employer_rules", "none")
+    if purpose in ("job", "product", "startup", "company"):
+        full.setdefault("repos", "none")
+        full.setdefault("roadmap", "none")
+    return full
 
 
 class UniqueKeyLoader(yaml.SafeLoader):
@@ -195,6 +280,13 @@ class Checker:
 
     def run(self):
         """Return the errors; the warnings are in self.warnings."""
+        raw = self.doc
+        if isinstance(raw, dict) and "mode" in raw:
+            if raw["mode"] not in ("express", "full"):
+                self.err("mode", "must be express or full (absent means full)")
+            elif raw["mode"] == "express" and not self.check_express(raw):
+                return self.errors
+        self.doc = expand_express(raw, self.catalog)
         doc = self.mapping(self.doc, "", required=ALWAYS_REQUIRED, optional=[k for k in TOP_KEYS if k not in ALWAYS_REQUIRED])
         if doc is None:
             return self.errors
@@ -217,6 +309,26 @@ class Checker:
             self.err("enable_plugin", "must be true or false")
         self.check_attribution(doc.get("attribution"))
         return self.errors
+
+    def check_express(self, raw):
+        """The rules only an express file has. Return False when the file cannot be expanded."""
+        before = len(self.errors)
+        for key in EXPRESS_REQUIRED:
+            if key not in raw:
+                self.err("", f"missing key `{key}` (an express file needs at least: {', '.join(EXPRESS_REQUIRED)}, language.chat, org.purpose, org.name)")
+        lang = raw.get("language")
+        if isinstance(lang, dict) and "chat" not in lang:
+            self.err("language", "missing key `chat`")
+        org = raw.get("org")
+        if isinstance(org, dict):
+            for key in ("purpose", "name"):
+                if key not in org:
+                    self.err("org", f"missing key `{key}`")
+            if org.get("level") == "holding":
+                self.err("org.level", "express is not available for a holding: it needs a policies repo path, so use the full path")
+        if "departments" in raw and raw["departments"] != "suggested" and not isinstance(raw["departments"], list):
+            self.err("departments", "must be `suggested` or a list ([] for no department)")
+        return len(self.errors) == before
 
     # `later` only where a question accepts it
     def walk_later(self, value, path):
@@ -788,6 +900,17 @@ def coverage(docs, samples_dir):
     return errors
 
 
+def express_coverage(docs):
+    """The samples include an express file with `departments: suggested` and one with a list."""
+    errors = []
+    express = [d for d in docs.values() if isinstance(d, dict) and d.get("mode") == "express"]
+    if not any(d.get("departments") == "suggested" for d in express):
+        errors.append("examples/setup-answers: no express sample with `departments: suggested`")
+    if not any(isinstance(d.get("departments"), list) for d in express):
+        errors.append("examples/setup-answers: no express sample with a list of departments")
+    return errors
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--file", help="check this one answers file only")
@@ -818,6 +941,7 @@ def main():
             except (OSError, yaml.YAMLError):
                 pass
         errors += coverage(docs, SAMPLES)
+        errors += express_coverage(docs)
         count = 1 + len(paths)
     for error in errors:
         print(f"error: {error}")

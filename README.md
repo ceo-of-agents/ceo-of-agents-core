@@ -129,7 +129,7 @@ claude plugin uninstall ceo-of-agents@ceo-of-agents --scope user
 
 In your hq folder, run the setup command from [Get started](#get-started-in-30-seconds), step 2. Then:
 
-1. Answer the setup questions:
+1. Choose **Express** (four questions: language, purpose, name, departments; sensible defaults for everything else, all listed in the summary so you can change any of them) or **Full setup** (every setting is asked). A front-end or script can do the same with an answers file that says `mode: express` ([format](schemas/setup-answers.yaml)). The full list of questions:
    - the language to chat in (asked first, unless you already wrote something)
    - purpose (for a company: company or holding)
    - org name (the short id used inside the files is derived from it; you can change it)
