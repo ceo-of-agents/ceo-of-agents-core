@@ -2,6 +2,18 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.32.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.31.0...v0.32.0) (2026-12-05)
+
+
+### Features
+
+* point app users to the connector editor ([#171](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/171)) ([8ac7a4b](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/8ac7a4b3d261ba40c9487a84171587fabb3bb28e))
+
+
+### Bug fixes
+
+* **init-fleet:** plainer onboarding for first-time users ([#170](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/170)) ([8eb4baf](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/8eb4baf4ceed2131367e21158ec673a94abe1e6d))
+
 ## [0.31.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.30.0...v0.31.0) (2026-12-05)
 
 
