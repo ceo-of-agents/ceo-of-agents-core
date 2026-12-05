@@ -218,7 +218,7 @@ Run by a CEO, a chief of staff and five departments: engineering and product, de
 
 <img src="assets/partitelle-org-chart.png" width="100%" alt="partitelle org chart: the CEO, then Giulia the chief of staff, then five departments: Mike (engineering and product), Alpha (design and brand), Kyle (business), Fanny (growth and social) and Lara (legal, advisory)">
 
-### <img src="assets/app-icon.svg" width="56" height="56" align="absmiddle" alt="ceo-of-agents logo">&nbsp; [ceo-of-agents](https://github.com/ceo-of-agents)
+### <img src="assets/logo-square.svg" width="56" height="56" align="absmiddle" alt="ceo-of-agents logo">&nbsp; [ceo-of-agents](https://github.com/ceo-of-agents)
 
 This plugin is built by its own fleet: a chief of staff and two departments, with the same structure.
 
