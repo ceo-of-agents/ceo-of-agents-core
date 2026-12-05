@@ -2,6 +2,17 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.35.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.34.0...v0.35.0) (2026-12-05)
+
+
+### ⚠ BREAKING CHANGES
+
+* remove the CEO voice file and the draft-as-ceo skill ([#183](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/183))
+
+### Features
+
+* remove the CEO voice file and the draft-as-ceo skill ([#183](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/183)) ([53164ff](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/53164ffd59b2584801f987f022df221d57054cd4))
+
 ## [0.34.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.33.0...v0.34.0) (2026-12-05)
 
 
