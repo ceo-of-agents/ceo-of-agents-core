@@ -13,7 +13,7 @@ Closed org: when `org.status` in `org.yaml` is `closed`, do not frame or route n
 
 Only the chief of staff (CoS) runs this skill. A department agent must not process or delete `inbox/` notes, nor edit `company/state.md` or `company/decision-queue.md`; it leaves a handoff instead.
 
-Language: the pending lines and decision cards you write here (title and text) are in the chat language, or in the policy's `language.files` when a pinned policy fixes it without `language.ceo_lines: chat`; the rest stays in the file language (`${CLAUDE_PLUGIN_ROOT}/schemas/state.md`, "Language of CEO-facing lines").
+Language: the pending lines and decision cards you write here (title and text) are in the chat language, or in the policy's `language.files` when a pinned policy fixes it without `language.ceo_lines: chat`; the rest stays in the file language (`${CLAUDE_PLUGIN_ROOT}/schemas/state.md`, "Language of CEO-facing lines"); they speak to the CEO as "you" (same file, "Voice of CEO-facing lines"), for example Context "You asked to ...".
 
 Formats are fixed: `${CLAUDE_PLUGIN_ROOT}/schemas/state.md`, `${CLAUDE_PLUGIN_ROOT}/schemas/decision-card.md`, `${CLAUDE_PLUGIN_ROOT}/schemas/handoff.md`, and `${CLAUDE_PLUGIN_ROOT}/schemas/todo.md` for the optional CEO todo list.
 

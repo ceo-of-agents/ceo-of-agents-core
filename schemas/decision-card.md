@@ -30,6 +30,8 @@ A decision card is one pending question for the CEO. Every card has its own D co
 
 Language: the `title` field and every text the CEO reads on the card (the question in the heading, Context, Options, Recommendation) are in `language.chat` of org.yaml, not in `language.files`. The field keys and their values (`status: open`, `urgency`, `proposed_by`, ...), the code and the `H3` headings stay as above. The exact rule, the policy exception and how existing cards were rewritten are in `schemas/state.md`, "Language of CEO-facing lines"; a reader accepts a card in either language.
 
+Voice: the card speaks to the CEO as "you" (Context "You asked to ...", not "The CEO asked to ..."); see `schemas/state.md`, "Voice of CEO-facing lines".
+
 ## Field rules
 
 | Field | Rule |
@@ -41,7 +43,7 @@ Language: the `title` field and every text the CEO reads on the card (the questi
 | `urgency` | `high`, `normal` or `low` |
 | `proposed_by` | a department id or `cos`; or replace the line with `- needs analysis by: <dept-id>` when nobody has proposed an option yet |
 | `escalate` | `no` or `holding`; present only for company orgs whose purpose is product, startup or company (omit at holding level and in a job or personal hq) |
-| Context | enough that the CEO can decide without opening other files |
+| Context | enough that you can decide without opening other files |
 | Options | lettered `(a)`, `(b)`, ...; at least two |
 | Recommendation | names who proposes it, or says `needs analysis by <dept-id>` |
 
