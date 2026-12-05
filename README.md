@@ -102,6 +102,10 @@ my-org/            <- one folder per GitHub account or organization
 
 If the hq is the only thing you keep on GitHub, you have nothing more to do: the parent folder and the hq folder are all you need.
 
+### Already have a second brain?
+
+You keep it. Your notes, your CLAUDE.md files and your own agents stay where they are: nothing is moved or copied, and the hq lives in its own folder next to them. With the plugin in Claude Code, bring your own agents or skills in at setup, by name or path, and they work as they are; point your chief of staff to a note whenever you need it.
+
 ### Install the plugin
 
 Install the plugin in your hq folder, not for your whole computer. Open the empty hq folder in Claude Code (terminal: `cd` into it and run `claude`; desktop app: open it in the Code tab), then run the two commands in [Get started](#get-started-in-30-seconds), step 1, one at a time.
