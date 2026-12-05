@@ -63,7 +63,7 @@ Every item has a title: a short name the CoS uses with the CEO instead of the co
 - It goes right after the kind's colon (after `CODE: ` on an "Open decisions" line), in bold, followed by a colon: `**<title>**: `. A reader finds it with the pattern `^\*\*([^*:\n]{1,60})\*\*: ` on the text after `{kind}: ` (or after `CODE: `).
 - 3 to 6 words, in `language.chat` of org.yaml, plain words: no code, no record number, no `*`, no `:`. At most 60 characters.
 - A decision card carries the same title in its `title` field (`schemas/decision-card.md`), and the card's D line in both sections repeats it exactly. Child items have titles too, in the same format.
-- A title is optional for a reader: a line without one stays valid (a line written before titles existed). It gets a title at its next rewrite, and a skill that writes a new line always adds one.
+- A title is optional for a reader: a line without one stays valid (a line written before titles existed). The migration that introduced titles added one to every existing line, so a line without one should not exist; if you find one, add its title. A skill that writes a new line always adds one.
 - A title is not an identifier: two items may share words. The code stays the exact key in the files.
 
 The kind, in braces right after the urgency, tells a reader (or a script, or a front-end) what the item needs from the CEO:

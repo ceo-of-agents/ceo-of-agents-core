@@ -32,7 +32,7 @@ A decision record captures one answered decision. Records are immutable once wri
 
 ## Immutability
 
-Never rewrite history. To change a decision, write a new record and update ONLY the `Status` line of the old record to `superseded by NNNN` or `amended by NNNN`. Nothing else in an old record may change, with one exception: the `Summary` line may be added to a record that has none (a record written before summaries existed), together with its cell in the index. The CoS adds it only when it next needs to cite that record; there is no mass rewrite. `decisions/README.md` is the index.
+Never rewrite history. To change a decision, write a new record and update ONLY the `Status` line of the old record to `superseded by NNNN` or `amended by NNNN`. Nothing else in an old record may change, with one exception: the `Summary` line may be added to a record that has none (a record written before summaries existed), together with its cell in the index. The migration that introduced summaries added one to every existing record, and a new record always has one; a record found without one is given it before it is cited. `decisions/README.md` is the index.
 
 ## Index: decisions/README.md
 
@@ -44,7 +44,7 @@ A table with exactly these columns:
 | [0001](0001-setup.md) | Setup | 2026-01-15 | accepted | Org set up with two departments |
 ```
 
-The index Status mirrors the record's Status line, and Summary mirrors its Summary line (an empty cell for an older record that has none yet).
+The index Status mirrors the record's Status line, and Summary mirrors its Summary line (an empty cell only for a record from an hq not yet migrated).
 
 ## Minimal valid example
 
@@ -77,7 +77,7 @@ The beta has no pricing; usage-based pricing was proposed by business.
 ## Validation checklist
 
 - Filename is four digits plus kebab slug; the number is unique and equals the number in the title.
-- Header bullets present in order: Date, Summary, Status, Card, Decided by (an older record may lack Summary).
+- Header bullets present in order: Date, Summary, Status, Card, Decided by (a record from an hq not yet migrated may lack Summary; readers accept it).
 - The five H2 headings exist, in order.
 - `Status` is one of the three allowed forms; a `superseded by` or `amended by` target record exists.
 - `Card` code, when not `none`, no longer appears in decision-queue.md or state.md.

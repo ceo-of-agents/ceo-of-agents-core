@@ -36,7 +36,7 @@ Open child (under a parent task):
 Done:
 `- ACME-T2 [normal]: **<title>**: <task> (done YYYY-MM-DD)`
 
-- **Title (optional).** Same form and rules as in `schemas/state.md`, "Titles": `**<title>**: ` right after the code and urgency, 3 to 6 words in `language.chat`, at most 60 characters, no `*` or `:`. A line without a title stays valid; it gets one at its next rewrite. The category tag and `Status:` follow the task text as before.
+- **Title (optional).** Same form and rules as in `schemas/state.md`, "Titles": `**<title>**: ` right after the code and urgency, 3 to 6 words in `language.chat`, at most 60 characters, no `*` or `:`. A line without a title stays valid for a reader (an hq not yet migrated); the migration that introduced titles added one to every open line, and a new line always has one. The category tag and `Status:` follow the task text as before.
 - A child line is indented by exactly two spaces under its parent or a sibling, one level only: a child has no children. Children exist only in Open; Done is flat.
 
 - **Category (optional).** A category is one `#tag` at the end of the task text, before `. Status:` if present, otherwise before the date: `- ACME-T3 [high]: Review the vendor contract #admin. Status: waiting on Legal (since 2026-01-10)`. At most one tag per line; lowercase letters, digits and hyphens only. An untagged line is valid. A child without a tag belongs to its parent's category. Done lines keep their tag.
