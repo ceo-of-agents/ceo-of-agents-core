@@ -120,8 +120,12 @@
 #
 # Precedence when reading
 #   company/looks.yaml if present; otherwise the legacy departments/<id>/app-look.yaml
-#   (`version: 1`, fields icon and colour; the first department in org.yaml order that
-#   has one). If both exist, the new file wins and the legacy file is flagged by the
+#   (the first department in org.yaml order that has one; the others are ignored). The
+#   legacy file covers several departments in one file:
+#     version: 1
+#     departments:
+#       engineering: {icon: code, colour: blue}
+#       legal: {icon: scale, colour: neutral} If both exist, the new file wins and the legacy file is flagged by the
 #   hygiene check. The migration note moves the legacy file into company/looks.yaml.
 #
 # Hygiene check (scripts/check-looks.py, run by the weekly brief). It flags and never

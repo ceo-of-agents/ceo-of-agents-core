@@ -98,7 +98,7 @@ def behaviour(errors):
          ["over 1 MB"], []),
         ("ceo and cos pictures", dict(looks("ceo:\n  picture: true\ncos:\n  picture: true\n"), **{"company/avatars/ceo.png": good}),
          ["company/avatars/cos.png: cos has picture: true"], ["company/avatars/ceo.png: ceo"]),
-        ("legacy file", {"org.yaml": ORG, "departments/legal/app-look.yaml": "version: 1\nicon: scale\n"},
+        ("legacy file", {"org.yaml": ORG, "departments/legal/app-look.yaml": "version: 1\ndepartments:\n  legal: {icon: scale, colour: neutral}\n"},
          ["legacy look file still present"], []),
         ("over 64 KB", {"org.yaml": ORG, "company/looks.yaml": "schema: looks/1\n#" + "x" * 70000 + "\n"}, ["over 64 KB"], []),
     ]
