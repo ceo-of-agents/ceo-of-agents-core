@@ -267,6 +267,20 @@ New text:
 - Name items by title, never by code or record number alone, and never ask the CEO to type a code. App session (the system prompt has a line starting `[ceo-of-agents] app session`): a link `[Merge the login fix](coa:item/<ORG_ID>-A2)`, a decision `[Flat price for the beta](coa:decision/0002)`; the code or number is not visible text. Terminal session (no such line): `Merge the login fix (<ORG_ID>-A2)`, `flat price for the beta (decision 0002)`. Codes stay unchanged in files, commits, issues and links. Details: `operating-model.md`, "Titles and links in chat".
 ```
 
+B10. In "## hq ownership", the bullet that starts `- Decision records are immutable`:
+
+Old text:
+
+```
+- Decision records are immutable: to change a decision, write a new record and update only the status line of the old one.
+```
+
+New text:
+
+```
+- Decision records are immutable: to change a decision, write a new record and update only the status line of the old one. The one other allowed change is adding a missing `Summary` line to an older record when you next need to cite it; the decision text itself never changes.
+```
+
 ### C. In `decisions/README.md`
 
 C1. In the index table, replace the header and separator lines `| # | Decision | Date | Status |` and `|---|---|---|---|` with `| # | Decision | Date | Status | Summary |` and `|---|---|---|---|---|`, and add an empty last cell to every row (`| [0001](0001-setup.md) | Initial setup of Acme | 2026-01-15 | accepted |` becomes `| [0001](0001-setup.md) | Initial setup of Acme | 2026-01-15 | accepted | |`). Leave the cells empty: a record's `Summary` line and its cell are added when the chief of staff next needs to cite that record.
@@ -279,7 +293,7 @@ D1. In the card skeleton comment, add the line `- title: <3 to 6 words, plain, i
 
 ## Check after applying
 
-- `CLAUDE.md` no longer contains `cite only the codes`, `Cite codes`, `The CEO approves by code` or the routing row `"Approve` with `(codes)`; it contains `Name items by title` and `Approving: <title>`.
+- `CLAUDE.md` no longer contains `cite only the codes`, `Cite codes`, `The CEO approves by code` or the routing row `"Approve` with `(codes)`; it contains `Name items by title` and `Approving: <title>`, and the "Decision records are immutable" bullet names the missing `Summary` line as the one other allowed change.
 - `operating-model.md` has the section "Titles and links in chat" and no longer says "the CEO approves by code" or "(in chat, by code)".
 - `decisions/README.md` has the header `| # | Decision | Date | Status | Summary |`, and every row has five cells.
 - Run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/check-boot-set.sh"` from the hq root: `CLAUDE.md` is under its budget and the pending lines are still valid (titles are optional).

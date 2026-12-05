@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="220" viewBox="0 0 1200 220" role="img" aria-labelledby="qs-title qs-desc">
   <title id="qs-title">Get started in four steps</title>
-  <desc id="qs-desc">1. What you need: Claude Code signed in, git, a GitHub account. 2. Install the plugin with two commands inside Claude Code, listed below the image. 3. In an empty folder, run /ceo-of-agents:init-fleet and answer what the fleet is for. 4. Talk to your chief of staff in plain language; it shows what waits on you and you approve by code, for example "Approve ACME-A2."</desc>
+  <desc id="qs-desc">1. What you need: Claude Code signed in, git, a GitHub account. 2. Install the plugin with two commands inside Claude Code, listed below the image. 3. In an empty folder, run /ceo-of-agents:init-fleet and answer what the fleet is for. 4. Talk to your chief of staff in plain language; it shows what waits on you and you approve in your own words, for example "Yes, merge the login fix."</desc>
 
   <!-- Solid background: identical in GitHub light and dark mode -->
   <rect x="0.5" y="0.5" width="1199" height="219" rx="20" fill="#0F172A" stroke="#334155"/>
@@ -56,11 +56,11 @@
       <text x="636" y="170" fill="#94A3B8">and say what it is for</text>
       <!-- 4 -->
       <text x="924" y="122" fill="#F8FAFC">plain language, any day</text>
-      <text x="924" y="146" fill="#94A3B8">approve by code:</text>
+      <text x="924" y="146" fill="#94A3B8">approve in your words:</text>
     </g>
   </g>
   <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="14" fill="#2DD4BF">
     <text x="636" y="146">/ceo-of-agents:init-fleet</text>
-    <text x="924" y="170">"Approve ACME-A2."</text>
+    <text x="924" y="170">"Yes, merge the login fix."</text>
   </g>
 </svg>

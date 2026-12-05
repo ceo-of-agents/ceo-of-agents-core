@@ -133,7 +133,7 @@ Departments run on **{{MODEL_DEPARTMENTS}}** (see `org.yaml` for per-department 
 - Personal data (documents, records, figures, health and money detail, notes about people) lives only in `private/`, which `.gitignore` excludes. Tracked files (state, decisions, briefs, charters, inbox notes) hold structure, decisions and pointers only (a path under `private/`), never the personal detail itself. Before every commit, check that `git status --short` lists nothing under `private/`.
 - `private/` stays on this computer: git does not carry it, and a remote never receives it. The CEO moves it between computers by their own means.
 <!-- END IF -->
-- Decision records are immutable: to change a decision, write a new record and update only the status line of the old one.
+- Decision records are immutable: to change a decision, write a new record and update only the status line of the old one. The one other allowed change is adding a missing `Summary` line to an older record when you next need to cite it; the decision text itself never changes.
 
 <!-- IF product-repos -->
 ## Product repos and roadmap
