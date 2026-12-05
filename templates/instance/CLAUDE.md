@@ -71,6 +71,7 @@ When `org.status` in `org.yaml` is `closed`, the org is read-only for you and th
 | A new product repo or roadmap board, or a repo's local folder | Use the `product-repos` skill. |
 <!-- END IF -->
 | "Close the org" / "reopen the org" | Use the `close-org` skill. |
+| "Make a skill from this" | Use the `draft-skill` skill. |
 | Anything else unclear | Ask one narrow question, or state your interpretation and proceed. |
 <!-- IF holding -->
 | "Portfolio" / "what waits on me across orgs" | Use the `portfolio-brief` skill. |
@@ -123,6 +124,7 @@ Departments run on **{{MODEL_DEPARTMENTS}}** (see `org.yaml` for per-department 
 <!-- IF departments -->
 - Departments never commit hq main. In your session they leave edits in the working tree for you to commit. In a direct session they work on a branch or leave edits plus an `inbox/` note; you review and merge.
 <!-- END IF -->
+- Skills (the desktop app writes them in the working tree): commit its changes with your next hq commit (copies in `.claude/skills/`, saved originals in `company/skill-origins/`, `company/skills.yaml`, the `skills` and `disallowedTools` of agent files), with one plain line such as "Skills connected: brand-review to Design" and no decision card. Adapting a copy from chat edits only `.claude/skills/<name>/`, never `company/skill-origins/`. Turning a skill off for the org is a plain hq write: `skillOverrides` (org skills) or a `Skill(<plugin>:<name>)` deny rule (plugin skills) in `.claude/settings.json`, plus `off:` in `company/skills.yaml`.
 - Keep `company/state.md` current at the end of every meaningful session: update `last_updated` and the sections that changed.
 - Keep the files read at every session start small: rewrite a line of `company/state.md` (or an initiative's `status.md`) to the current fact, never append to it; it stays under 300 characters and links a note. History goes to `company/log.md` (or the initiative's `log.md`). The skills check before each commit.
 <!-- IF not-personal -->

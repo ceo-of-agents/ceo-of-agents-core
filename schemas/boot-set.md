@@ -17,7 +17,7 @@ Every budget is in bytes, as `wc -c` counts them; the KiB figure (1 KiB = 1,024 
 | `accounts.local.yaml` | 2 KiB (2,048 bytes) | Clone paths and linked paths (notes folder, CLAUDE.md) only |
 | Whole boot set | 40 KiB (40,960 bytes) | The sum of the files above |
 
-`inbox/` is listed at session start, not read; its notes are read by the `intake` skill and deleted once processed. Folder indexes (`departments/<id>/README.md`, `initiatives/README.md`) and initiative pages (`initiatives/<slug>/status.md`) are not in the boot set either: they are read when the work needs them. Nor is the optional CEO todo list, `company/todo.md` (`schemas/todo.md`): the skills that use it read it. Nor is the optional org icon, `company/icon.png` (a square PNG, binary): no skill reads it, and it is committed like any other hq file. An open initiative costs one line in `company/state.md`.
+`inbox/` is listed at session start, not read; its notes are read by the `intake` skill and deleted once processed. Folder indexes (`departments/<id>/README.md`, `initiatives/README.md`) and initiative pages (`initiatives/<slug>/status.md`) are not in the boot set either: they are read when the work needs them. Nor are the skills files (`company/skills.yaml`, `company/skill-origins/`, `company/skill-drafts/`, `.claude/skills/`; `schemas/skills.yaml`). Nor is the optional CEO todo list, `company/todo.md` (`schemas/todo.md`): the skills that use it read it. Nor is the optional org icon, `company/icon.png` (a square PNG, binary): no skill reads it, and it is committed like any other hq file. An open initiative costs one line in `company/state.md`.
 
 ## Line budget
 

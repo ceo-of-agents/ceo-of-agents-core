@@ -51,6 +51,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python scripts/ci/check_looks.py
 
+      - name: Connected skills check script
+        if: ${{ !cancelled() }}
+        run: python scripts/ci/check_skills.py
+
       - name: Permission rules from the gates
         if: ${{ !cancelled() }}
         run: python scripts/ci/check_permissions.py
