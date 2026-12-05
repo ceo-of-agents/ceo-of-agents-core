@@ -70,7 +70,7 @@ This step is not a numbered group and does not count in `{{SETUP_QUESTION_COUNT}
 - If the CEO wrote any text with the command (words after `/ceo-of-agents:init-fleet`, or an answers file passed as the argument), use that text's language as the chat language from the very first question. Show it in the summary for confirmation.
 - Otherwise the first message asks only the chat language, in one short line that does not assume a language, for example: `Language? Lingua? Idioma? Langue? Sprache? (reply in the language you want me to use)`. Then ask everything in that language.
 - Non-interactive mode: the chat language comes from the message or the answers file.
-- Interactive mode: once the language is known, say in one line what it controls: "This is the language we talk in, and the language of what I show you in the files: your pending list, decision cards and initiative summaries."
+- Interactive mode: once the language is known, say in one line what it controls: "This is the language we talk in, and the language of what I show you in the files: your pending list, decision cards and summaries of ongoing work."
 
 ### After the chat language: your profile
 This step is not a numbered group and does not count in `{{SETUP_QUESTION_COUNT}}`. Ask it once, right after the chat language is known, in plain words and with nothing preselected, for example: "Are you at ease with technical terms like commit, push or pull request? Yes: I use them as they are. No: I say things in plain words (saved, sent)."
@@ -118,7 +118,7 @@ Ask three short questions in one group, in plain words. The answers anchor the C
 Nothing is preselected for the stage; if the CEO does not pick one, ask again.
 
 ### 4. File language (chat language already set)
-Show the chat language as already set (the CEO may still change it here) and ask the language of every file in hq. Say in one line what each setting controls: the chat language covers the conversation and the lines shown to you (pending list, decision cards, initiative summaries); the file language covers everything else in the files. You may recommend English for files (shared tooling and future collaborators read it more easily), but do not preselect it. Store language codes (`en`, `it`, `fr`, ...).
+Show the chat language as already set (the CEO may still change it here) and ask the language of every file in hq. Say in one line what each setting controls: the chat language covers the conversation and the lines shown to you (pending list, decision cards, summaries of ongoing work); the file language covers everything else in the files. You may recommend English for files (shared tooling and future collaborators read it more easily), but do not preselect it. Store language codes (`en`, `it`, `fr`, ...).
 
 ### 5. Departments
 Nothing is preselected. Read the `Purpose` line of each of these files and show a numbered list with one line per entry:

@@ -17,8 +17,8 @@
 #   accounts.forbidden_connectors connector patterns no company agent may use
 #   language.files               required file language, or null for no requirement
 #   language.ceo_lines           optional: `files` (default when absent) or `chat`. With `files`, the
-#                                CEO-facing lines of a company (pending list, decision cards, initiative
-#                                summaries) follow `language.files` too. With `chat`, they may be written
+#                                CEO-facing lines of a company (pending list, decision cards, summaries of
+#                                ongoing work) follow `language.files` too. With `chat`, they may be written
 #                                in each company's `language.chat`. Everything else follows language.files.
 #                                Rule: ceo-of-agents `schemas/state.md`, "Language of CEO-facing lines"
 #   models.ceiling.cos           most capable model a company CoS may use
