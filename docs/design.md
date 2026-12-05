@@ -81,6 +81,8 @@ There is no `agents/` dir: Claude Code auto-registers every `.md` under a plugin
     decision-queue.md           open decision cards
     todo.md                     optional: tasks the CEO owns (T codes), not in the boot set
     icon.png                    optional: square PNG org icon, set by the desktop app or by hand (the app shows the org's initials when missing); binary, committed like any hq change, never read at session start, not in the boot set
+    looks.yaml                  optional: icon, colour and picture flag of each department, the chief of staff and the CEO (`looks/1`, `schemas/looks.yaml`), set by the desktop app or by hand; written by the setup wizard with resolved defaults; committed like any hq change, never read at session start, not in the boot set
+    avatars/                    optional: pictures named by looks.yaml (`ceo.png`, `cos.png`, `departments/<id>.png`), PNG 256x256, at most 1 MB; set by the desktop app or by hand; binary, committed like any hq change, never read at session start, not in the boot set
     briefs/                     dated briefs
   decisions/README.md           index of decision records
   decisions/NNNN-<slug>.md      numbered decision records

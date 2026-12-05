@@ -8,7 +8,8 @@ ran. Checks: the answers file is valid; no `{{` is left in any file; org.yaml
 parses and its purpose, level, id, name, languages, chief of staff name,
 departments (ids, agents, sources, models), gates, repos, tracker, policy,
 employer rules and policies repo match the answers; company/state.md has
-`schema: state/1`; the expected files exist; no `.git` was created. Local check,
+`schema: state/1`; the expected files exist (company/looks.yaml when there are
+departments: one entry per department, distinct catalog colours); no `.git` was created. Local check,
 not part of CI. Prints one line per problem and a last line `verdict: ok` or
 `verdict: N problem(s)`. Needs PyYAML.
 """
@@ -212,6 +213,8 @@ def check_files(root, answers, org, report):
         wanted += [f"departments/{item.get('id')}/charter.md", f"departments/{item.get('id')}/README.md"]
         if item.get("from_catalog") != "own":
             wanted.append(f".claude/agents/{item.get('agent')}.md")
+    if (org or {}).get("departments"):
+        wanted.append("company/looks.yaml")
     for rel in wanted:
         if not (root / rel).is_file():
             report.problem(f"missing file: {rel}")
@@ -223,6 +226,29 @@ def check_files(root, answers, org, report):
         report.problem(".git exists: a dry run never runs git init")
     if (root / "policies-repo.dry-run" / ".git").exists():
         report.problem("policies-repo.dry-run/.git exists: a dry run never runs git init")
+
+
+def check_looks(root, org, report):
+    """company/looks.yaml: one entry per department, distinct catalog colours (schemas/looks.yaml)."""
+    path = root / "company" / "looks.yaml"
+    items = [i for i in (org or {}).get("departments") or [] if isinstance(i, dict)]
+    if not items or not path.is_file():
+        return
+    looks = read_yaml(path, report, "company/looks.yaml")
+    if not isinstance(looks, dict):
+        return
+    if looks.get("schema") != "looks/1":
+        report.problem("company/looks.yaml does not have `schema: looks/1`")
+    entries = looks.get("departments") or {}
+    ids = [i.get("id") for i in items]
+    if sorted(entries) != sorted(ids):
+        report.problem(f"company/looks.yaml departments {sorted(entries)} are not the org.yaml departments {sorted(ids)}")
+    for key in ("ceo", "cos"):
+        if key in looks:
+            report.problem(f"company/looks.yaml has a `{key}` entry: the wizard writes none")
+    colours = [(entries.get(i.get("id")) or {}).get("colour") for i in items if i.get("from_catalog") not in ("custom", "own")]
+    if len(set(colours)) != len(colours):
+        report.problem("company/looks.yaml: two catalog departments share a colour")
 
 
 def check_leftovers(root, report):
@@ -287,6 +313,7 @@ def main(argv):
         report.problem("org.yaml is not a mapping")
     check_state(root, report)
     check_files(root, answers, org if isinstance(org, dict) else {}, report)
+    check_looks(root, org if isinstance(org, dict) else {}, report)
     print("verdict: ok" if not report.problems else f"verdict: {len(report.problems)} problem(s)")
     return 1 if report.problems else 0
 
