@@ -103,10 +103,21 @@ An app session is one whose system prompt has a line starting `[ceo-of-agents] a
 | `/plugin` update (Installed tab, Update now) or `claude plugin update` | The Update button in the app's top bar. |
 | `claude plugin install ... --scope project`, then restart | The app's setup screen installs the plugin for the org. |
 | `claude plugin uninstall` of an extra copy | Give the command with the `!` prefix; the app runs it after the CEO confirms. |
-| `/mcp` | Settings > Connectors. To add one, the CEO asks the CoS, who prepares the card. |
+| `/mcp`, `claude mcp add`, `claude mcp remove`, or signing in to a connector from the terminal | Settings > Connectors (see "Connectors in the app" below). |
 | `claude --agent <agent>` | Open the department's chat from the org chart (Open chat). |
 | A `!` command | The same: the app asks the CEO to confirm. |
 | Other slash commands | Not available: the CoS does the step or says what to do in the app. |
+
+### Connectors in the app
+
+In an app session, whenever the CEO needs to add, remove or sign in to a connector (an MCP server), the CoS and the departments point to Settings > Connectors and never to the terminal:
+
+- Add or remove: Settings > Connectors, at local scope, which applies to this computer only.
+- Sign in: the Sign in button next to a server that uses OAuth.
+- Connectors that come from claude.ai are managed on claude.ai, not in the app.
+- Restart: the app restarts the affected chats itself, so the CoS gives no restart instruction.
+
+The editor changes which connectors exist on this computer; it does not edit any department's tool list. Giving a department a connector still goes through a decision card (`departments` skill). Terminal sessions keep the terminal instructions: `/mcp` to sign in or check, `claude mcp add` and `claude mcp remove` to add or remove, then a restart of Claude Code.
 
 ## What lives where
 
