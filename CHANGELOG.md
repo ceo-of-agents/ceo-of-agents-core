@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.28.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.27.0...v0.28.0) (2026-12-05)
+
+
+### Features
+
+* talk to the user in titles, keep codes internal ([#154](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/154)) ([5c85356](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/5c85356443c72cf8359fe2c41180778a0030e0ee))
+
 ## [0.27.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.26.1...v0.27.0) (2026-11-29)
 
 
