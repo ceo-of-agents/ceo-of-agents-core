@@ -28,12 +28,14 @@ A decision card is one pending question for the CEO. Every card has its own D co
 ### Recommendation
 ```
 
+Language: the `title` field and every text the CEO reads on the card (the question in the heading, Context, Options, Recommendation) are in `language.chat` of org.yaml, not in `language.files`. The field keys and their values (`status: open`, `urgency`, `proposed_by`, ...), the code and the `H3` headings stay as above. The exact rule, the policy exception and how existing cards were rewritten are in `schemas/state.md`, "Language of CEO-facing lines"; a reader accepts a card in either language.
+
 ## Field rules
 
 | Field | Rule |
 |---|---|
 | Heading | `## <ORG_ID>-D<n>: <question>`; the code is unique and never reused |
-| `title` | Required. 3 to 6 words in `language.chat` of org.yaml, plain words (no code, no number of a record, no `*`, no `:`), at most 60 characters. The CoS uses it with the CEO instead of the code; the card's D lines in state.md carry the same title (`schemas/state.md`, "Titles") |
+| `title` | Required. 3 to 6 words in `language.chat` of org.yaml (or the language `schemas/state.md`, "Language of CEO-facing lines", gives), plain words (no code, no number of a record, no `*`, no `:`), at most 60 characters. The CoS uses it with the CEO instead of the code; the card's D lines in state.md carry the same title (`schemas/state.md`, "Titles") |
 | `status` | `open` (answered cards are removed, not marked) |
 | `since` | `YYYY-MM-DD` |
 | `urgency` | `high`, `normal` or `low` |

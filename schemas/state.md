@@ -34,7 +34,7 @@ Rewrite, do not append: when a fact changes, the line is rewritten to the curren
 
 Products and status:
 `- <product>: <status in one line> (as of YYYY-MM-DD)`
-`- <initiative title>: <state in a few words>, see initiatives/<slug>/status.md (as of YYYY-MM-DD)` (one line per open initiative; `schemas/initiative.md`)
+`- <initiative title>: <state in a few words>, see initiatives/<slug>/status.md (as of YYYY-MM-DD)` (one line per open initiative, in the chat language: see "Language of CEO-facing lines"; `schemas/initiative.md`)
 
 Key numbers (never invent; unknown is allowed):
 `- <metric>: <value> (source: <source>, as of YYYY-MM-DD)`
@@ -56,12 +56,14 @@ Waiting on the CEO (THE pending list: every open A item and every open D item):
 
 For example: `- ACME-A2 [high] {ok}: **Merge the login fix**: merge the login fix pull request once you approve (since 2026-01-14)`.
 
+The title and the text after it are in the chat language (see "Language of CEO-facing lines"); the code, `[urgency]`, `{kind}` and the `(since ...)` marker stay literal.
+
 ### Titles
 
 Every item has a title: a short name the CoS uses with the CEO instead of the code (the chat rules are in the hq's `CLAUDE.md` and `operating-model.md`).
 
 - It goes right after the kind's colon (after `CODE: ` on an "Open decisions" line), in bold, followed by a colon: `**<title>**: `. A reader finds it with the pattern `^\*\*([^*:\n]{1,60})\*\*: ` on the text after `{kind}: ` (or after `CODE: `).
-- 3 to 6 words, in `language.chat` of org.yaml, plain words: no code, no record number, no `*`, no `:`. At most 60 characters.
+- 3 to 6 words, in `language.chat` of org.yaml (the rest of the line follows the same rule: "Language of CEO-facing lines"), plain words: no code, no record number, no `*`, no `:`. At most 60 characters.
 - A decision card carries the same title in its `title` field (`schemas/decision-card.md`), and the card's D line in both sections repeats it exactly. Child items have titles too, in the same format.
 - A title is optional for a reader: a line without one stays valid (a line written before titles existed). The migration that introduced titles added one to every existing line, so a line without one should not exist; if you find one, add its title. A skill that writes a new line always adds one.
 - A title is not an identifier: two items may share words. The code stays the exact key in the files.
@@ -76,6 +78,22 @@ The kind, in braces right after the urgency, tells a reader (or a script, or a f
 | `wait` | A or D | A parent whose own ask is answered, or that only groups its children: nothing on this line needs the CEO | nothing; the line goes with its last child |
 
 An explicit code ("approve ACME-A2") always works, but the CoS never asks the CEO to type one. Every line has exactly one kind. An A item is `ok` or `do`; a D item is `decide`; `wait` is only for a parent line, A or D, with at least one child (see "Parent and child items").
+
+### Language of CEO-facing lines
+
+The desktop app shows some hq lines straight to the CEO. These CEO-facing lines are written in `language.chat` of org.yaml. Every other file in the hq stays in `language.files`. When the two are the same, nothing changes. The CEO-facing lines are exactly these:
+
+1. Pending lines: every line of "Waiting on the CEO", and every D line of "Open decisions" if the hq has that section, children included. The title and the description after it are in the chat language.
+2. Decision cards in `company/decision-queue.md`: the `title` field and every text the CEO reads on the card, that is the question in the `## <CODE>: <question>` heading, Context, Options and Recommendation (`schemas/decision-card.md`).
+3. Initiatives: in `initiatives/<slug>/status.md`, the `# <Title>` line and the text under `## Goal`, `## State`, `## Next step` and `## Summary`; the initiative's line in "Products and status" of `company/state.md`; its line in `initiatives/README.md` (`schemas/initiative.md`).
+
+What stays literal and untranslated, in those lines too: codes (`ACME-A2`), `[urgency]`, `{kind}`, the `(since YYYY-MM-DD)` marker, paths, URLs, file names and command text; the field keys of a card (`title:`, `status:`, `proposed_by:`, ...) and their machine values; the section headings (`## Goal`, `## State`, `## Next step`, `## Links`, `## Summary`, which the app parses), the frontmatter and the Links section of a `status.md`.
+
+Everything else (decision records, logs, briefs, notes, handoffs, `CLAUDE.md`, the todo file, documents) stays in `language.files`.
+
+Policy exception: a company hq can pin a holding policy (`policy:` in org.yaml) whose `language.files` fixes the file language. Then the CEO-facing lines are written in the policy's `language.files` too, not in the chat language, unless the policy sets `language.ceo_lines: chat` (`schemas/policy.yaml`). The effective language comes from the policy when one is pinned, from `language.chat` otherwise.
+
+Transition: new and edited lines are written in the effective language. The existing lines were rewritten once, by the update that introduced this rule (see its migration note), so a list is in one language. A reader still accepts a line in either language (for example in an hq not yet updated).
 
 ## Parent and child items
 
@@ -162,4 +180,5 @@ next_decision: 4
 - "Open decisions" lines are never indented.
 - Every Key numbers line has a source and date, or says `unknown (no source yet)`.
 - Every dated item uses `YYYY-MM-DD`.
+- The text of a pending line may be in `language.chat` or in `language.files`; a reader accepts both ("Language of CEO-facing lines").
 - No sensitive tax, personal legal or personal finance detail appears.
