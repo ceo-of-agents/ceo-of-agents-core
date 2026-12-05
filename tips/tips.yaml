@@ -51,14 +51,6 @@ tips:
     text: "Keep your own to-dos on your list, apart from what waits on your OK."
     phrase: "Track: reply to ..."
 
-  - id: draft-in-your-voice
-    pending: true
-    depends_on: 105
-    when:
-      file_missing: company/ceo-voice.md
-    text: "Have messages drafted in your own voice: define it once, then every draft sounds like you."
-    phrase: "Draft a mail to ..."
-
   - id: add-department
     since: "0.14.0"
     when:
