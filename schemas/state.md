@@ -56,7 +56,15 @@ Waiting on the CEO (THE pending list: every open A item and every open D item):
 
 For example: `- ACME-A2 [high] {ok}: **Merge the login fix**: merge the login fix pull request once you approve (since 2026-01-14)`.
 
-The title and the text after it are in the chat language (see "Language of CEO-facing lines"); the code, `[urgency]`, `{kind}` and the `(since ...)` marker stay literal.
+Owner marker (optional, A lines only): an A line may end with `(since YYYY-MM-DD; by <owner>)`, as in `- ACME-A5 [normal] {ok}: **Fix the login bug**: approve the fix, then engineering prepares the pull request (since 2026-01-14; by engineering)`.
+- `<owner>` is who carries the item out or prepares it: exactly a department id from `departments[].id` in `org.yaml`, or `cos` for the chief of staff. Lowercase, no spaces.
+- Write it only when the owner is known from structured facts (the routing, the department that raised the item). Never guess it from free text; when unknown, omit it.
+- D lines never carry it (their owner is on the card: `proposed_by` or `needs analysis by`). A `{wait}` parent line may carry it like any A line.
+- When an item is re-routed, update the marker or drop it.
+- Readers (tools, apps) treat a missing marker, or a value that is neither `cos` nor a known department id, as "no owner". Older lines without the marker stay valid; no migration is needed.
+- The marker counts toward the 300-character line limit.
+
+The title and the text after it are in the chat language (see "Language of CEO-facing lines"); the code, `[urgency]`, `{kind}` and the `(since ...)` marker (and its `; by <owner>` part) stay literal.
 
 ### Titles
 
