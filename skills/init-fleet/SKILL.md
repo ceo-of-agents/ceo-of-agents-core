@@ -76,15 +76,8 @@ This step is not a numbered group and does not count in `{{SETUP_QUESTION_COUNT}
 - Non-interactive mode: the chat language comes from the message or the answers file.
 - Interactive mode: once the language is known, say in one line what it controls: "This is the language we talk in, and the language of what I show you in the files: your pending list, decision cards and summaries of ongoing work."
 
-### After the chat language: Express or Full
-This step is not a numbered group and does not count in `{{SETUP_QUESTION_COUNT}}`. Interactive mode only, right after the chat language is known and before the profile question, ask once, in plain words in the chat language, with nothing preselected and neither option first by default or marked as recommended:
-- "Express": 4 questions (language, purpose, name, departments), with sensible defaults for everything else. You see every default in the summary and can change any of them before anything is written.
-- "Full setup (advanced)": every setting is asked, nothing is assumed.
-
-Express shows the list in "After the profile: what you need", then continues with the section "Express path", and skips the profile question and every question not named there. Full continues with the profile question, that list and the numbered groups, unchanged. If the CEO cannot choose, ask again. A CEO who picked Express can still move to the full setup from the summary: go back to the questions not yet asked, in order. Non-interactive mode: the choice is `mode` in the answers file (absent means full); a message with answers and no file is the full path.
-
 ### After the chat language: your profile
-Full path only. This step is not a numbered group and does not count in `{{SETUP_QUESTION_COUNT}}`. Ask it once, right after the chat language is known, in plain words and with nothing preselected, for example: "Are you at ease with technical terms like commit, push or pull request? Yes: I use them as they are. No: I say things in plain words (saved, sent)."
+Full path only (after the choice in "Express or Full", which comes right after the chat language). This step is not a numbered group and does not count in `{{SETUP_QUESTION_COUNT}}`. Ask it once, right after the chat language is known, in plain words and with nothing preselected, for example: "Are you at ease with technical terms like commit, push or pull request? Yes: I use them as they are. No: I say things in plain words (saved, sent)."
 - Yes is `technical`, no is `non-technical`. "Not sure" counts as `non-technical`: plain words are the safe side. Say so in one line.
 - From this answer on, use that wording in chat for the rest of setup: with `non-technical`, no jargon (a commit is "saved", a push "sent", a connector is named by its service); name GitHub only when the CEO must act there or asks.
 - Non-interactive mode: take the profile from the message or the answers file; if it is missing, ask.
@@ -96,16 +89,6 @@ This step is not a numbered group and does not count in `{{SETUP_QUESTION_COUNT}
 - A GitHub account and the `gh` tool: optional; they are only for keeping the files on GitHub and for product repos. You can add them later, and setup works without them.
 
 Non-interactive mode: skip the list.
-
-### Express path
-Used when the CEO chose Express, or when the answers file says `mode: express`. It asks only these, in this order, one group at a time, in the chat language and in plain words (the profile is `non-technical`, so no jargon). The language is already known. Nothing is preselected in them.
-1. Purpose: question 1, with its wording and notes. If the purpose is `company`, say in one line that Express sets up one company; a holding (the CEO as entrepreneur across several orgs) needs the full setup, and offer to continue there. The level is `company`.
-2. Name: question 2 (the id is derived and shown as changeable in the summary).
-3. Departments: question 5's list, the suggestion line and the relevance notes, then ask: "Which departments do you want? Say 'suggested' for the suggested set, pick numbers from the list, or say none." "Suggested" means the express set of the purpose (`${CLAUDE_PLUGIN_ROOT}/catalog/README.md`, "Express suggested sets"); show its department names when you confirm it. Changing what a department covers, writing one from scratch and bringing your own agents or skills are not asked here: say once that the full setup does that, or that the CoS can do it after setup. Departments are taken from the catalog as they are, with their role name as display name.
-
-Everything else takes the default of `${CLAUDE_PLUGIN_ROOT}/schemas/setup-answers.yaml` ("Express path") and is not asked: file language (the chat language), your profile (non-technical), the three answers of question 3 ("not decided yet", and the stage `idea`; for a job `new in the role`, for personal `setting up`), the CoS name ("Chief of staff"), the CEO display name (deferred, which gives one low-priority item), approval gates (as shown in `gates/default.md`, destructive commands refused), model tiers (opus for the CoS and for departments), no policy (`none`) or employer rules (`none`) or hosting answer (job: undecided), no hq remote (`none`), no repos and no roadmap (`repos: []`, `tracker: none`), attribution (Claude Code's default), and the plugin enabled for this folder. GitHub, a remote, repos and a roadmap are therefore "later": setup needs none of them, and the CEO adds them by telling the CoS.
-
-Then run the Department review, the services step stays "no", and show the summary below with the defaults block. Generation is the same as for the full path, for the same answers.
 
 ### 1. Purpose and level
 Ask, nothing preselected: "What is this fleet for?" with the five values and their one-line meanings:
@@ -264,6 +247,23 @@ Last, for every level, one more plain question, with no preselected answer: "How
 - (c) None.
 
 It is optional ("later" is valid). It is written to the `attribution` key of `.claude/settings.json` (generation step 13): (a) no `attribution` key, because Claude Code's default applies when the key is absent; (b) `"attribution": { "commit": "<text>", "pr": "<text>" }` with JSON string escapes (`\n` for line breaks); (c) `"attribution": { "commit": "", "pr": "" }`. Use empty strings, not `false`: older Claude Code versions reject `false` and then skip the whole settings file.
+
+### Express or Full (asked first)
+This step is not a numbered group and does not count in `{{SETUP_QUESTION_COUNT}}`. Interactive mode only, right after the chat language is known and before the profile question, ask once, in plain words in the chat language, with nothing preselected and neither option first by default or marked as recommended:
+- "Express": 4 questions (language, purpose, name, departments), with sensible defaults for everything else. You see every default in the summary and can change any of them before anything is written.
+- "Full setup (advanced)": every setting is asked, nothing is assumed.
+
+Express shows the list in "After the profile: what you need" (it is shown on both paths), then continues with the section "Express path", and skips the profile question and every question not named there. Full continues with the profile question, that list and the numbered groups, unchanged. If the CEO cannot choose, ask again. A CEO who picked Express can still move to the full setup from the summary: go back to the questions not yet asked, in order. Non-interactive mode: the choice is `mode` in the answers file (absent means full); a message with answers and no file is the full path.
+
+### Express path
+Used when the CEO chose Express, or when the answers file says `mode: express`. It asks only these, in this order, one group at a time, in the chat language and in plain words (the profile is `non-technical`, so no jargon). The language is already known. Nothing is preselected in them.
+1. Purpose: question 1, with its wording and notes. If the purpose is `company`, say in one line that Express sets up one company; a holding (the CEO as entrepreneur across several orgs) needs the full setup, and offer to continue there. The level is `company`.
+2. Name: question 2 (the id is derived and shown as changeable in the summary).
+3. Departments: question 5's list, the suggestion line and the relevance notes, then ask: "Which departments do you want? Say 'suggested' for the suggested set, pick numbers from the list, or say none." "Suggested" means the express set of the purpose (`${CLAUDE_PLUGIN_ROOT}/catalog/README.md`, "Express suggested sets"); show its department names when you confirm it. Changing what a department covers, writing one from scratch and bringing your own agents or skills are not asked here: say once that the full setup does that, or that the CoS can do it after setup. Departments are taken from the catalog as they are, with their role name as display name.
+
+Everything else takes the default of `${CLAUDE_PLUGIN_ROOT}/schemas/setup-answers.yaml` ("Express path") and is not asked: file language (the chat language), your profile (non-technical), the three answers of question 3 ("not decided yet", and the stage `idea`; for a job `new in the role`, for personal `setting up`), the CoS name ("Chief of staff"), the CEO display name (deferred, which gives one low-priority item), approval gates (as shown in `gates/default.md`, destructive commands refused), model tiers (opus for the CoS and for departments), no policy (`none`) or employer rules (`none`) or hosting answer (job: undecided), no hq remote (`none`), no repos and no roadmap (`repos: []`, `tracker: none`), attribution (Claude Code's default), and the plugin enabled for this folder. GitHub, a remote, repos and a roadmap are therefore "later": setup needs none of them, and the CEO adds them by telling the CoS.
+
+Then run the Department review, the services step stays "no", and show the summary below with the defaults block. Generation is the same as for the full path, for the same answers.
 
 ## Department review
 
