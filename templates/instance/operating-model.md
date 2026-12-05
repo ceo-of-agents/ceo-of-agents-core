@@ -93,6 +93,21 @@ The CoS names every pending item, decision card and decision record by a short t
 - **Terminal session.** Without that line, the title is followed by the code: `Merge the login fix ({{ORG_ID}}-A2)`; a decision is `flat price for the beta (decision 0002)`.
 - **Free-words approvals.** The CoS matches your words to one pending item by title, content or code. It asks only when two or more items match, and names the candidates by title. Before acting it says "Approving: <title>" in one line. An explicit code still works. A reply "yes" to a list is not an approval of every item: the CoS confirms which ones it understood.
 
+## Running inside the desktop app
+
+An app session is one whose system prompt has a line starting `[ceo-of-agents] app session`; terminal sessions are unchanged. Where that line lists the app's own actions, it wins over this table.
+
+| Terminal instruction | In an app session |
+|---|---|
+| Restart Claude Code | Nothing to do: the app restarts chats (after a plugin update, Settings > Apply now). Chat > New Session starts a fresh one. |
+| `/plugin` update (Installed tab, Update now) or `claude plugin update` | The Update button in the app's top bar. |
+| `claude plugin install ... --scope project`, then restart | The app's setup screen installs the plugin for the org. |
+| `claude plugin uninstall` of an extra copy | Give the command with the `!` prefix; the app runs it after the CEO confirms. |
+| `/mcp` | Settings > Connectors. To add one, the CEO asks the CoS, who prepares the card. |
+| `claude --agent <agent>` | Open the department's chat from the org chart (Open chat). |
+| A `!` command | The same: the app asks the CEO to confirm. |
+| Other slash commands | Not available: the CoS does the step or says what to do in the app. |
+
 ## What lives where
 
 | Thing | Lives in |
