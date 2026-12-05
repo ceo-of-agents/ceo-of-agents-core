@@ -186,7 +186,6 @@ These are the CoS's own procedures. The CoS invokes them when a request calls fo
 - `departments`: add, change or remove a department, or grant one a tool or connector, through a decision card.
 - `initiatives`: open, update, close and archive an initiative folder.
 - `close-org`: close the org (read-only from then on) or reopen it, each through a decision record.
-- `draft-as-ceo`: draft text that goes out under the CEO's name, in their voice.
 <!-- IF product-repos -->
 - `product-repos`: register product repos and the roadmap board, handle planned repos and local clone paths, and use `gh`.
 <!-- END IF -->
