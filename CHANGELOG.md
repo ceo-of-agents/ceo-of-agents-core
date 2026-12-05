@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.37.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.36.0...v0.37.0) (2026-12-05)
+
+
+### Features
+
+* optional owner marker on action lines of the pending list ([#188](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/188)) ([07482e7](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/07482e76063e6bc7366e730a286e7a5fb8cebfaa))
+
 ## [0.36.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.35.0...v0.36.0) (2026-12-05)
 
 
