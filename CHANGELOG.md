@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.36.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.35.0...v0.36.0) (2026-12-05)
+
+
+### Features
+
+* department looks (icon, colour, picture) in company/looks.yaml ([#181](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/181)) ([a7aee38](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/a7aee3847abf76caa3767dd4def69e119343325f))
+
 ## [0.35.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.34.0...v0.35.0) (2026-12-05)
 
 
