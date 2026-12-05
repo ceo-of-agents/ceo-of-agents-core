@@ -93,7 +93,7 @@ Everything else (decision records, logs, briefs, notes, handoffs, `CLAUDE.md`, t
 
 Policy exception: a company hq can pin a holding policy (`policy:` in org.yaml) whose `language.files` fixes the file language. Then the CEO-facing lines are written in the policy's `language.files` too, not in the chat language, unless the policy sets `language.ceo_lines: chat` (`schemas/policy.yaml`). The effective language comes from the policy when one is pinned, from `language.chat` otherwise.
 
-Transition: existing lines are not rewritten all at once. A line is rewritten in the effective language the next time it is written or edited for any reason, so a list with lines in both languages is expected and valid. A reader accepts a line in either language.
+Transition: new and edited lines are written in the effective language. The existing lines were rewritten once, by the update that introduced this rule (see its migration note), so a list is in one language. A reader still accepts a line in either language (for example in an hq not yet updated).
 
 ## Parent and child items
 

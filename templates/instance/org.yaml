@@ -13,8 +13,8 @@ ceo:
 cos:
   display_name: "{{COS_DISPLAY_NAME}}"   # role name or persona, the CEO's choice
 language:
-  chat: {{CHAT_LANGUAGE}}       # language the CoS uses with the CEO
-  files: {{FILE_LANGUAGE}}      # language of every file in hq
+  chat: {{CHAT_LANGUAGE}}       # language the CoS uses with the CEO, and of the lines the CEO reads in hq
+  files: {{FILE_LANGUAGE}}      # language of every other file in hq
 models:
   tiers: [opus, sonnet, haiku]  # most to least capable
   cos: {{MODEL_COS}}
