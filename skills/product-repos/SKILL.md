@@ -45,7 +45,7 @@ Ask once per computer for each registered repo other than the hq that is not pla
 - If the path the CEO gives is inside the hq folder, warn in one line before writing it: a repo inside the hq mixes the hq's records with code and confuses git. Propose the path next to the hq instead, and record the path the CEO then confirms.
 - Never ask about folders while the hq is the only repo.
 
-Write the answers to `repo_paths:` in that file, creating it if missing (each slug maps to a path, or to `null` when not cloned here; then agents reach it with `gh -R <slug>` only). Never commit `accounts.local.yaml`.
+Write the answers to `repo_paths:` in that file, creating it if missing and keeping every other key in it (for example `linked_paths`, which setup may have written) (each slug maps to a path, or to `null` when not cloned here; then agents reach it with `gh -R <slug>` only). Never commit `accounts.local.yaml`.
 
 Then write the push rules for the clones into `.claude/settings.local.json` (`${CLAUDE_PLUGIN_ROOT}/gates/permissions.md`, section "Clone pushes"): one `git -C <path> push` rule pair per clone path, to `allow` for a repo that is not protected and to `ask` for a protected or unregistered one. Do this whenever `repo_paths` or the `protected` flag changes, and never commit that file. Say in one line that pushes from a worktree outside `repo_paths` ask; a CEO who wants one free adds the exact rule to that file, and a department never does.
 

@@ -230,6 +230,10 @@ def behaviour(errors):
         "## Open\n", "## Open\n  - ACME-T6 [low]: Orphan (since 2026-01-14)\n").replace(
         "(done 2026-01-12)\n", "(done 2026-01-12)\n  - ACME-T7 [low]: Done child (done 2026-01-12)\n")}),
          ["company/todo.md lines not in the line format: 2", "verdict: 2 issue(s)"])
+    case("accounts file with linked_paths", hq(**{"accounts.local.yaml": (
+        "repo_paths:\n  acme/app: /home/me/acme/app\nlinked_paths:\n  - kind: notes\n    label: Notes\n"
+        "    path: /home/me/notes\n  - kind: claude-md\n    label: Rules\n    path: /home/me/CLAUDE.md\n")}),
+         ["accounts.local.yaml", "verdict: ok"])
     case("many long lines", hq(state=GOOD_STATE + ("w" * 301 + "\n") * 5),
          ["lines over 300 characters: 5", "and 2 more"])
     with tempfile.TemporaryDirectory() as tmp:
