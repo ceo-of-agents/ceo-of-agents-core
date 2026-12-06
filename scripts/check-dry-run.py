@@ -9,7 +9,8 @@ parses and its purpose, level, id, name, languages, chief of staff name,
 departments (ids, agents, sources, models), gates, repos, tracker, policy,
 employer rules and policies repo match the answers; company/state.md has
 `schema: state/1`; the expected files exist (company/looks.yaml when there are
-departments: one entry per department, distinct catalog colours); no `.git` was created. Local check,
+departments: one entry per department, distinct catalog colours); the wizard writes no
+company/skills.yaml and no skill folders (they come with first use); no `.git` was created. Local check,
 not part of CI. Prints one line per problem and a last line `verdict: ok` or
 `verdict: N problem(s)`. Needs PyYAML.
 """
@@ -222,6 +223,9 @@ def check_files(root, answers, org, report):
         for rel in ("policies-repo.dry-run/README.md", "policies-repo.dry-run/policy.yaml"):
             if not (root / rel).is_file():
                 report.problem(f"missing file: {rel} (the policies repo of a dry run)")
+    for rel in ("company/skills.yaml", "company/skill-origins", "company/skill-drafts", ".claude/skills"):
+        if (root / rel).exists():
+            report.problem(f"{rel} exists: the wizard writes no skills file or skill folders (created on first use)")
     if (root / ".git").exists():
         report.problem(".git exists: a dry run never runs git init")
     if (root / "policies-repo.dry-run" / ".git").exists():

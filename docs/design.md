@@ -60,8 +60,8 @@ ceo-of-agents/
     workers/         reader and worker agent templates, one pair per instance
     policies-repo/   policy.yaml and README.md for the holding's separate policies repo
   catalog/           department catalog (charter + agent template each)
-  skills/            init-fleet; CoS procedures: session-start, intake, record-decision, weekly-brief, hq-version, departments, product-repos, initiatives, portfolio-brief
-  schemas/           state.md, org.yaml, portfolio.yaml, policy.yaml, handoff, decision card, decision record, document lifecycle, initiative, boot set, CEO todo list, tips file
+  skills/            init-fleet; CoS procedures: session-start, intake, record-decision, weekly-brief, hq-version, departments, product-repos, initiatives, portfolio-brief, draft-skill
+  schemas/           state.md, org.yaml, portfolio.yaml, policy.yaml, handoff, decision card, decision record, document lifecycle, initiative, boot set, CEO todo list, tips file, department looks (`looks.yaml`), connected skills (`skills.yaml`)
   tips/              tips.yaml: contextual tips (a text and a phrase to say)
   gates/             default approval-gate table
   migrations/        vN-to-vN+1 diffs
@@ -83,6 +83,9 @@ There is no `agents/` dir: Claude Code auto-registers every `.md` under a plugin
     icon.png                    optional: square PNG org icon, set by the desktop app or by hand (the app shows the org's initials when missing); binary, committed like any hq change, never read at session start, not in the boot set
     looks.yaml                  optional: icon, colour and picture flag of each department, the chief of staff and the CEO (`looks/1`, `schemas/looks.yaml`), set by the desktop app or by hand; written by the setup wizard with resolved defaults; committed like any hq change, never read at session start, not in the boot set
     avatars/                    optional: pictures named by looks.yaml (`ceo.png`, `cos.png`, `departments/<id>.png`), PNG 256x256, at most 1 MB; set by the desktop app or by hand; binary, committed like any hq change, never read at session start, not in the boot set
+    skills.yaml                 optional: the skills connected to the chief of staff and to each department, their mode, where each org copy came from and the skills turned off for the org (`skills/1`, `schemas/skills.yaml`), written by the desktop app or the chief of staff; committed like any hq change, never read at session start, not in the boot set
+    skill-origins/<name>/       optional: the saved original (base) of each org copy of a skill, never edited after the copy; written by the desktop app; committed like any hq change, never read at session start, not in the boot set
+    skill-drafts/<name>/        optional: skill drafts and unused copies (a `SKILL.md` and its files), written by the desktop app or the chief of staff (`draft-skill`); they load nowhere until added; committed like any hq change, never read at session start, not in the boot set
     briefs/                     dated briefs
   decisions/README.md           index of decision records
   decisions/NNNN-<slug>.md      numbered decision records
@@ -96,12 +99,13 @@ There is no `agents/` dir: Claude Code auto-registers every `.md` under a plugin
   .claude/agents/<dept>.md      department agents with tool allowlists
   .claude/agents/reader.md      read-only worker (bulk reading, research)
   .claude/agents/worker.md      hands-on worker (file writes and commands)
+  .claude/skills/<name>/        optional: the org's copies of skills, loaded as project skills; written by the desktop app or the chief of staff (adapting a copy edits only this folder); committed like any hq change, not read at session start, not in the boot set
   portfolio.yaml                holding only
 ```
 
 **Keeping the hq lean.** An hq grows every day, but most of it is read on demand and costs nothing until needed. What every session pays for is the boot set: the files the CoS reads at session start (`CLAUDE.md`, `org.yaml`, `company/vision.md`, `strategy.md`, `state.md`, `decision-queue.md`, `accounts.local.yaml`). These rules keep it small and easy to search:
 
-- `CLAUDE.md` holds identity, gates, house rules and a map. Procedures needed only sometimes are hidden plugin skills loaded on demand: `session-start` (the start-of-session routine), `departments` (adding, changing or granting access to a department), `product-repos` (registry, planned repos, clone paths, `gh`), `close-org` (closing a finished org, read-only from then on, and reopening it, each through a decision record; nothing is deleted), next to `intake`, `record-decision`, `weekly-brief` and `hq-version`. Departments cannot load skills, so every rule a department needs stays in `CLAUDE.md`, in its own agent file, or in `operating-model.md` behind a pointer its agent file names (the document rules are a line in the department agent template).
+- `CLAUDE.md` holds identity, gates, house rules and a map. Procedures needed only sometimes are hidden plugin skills loaded on demand: `session-start` (the start-of-session routine), `departments` (adding, changing or granting access to a department), `product-repos` (registry, planned repos, clone paths, `gh`), `close-org` (closing a finished org, read-only from then on, and reopening it, each through a decision record; nothing is deleted), next to `intake`, `record-decision`, `weekly-brief` and `hq-version`. `draft-skill` drafts a skill from a piece of work into `company/skill-drafts/<name>/`. Departments cannot load skills, so every rule a department needs stays in `CLAUDE.md`, in its own agent file, or in `operating-model.md` behind a pointer its agent file names (the document rules are a line in the department agent template).
 - A budget per boot file and for the whole set (`schemas/boot-set.md`). Budgets are stated in bytes. The plugin ships `scripts/check-boot-set.sh`, which measures the set and also checks the pending lines; the `session-start` skill and the weekly brief report its output (one status line naming the offending files and lines) instead of doing the arithmetic themselves.
 - Summaries are rewritten, history is logged. A line of `state.md` and the State and Next step of an initiative's `status.md` say what is true now and are rewritten when it changes; what they said before goes, verbatim and dated, to an append-only log outside the boot set (`company/log.md`, `initiatives/<slug>/log.md`; `schemas/log.md`). Initiative pages get a budget of their own, and every skill that writes `state.md` or a `status.md` measures the lines and the file it touched before its commit (with Grep and `wc -c`, which need no prompt) and fixes them, so a summary does not turn into a work log between two session starts.
 - Analyses and notes carry lifecycle frontmatter (`status`, `as_of`, `source_commit`, `superseded_by`; `schemas/document.md`). Archived documents move to `archive/`, which `.ignore` keeps out of default searches while git still tracks it.

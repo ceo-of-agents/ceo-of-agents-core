@@ -1,0 +1,142 @@
+# Schema: company/skills.yaml (`skills/1`)
+#
+# Optional file at company/skills.yaml in the hq. It records which skills are
+# connected to the chief of staff and to each department, in which mode, where each
+# org copy came from, and which skills are turned off for the whole org. The desktop
+# app reads and writes it; the chief of staff can too. The annotated example below
+# is itself valid YAML.
+#
+# Where it lives and who touches it
+#   - Org level: not in org.yaml (schemas/org.yaml is unchanged) and not in any
+#     department folder.
+#   - Written by the desktop app (connect, disconnect, adapt, take changes) or by the
+#     chief of staff from chat. The `off:` list is written by the chief of staff only.
+#     The app writes the working tree and never commits; the chief of staff commits
+#     the change with the next hq commit, like any hq change, with one plain line
+#     ("Skills connected: brand-review to Design") and no decision card.
+#   - Never read at session start, not in the boot set (schemas/boot-set.md).
+#   - A missing file is valid: no skill is connected through it.
+#
+# Files that go with it (all optional, created on first use)
+#   .claude/skills/<name>/           the org's copy of a skill (loads as a project skill)
+#   company/skill-origins/<name>/    the saved original ("base") of a copy, as it was
+#                                    when copied; never edited afterwards
+#   company/skill-drafts/<name>/     drafts and unused copies; they load nowhere
+#                                    until added
+#   Adapting a copy from chat edits only .claude/skills/<name>/, never the base:
+#   the app derives "adapted" from the fingerprints.
+#
+# Keys
+#   schema                  required, exactly "skills/1"
+#   roles                   optional map; keys are `cos` or department ids from org.yaml
+#   copies                  optional map; one entry per org copy that came from
+#                           elsewhere; the key is the folder name in .claude/skills
+#   off                     optional list of skills turned off for the whole org
+#
+# Fields of a role
+#   mode                    assigned-plus-on-demand (default) or only-assigned.
+#                           only-assigned means the role may use only its assigned
+#                           skills: `Skill` is added to the agent's disallowedTools
+#   skills                  ordered list, at most 32 per role; the order is the
+#                           preload order. An item is `org/<name>` (a folder of
+#                           .claude/skills) or `plugin/<plugin>/<name>` (a skill of an
+#                           installed plugin)
+#
+# Fields of a copy
+#   origin.kind             personal | computer | plugin | link | folder | org
+#   origin.provider         the provider the original came from (for example claude)
+#   origin.ref              personal/<name>, plugin/<plugin>/<name>, link/<url>,
+#                           folder/<folder name> or org/<org id>/<name>
+#   origin.version          optional: the account's updatedAt, a plugin version, a
+#                           link's commit or ETag
+#   origin.fingerprint      "sha256:<64 hex>" of the base in company/skill-origins/<name>
+#   copied                  the date the copy was made (YYYY-MM-DD)
+#   seen                    optional: the fingerprint of the latest original the user
+#                           chose to skip, "sha256:<64 hex>"
+#   check                   optional, when a check applied
+#   check.status            passed | allowed
+#   check.date              YYYY-MM-DD
+#   check.by                app-check | user
+#
+# Fingerprint (the same bytes in the plugin check and in the desktop app)
+#   SHA-256 over every regular file in the folder, in sorted order of their relative
+#   POSIX paths (compared as UTF-8 bytes), skipping the files .DS_Store and
+#   Thumbs.db at any depth. Symlinks and directories are not files and are not read.
+#   For each file, feed in this order:
+#     1. the relative path with `/` separators, as UTF-8
+#     2. one NUL byte (0x00)
+#     3. the length of the file in bytes, as decimal ASCII digits
+#     4. one NUL byte (0x00)
+#     5. the bytes of the file
+#   The result is written "sha256:" followed by 64 lowercase hex digits. A folder with
+#   no file gives the digest of empty input. Equivalent in Python:
+#     h = hashlib.sha256()
+#     for rel, data in sorted(files):   # rel is a POSIX path, sorted as UTF-8 bytes
+#         h.update(rel.encode() + b"\0" + str(len(data)).encode() + b"\0" + data)
+#     "sha256:" + h.hexdigest()
+#
+# Rules
+#   - Every field is optional. Unknown keys are ignored (forward compatible).
+#   - The order of a role's `skills` is the preload order. At most 32 per role.
+#   - Every `org/<name>` in `roles` must exist in .claude/skills/. Every key in
+#     `copies` must have its base in company/skill-origins/.
+#   - Department ids must exist in org.yaml and match ^[a-z0-9][a-z0-9-]*$ before any
+#     path is built from them. Skill names are kebab-case, at most 64 characters,
+#     checked before any path is built from them.
+#   - An unknown `schema` value is a file-level problem: the app shows it and writes
+#     nothing until it is fixed.
+#   - File size at most 64 KB; a larger file is not read (file-level problem).
+#   - No personal data: no account email, no home folder path.
+#
+# The agent file of a department
+#   The department's agent file (.claude/agents/<agent>.md, `agent` in org.yaml) holds
+#   the same list in its frontmatter `skills:`, and `disallowedTools` for the mode.
+#   The app changes only those two keys, in the same change as this file. Names in the
+#   agent file: `org/<name>` is written `<name>`, `plugin/<plugin>/<name>` is written
+#   `<plugin>:<name>`. If the two disagree, this file wins in the app's display and the
+#   hygiene check flags the drift. The chief of staff has no agent file: its skills
+#   reach its chats through a file the app generates from this one.
+#
+# Turning a skill off for the org
+#   A plain hq write by the chief of staff: `skillOverrides` (org skills) or a
+#   `Skill(<plugin>:<name>)` deny rule (plugin skills) in .claude/settings.json, plus
+#   the skill in `off:` here.
+#
+# Hygiene check (scripts/check-skills.py, run by the weekly brief). It flags and
+# never blocks:
+#   - invalid YAML, an unknown or missing schema value, a file over 64 KB, or a field
+#     that breaks the rules above (a value outside its list, a bad name, a bad
+#     fingerprint, an account email or a home folder path);
+#   - role ids not in org.yaml (and not `cos`);
+#   - more than 32 skills in a role;
+#   - drift between a role's skills here and the `skills:` of the department's agent
+#     file (compared only when the agent file has a `skills:` key or the role has
+#     skills);
+#   - an `org/<name>` reference with no .claude/skills/<name>/ folder;
+#   - a `copies` entry with no company/skill-origins/<name>/ folder;
+#   - a base edited after the copy (its fingerprint differs from the recorded one).
+
+schema: skills/1
+roles:                         # keys: cos, or department ids from org.yaml
+  cos:
+    skills: [org/meeting-notes, plugin/acme-tools/intake]
+  design-brand:
+    mode: assigned-plus-on-demand   # or only-assigned; default assigned-plus-on-demand
+    skills: [org/brand-review]
+  engineering:
+    skills: []                 # an empty role entry, as a new department gets
+copies:                        # key = folder name in .claude/skills
+  brand-review:
+    origin:
+      kind: personal           # personal | computer | plugin | link | folder | org
+      provider: claude
+      ref: personal/brand-review   # plugin/<plugin>/<name>, link/<url>, folder/<folder name>, org/<org id>/<name>
+      version: "2026-11-30T10:12:00Z"   # optional
+      fingerprint: "sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef"
+    copied: 2026-12-05
+    seen: "sha256:fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210"   # optional
+    check:                     # optional, when a check applied
+      status: passed           # passed | allowed
+      date: 2026-12-05
+      by: app-check            # app-check | user
+off: [org/old-checklist]       # set by the chief of staff only
