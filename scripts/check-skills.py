@@ -4,7 +4,7 @@
 Usage: python3 check-skills.py [hq-dir]      (default: the current directory)
 
 Flags, never blocks. Reports: a file over 64 KB, invalid YAML, an unknown or
-missing schema value, an account email or a home folder path in the file;
+missing schema value, an account email or a home folder path in the file (YAML comments are ignored for paths);
 fields that break the schema (bad modes, names, refs, fingerprints, dates);
 roles that are neither `cos` nor a department of org.yaml; more than 32 skills in
 a role; drift between a role's skills and the `skills:` of its department's agent
@@ -45,7 +45,10 @@ FILE = "company/skills.yaml"
 
 
 def fingerprint(folder):
-    """The fingerprint of a folder, as defined in schemas/skills.yaml."""
+    """The fingerprint of a folder, as defined in schemas/skills.yaml.
+
+    Returns None when a file cannot be read: the caller flags it.
+    """
     files = []
     for path in folder.rglob("*"):
         if path.name in IGNORED or path.is_symlink() or not path.is_file():
@@ -53,9 +56,30 @@ def fingerprint(folder):
         files.append((path.relative_to(folder).as_posix(), path))
     digest = hashlib.sha256()
     for rel, path in sorted(files, key=lambda item: item[0].encode("utf-8")):
-        data = path.read_bytes()
+        try:
+            data = path.read_bytes()
+        except OSError:
+            return None
         digest.update(rel.encode("utf-8") + b"\0" + str(len(data)).encode("ascii") + b"\0" + data)
     return "sha256:" + digest.hexdigest()
+
+
+def strip_yaml_comments(text):
+    """The text without YAML comments: a `#` at line start or after whitespace, outside quotes."""
+    lines = []
+    for line in text.splitlines():
+        quote = None
+        for i, ch in enumerate(line):
+            if quote:
+                if ch == quote:
+                    quote = None
+            elif ch in "'\"":
+                quote = ch
+            elif ch == "#" and (i == 0 or line[i - 1].isspace()):
+                line = line[:i]
+                break
+        lines.append(line)
+    return "\n".join(lines)
 
 
 def valid_name(value):
@@ -227,8 +251,12 @@ def check_files(root, data, agents, problems):
             continue
         origin = entry.get("origin") if isinstance(entry, dict) else None
         recorded = origin.get("fingerprint") if isinstance(origin, dict) else None
-        if isinstance(recorded, str) and FINGERPRINT.match(recorded) and fingerprint(base) != recorded:
-            problems.append(f"company/skill-origins/{key}/: the base was edited after the copy (its fingerprint differs from the record)")
+        if isinstance(recorded, str) and FINGERPRINT.match(recorded):
+            current = fingerprint(base)
+            if current is None:
+                problems.append(f"company/skill-origins/{key}/: a file in the base cannot be read, so its fingerprint was not checked")
+            elif current != recorded:
+                problems.append(f"company/skill-origins/{key}/: the base was edited after the copy (its fingerprint differs from the record)")
 
 
 def check(root):
@@ -242,7 +270,7 @@ def check(root):
     text = path.read_text(encoding="utf-8", errors="replace")
     if EMAIL.search(text):
         problems.append(f"{FILE} holds what looks like an email address: no personal data in this file")
-    if HOME_PATH.search(text):
+    if HOME_PATH.search(strip_yaml_comments(text)):
         problems.append(f"{FILE} holds what looks like a home folder path: no personal data in this file")
     if yaml is None:
         notes.append(f"note: PyYAML is not installed: the YAML checks of {FILE} were skipped")

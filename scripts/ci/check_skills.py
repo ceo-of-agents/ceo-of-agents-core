@@ -10,6 +10,7 @@ Rules:
   with an exit code (it flags, never blocks).
 """
 import hashlib
+import os
 import subprocess
 import sys
 import tempfile
@@ -128,7 +129,10 @@ def behaviour(errors):
         ("bad check status", hq(copy_entry() + "    check:\n      status: maybe\n", base_files()), ["check status 'maybe'"], []),
         ("bad copy name", hq(copy_entry(name="Bad_Name"), base_files("Bad_Name")), ["not a kebab-case skill name"], []),
         ("account email", hq("roles: {}\n# owner: someone@example.com\n"), ["email address"], []),
-        ("home folder path", hq("roles: {}\n# from /Users/someone/skills\n"), ["home folder path"], []),
+        ("home folder path", hq("roles: {}\npath: /Users/someone/skills\n"), ["home folder path"], []),
+        ("tilde path in a value", hq("roles: {}\npath: ~/x\n"), ["home folder path"], []),
+        ("tilde path in a comment", hq("roles: {}\n# see ~/notes\noff: []  # also ~/other\n"), ["verdict: ok"], ["home folder path"]),
+        ("tilde path in a quoted value with #", hq("roles: {}\npath: \"a # ~/x\"\n"), ["home folder path"], []),
         ("org.yaml missing, role id still checked by shape", hq("roles:\n  Bad_Id: {}\n", with_org=False), ["not a valid role id"], []),
     ]
     for name, files, expected, absent in cases:
@@ -167,6 +171,30 @@ def fingerprint_layout(errors):
             errors.append(f"schemas/skills.yaml does not document the fingerprint part {fragment!r}")
 
 
+def unreadable_file(errors):
+    """A file the script cannot read is flagged; the script neither crashes nor blocks."""
+    if hasattr(os, "geteuid") and os.geteuid() == 0:
+        return  # root reads everything
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        for name, content in hq(copy_entry(), base_files()).items():
+            path = root / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(content if isinstance(content, bytes) else content.encode())
+        locked = root / "company/skill-origins/brand-review/scripts/run.sh"
+        locked.chmod(0)
+        try:
+            if os.access(locked, os.R_OK):
+                return
+            result = subprocess.run([sys.executable, str(SCRIPT), str(root)], capture_output=True, text=True)
+        finally:
+            locked.chmod(0o600)
+        if result.returncode != 0 or "Traceback" in result.stderr:
+            errors.append(f"unreadable file: the script crashed or blocked:\n{result.stderr}")
+        if "cannot be read" not in result.stdout:
+            errors.append(f"unreadable file: expected it to be flagged:\n{result.stdout}")
+
+
 def schema_example(errors):
     data = yaml.safe_load(SCHEMA.read_text(encoding="utf-8"))
     if data.get("schema") != "skills/1":
@@ -181,6 +209,7 @@ def main():
     errors = []
     schema_example(errors)
     fingerprint_layout(errors)
+    unreadable_file(errors)
     count = behaviour(errors)
     for error in errors:
         print(f"error: {error}")
