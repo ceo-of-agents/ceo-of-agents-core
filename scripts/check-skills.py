@@ -4,7 +4,7 @@
 Usage: python3 check-skills.py [hq-dir]      (default: the current directory)
 
 Flags, never blocks. Reports: a file over 64 KB, invalid YAML, an unknown or
-missing schema value, an account email or a home folder path in the file (YAML comments are ignored for paths);
+missing schema value, an account email or a home folder path in the file (`~/` in YAML comments is ignored);
 fields that break the schema (bad modes, names, refs, fingerprints, dates);
 roles that are neither `cos` nor a department of org.yaml; more than 32 skills in
 a role; drift between a role's skills and the `skills:` of its department's agent
@@ -35,7 +35,8 @@ ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 FINGERPRINT = re.compile(r"^sha256:[0-9a-f]{64}$")
 EMAIL = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+")
-HOME_PATH = re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\Users\\|~/)")
+HOME_PATH = re.compile(r"(?:/Users/|/home/|[A-Za-z]:\\Users\\)")
+TILDE_PATH = re.compile(r"~/")
 MODES = {"assigned-plus-on-demand", "only-assigned"}
 KINDS = {"personal", "computer", "plugin", "link", "folder", "org"}
 CHECK_STATUS = {"passed", "allowed"}
@@ -270,7 +271,7 @@ def check(root):
     text = path.read_text(encoding="utf-8", errors="replace")
     if EMAIL.search(text):
         problems.append(f"{FILE} holds what looks like an email address: no personal data in this file")
-    if HOME_PATH.search(strip_yaml_comments(text)):
+    if HOME_PATH.search(text) or TILDE_PATH.search(strip_yaml_comments(text)):
         problems.append(f"{FILE} holds what looks like a home folder path: no personal data in this file")
     if yaml is None:
         notes.append(f"note: PyYAML is not installed: the YAML checks of {FILE} were skipped")

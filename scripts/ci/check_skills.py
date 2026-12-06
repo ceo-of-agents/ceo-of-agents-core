@@ -130,6 +130,7 @@ def behaviour(errors):
         ("bad copy name", hq(copy_entry(name="Bad_Name"), base_files("Bad_Name")), ["not a kebab-case skill name"], []),
         ("account email", hq("roles: {}\n# owner: someone@example.com\n"), ["email address"], []),
         ("home folder path", hq("roles: {}\npath: /Users/someone/skills\n"), ["home folder path"], []),
+        ("home folder path in a comment", hq("roles: {}\n# see /Users/someone/x\n"), ["home folder path"], []),
         ("tilde path in a value", hq("roles: {}\npath: ~/x\n"), ["home folder path"], []),
         ("tilde path in a comment", hq("roles: {}\n# see ~/notes\noff: []  # also ~/other\n"), ["verdict: ok"], ["home folder path"]),
         ("tilde path in a quoted value with #", hq("roles: {}\npath: \"a # ~/x\"\n"), ["home folder path"], []),
