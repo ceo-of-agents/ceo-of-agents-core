@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.38.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.37.0...v0.38.0) (2026-12-06)
+
+
+### Features
+
+* **skills:** record connected skills in company/skills.yaml ([#189](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/189)) ([629a5b8](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/629a5b87f1a018f4f0dbca72aa6e0a895e0c1206))
+
 ## [0.37.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.36.0...v0.37.0) (2026-12-05)
 
 
