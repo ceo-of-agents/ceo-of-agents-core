@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.39.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.38.0...v0.39.0) (2026-12-12)
+
+
+### Features
+
+* **departments:** give each department its own reader and worker that carry its connected skills ([#193](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/193)) ([4aafcdc](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/4aafcdc8cc15bb4337cae3f02cb49cb66d5df25b))
+
 ## [0.38.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.37.0...v0.38.0) (2026-12-06)
 
 
