@@ -161,7 +161,7 @@
 #       exclusions            list of {item, owner}: what it must not do or handle, and who does it
 #       core_job              one single-line sentence
 #       commands              optional and deprecated: accepted and ignored with a warning (every
-#                             non-advisory department has limited Bash and Agent(reader, worker)
+#                             non-advisory department has limited Bash and Agent(<agent>-reader, <agent>-worker)
 #                             by construction). If present it must still be {needed: true |
 #                             false, reason: <one line, required when needed>}
 #     from: own             an agent or skill the CEO already has, used as it is (way 4). Keys,
@@ -186,7 +186,8 @@
 #                           (ignoring case), else the persona slug (accents removed, lowercase,
 #                           other characters become one hyphen). It matches ^[a-z][a-z0-9-]*$,
 #                           differs from every other department's agent name and id and from
-#                           reader and worker. A brought-in one keeps its own name
+#                           reader and worker, and never ends in -reader or -worker.
+#                           A brought-in one keeps its own name
 #   gates                   `accept` (the table of gates/default.md as it is), or a mapping with
 #                           one or both of:
 #     stricter              mapping: action id -> tier (notice | ok), each toward ok
@@ -424,7 +425,8 @@ enable_plugin: true
 #     present its shape is checked.
 #   - A brought-in department that replaces a catalog entry appears next to no copy of it.
 #   - names.departments has exactly one entry per department id; derived agent names match
-#     ^[a-z][a-z0-9-]*$ and are unique, differ from every department id, reader and worker.
+#     ^[a-z][a-z0-9-]*$ and are unique, differ from every department id, reader and worker, and do not end in
+#     -reader or -worker.
 #   - Gate action ids are known; file-or-sign and make-payment never move; stricter moves go
 #     toward ok and looser moves toward free; no action moves twice.
 #   - Models are in [opus, sonnet, haiku]; overrides and top_workers name chosen departments that

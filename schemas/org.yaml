@@ -53,7 +53,7 @@
 #                           ^[a-z][a-z0-9-]*$. The persona slug when display_name is a
 #                           persona, otherwise equal to id. The agent file is
 #                           .claude/agents/<agent>.md. Unique; never another
-#                           department's id, never "reader" or "worker". For
+#                           department's id, never "reader" or "worker", never ending in "-reader" or "-worker". For
 #                           from_catalog own: the name the CEO's own agent or skill
 #                           already has (any name without spaces, ":" allowed)
 #     from_catalog          a catalog id (engineering, design-brand, business,
@@ -251,8 +251,8 @@ employer_rules: null
 #   - Department ids are unique kebab-case; each has a matching charter
 #     (departments/<id>/charter.md).
 #   - Each department has an agent matching ^[a-z][a-z0-9-]*$, unique, not equal to another
-#     department's id, "reader" or "worker". The file .claude/agents/<agent>.md exists and
-#     its name: equals the file name and agent. Exception, from_catalog own: the agent is
+#     department's id, "reader" or "worker", and not ending in "-reader" or "-worker".
+#     The file .claude/agents/<agent>.md exists and its name: equals the file name and agent. Exception, from_catalog own: the agent is
 #     any name without spaces, has no file in .claude/agents/, and the item has kind and
 #     location and no model.
 #   - adapted appears only with a catalog id and is true.

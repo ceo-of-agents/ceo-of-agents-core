@@ -202,6 +202,46 @@ def check_policy(org, answers, purpose, level, report):
     report.expect("policies_repo", org.get("policies_repo"), want_repo)
 
 
+def front_matter(path):
+    """The frontmatter mapping of an agent file, or {} when it cannot be read."""
+    try:
+        text = path.read_text(encoding="utf-8")
+        data = yaml.safe_load(text.split("---")[1])
+    except (OSError, IndexError, yaml.YAMLError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def has_agent_tool(path):
+    """True when the agent file lists an `Agent(...)` tool (a non-advisory department)."""
+    return "Agent(" in str(front_matter(path).get("tools") or "")
+
+
+def check_department_workers(root, org, report):
+    """Each department with an Agent tool has <agent>-reader.md and <agent>-worker.md with the worker model."""
+    models = (org or {}).get("models") or {}
+    tiers = models.get("tiers") or list(sa.TIERS)
+    for item in (org or {}).get("departments") or []:
+        if not isinstance(item, dict) or item.get("from_catalog") == "own":
+            continue
+        agent = item.get("agent")
+        if not has_agent_tool(root / ".claude" / "agents" / f"{agent}.md"):
+            continue
+        model = item.get("model") or models.get("departments")
+        if item.get("workers") == "same" or model not in tiers:
+            worker_model = model
+        else:
+            worker_model = tiers[min(tiers.index(model) + 1, len(tiers) - 1)]
+        for kind in ("reader", "worker"):
+            front = front_matter(root / ".claude" / "agents" / f"{agent}-{kind}.md")
+            if not front:
+                continue
+            if front.get("name") != f"{agent}-{kind}":
+                report.problem(f".claude/agents/{agent}-{kind}.md: name is {front.get('name')!r}, expected '{agent}-{kind}'")
+            if front.get("model") != worker_model:
+                report.problem(f".claude/agents/{agent}-{kind}.md: model is {front.get('model')!r}, expected {worker_model!r}")
+
+
 def check_files(root, answers, org, report):
     wanted = list(BASE_FILES)
     if answers["org"].get("level") == "holding":
@@ -214,11 +254,14 @@ def check_files(root, answers, org, report):
         wanted += [f"departments/{item.get('id')}/charter.md", f"departments/{item.get('id')}/README.md"]
         if item.get("from_catalog") != "own":
             wanted.append(f".claude/agents/{item.get('agent')}.md")
+            if has_agent_tool(root / ".claude" / "agents" / f"{item.get('agent')}.md"):
+                wanted += [f".claude/agents/{item.get('agent')}-reader.md", f".claude/agents/{item.get('agent')}-worker.md"]
     if (org or {}).get("departments"):
         wanted.append("company/looks.yaml")
     for rel in wanted:
         if not (root / rel).is_file():
             report.problem(f"missing file: {rel}")
+    check_department_workers(root, org, report)
     if answers["org"].get("level") == "holding":
         for rel in ("policies-repo.dry-run/README.md", "policies-repo.dry-run/policy.yaml"):
             if not (root / rel).is_file():

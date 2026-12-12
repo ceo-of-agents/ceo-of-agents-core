@@ -9,7 +9,8 @@ fields that break the schema (bad modes, names, refs, fingerprints, dates);
 roles that are neither `cos` nor a department of org.yaml; more than 32 skills in
 a role; drift between a role's skills and the `skills:` of its department's agent
 file (compared only when the agent file has a `skills:` key or the role has
-skills); `org/<name>` references with no .claude/skills/<name>/ folder; `copies`
+skills) and of its `<agent>-reader.md` and `<agent>-worker.md` (compared only when
+those files exist); `org/<name>` references with no .claude/skills/<name>/ folder; `copies`
 entries with no company/skill-origins/<name>/ folder; bases whose fingerprint
 differs from the recorded one (edited after the copy). Prints one line per
 problem and a last line "verdict: ok" or "verdict: N problem(s)". Changes nothing
@@ -242,6 +243,14 @@ def check_files(root, data, agents, problems):
             wanted = [agent_name(r) for r in refs]
             if listed != wanted:
                 problems.append(f".claude/agents/{agent}.md: `skills:` {listed} differs from roles.{key} in {FILE} {wanted}")
+        wanted = [agent_name(r) for r in refs]
+        for kind in ("reader", "worker"):
+            worker_path = root / ".claude" / "agents" / f"{agent}-{kind}.md"
+            if not worker_path.is_file():
+                continue
+            _, worker_listed = agent_skills(worker_path)
+            if worker_listed != wanted:
+                problems.append(f".claude/agents/{agent}-{kind}.md: `skills:` {worker_listed} differs from roles.{key} in {FILE} {wanted}")
     copies = data.get("copies") if isinstance(data.get("copies"), dict) else {}
     for key, entry in copies.items():
         if not valid_name(key):

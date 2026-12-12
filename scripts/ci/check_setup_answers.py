@@ -554,7 +554,7 @@ class Checker:
             self.item_owner_list(m["exclusions"], f"{path}.exclusions")
         if "commands" in m:
             # Deprecated: accepted and ignored (with a warning), but a malformed one still errors.
-            self.warn(f"{path}.commands", "deprecated and ignored: every non-advisory department has limited Bash and Agent(reader, worker)")
+            self.warn(f"{path}.commands", "deprecated and ignored: every non-advisory department has limited Bash and Agent(<agent>-reader, <agent>-worker)")
             cm = self.mapping(m["commands"], f"{path}.commands", required=("needed",), optional=("reason",))
             if cm:
                 if not isinstance(cm.get("needed"), bool):
@@ -652,8 +652,8 @@ class Checker:
             resolved[dept_id] = derived
         seen = {}
         for dept_id, agent in resolved.items():
-            if agent in ("reader", "worker"):
-                self.err(f"names.departments.{dept_id}", f"agent name `{agent}` clashes with a generic worker (set names.agents)")
+            if agent in ("reader", "worker") or agent.endswith(("-reader", "-worker")):
+                self.err(f"names.departments.{dept_id}", f"agent name `{agent}` clashes with a worker agent name (set names.agents)")
             if agent in seen:
                 self.err(f"names.departments.{dept_id}", f"agent name `{agent}` is also the agent of `{seen[agent]}` (set names.agents for one)")
             seen[agent] = dept_id

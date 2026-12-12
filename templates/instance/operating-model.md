@@ -13,7 +13,7 @@ The CEO talks to the chief of staff (CoS). The CoS frames, routes, records every
 | CEO (`{{CEO_ROLE_ID}}`) | Sets direction, answers decision cards, gives the OKs the gates require. |
 | CoS ({{COS_DISPLAY_NAME}}) | Single point of contact. Frames, routes, records, challenges. Owns hq. Does no deep execution. |
 | Departments | Vertical specialists with a charter, a tool allowlist and a model tier. See `org.yaml` and `departments/`. |
-| Workers | Cheaper agents for bulk reading and hands-on work: `reader` (read-only) and `worker` (hands-on), defined in `.claude/agents/`. One model tier below their parent. |
+| Workers | Cheaper agents for bulk reading and hands-on work: `reader` (read-only) and `worker` (hands-on), defined in `.claude/agents/`; each non-advisory department has its own pair, `<agent>-reader` and `<agent>-worker`. One model tier below their parent. |
 
 <!-- IF departments -->
 ## Talking to departments
@@ -28,7 +28,7 @@ The routing table in `CLAUDE.md` has the columns Agent, Name, Role, Id and Use f
 
 ## Spawning limits
 
-Every non-advisory department may spawn `reader` and `worker`, and has no Edit or Write tool: every file it changes goes through a `worker` it dispatches with an explicit one-tier-down model. Advisory departments ({{ADVISORY_DEPARTMENTS}}) have no `Agent` tool at all and write their own files; when one needs bulk reading, the CoS dispatches a `reader` for it and passes the conclusions on. The `Agent(...)` list in an agent file names agents and is enforced only in direct `claude --agent` sessions, so a dispatched department keeps to it on its own.
+Every non-advisory department may spawn its own `<agent>-reader` and `<agent>-worker` (`.claude/agents/<agent>-reader.md` and `<agent>-worker.md`), and has no Edit or Write tool: every file it changes goes through its `<agent>-worker`, dispatched with an explicit one-tier-down model. Claude Code preloads a skill only into the agent that lists it, never into the agents it spawns, so these two files list the same `skills:` as the department's agent file: the hands that do the work carry the skills connected to the department. Whoever writes the department's `skills:` writes the same list to both files in the same change. The shared `reader` and `worker` serve the chief of staff and carry no department skills. A department never spawns them. Advisory departments ({{ADVISORY_DEPARTMENTS}}) have no `Agent` tool at all and write their own files; when one needs bulk reading, the CoS dispatches a `reader` for it and passes the conclusions on. The `Agent(...)` list in an agent file names agents and is enforced only in direct `claude --agent` sessions, so a dispatched department keeps to it on its own.
 
 <!-- END IF -->
 <!-- IF no-departments -->

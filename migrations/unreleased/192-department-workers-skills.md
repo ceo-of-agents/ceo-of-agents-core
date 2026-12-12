@@ -1,0 +1,33 @@
+# Unreleased: department workers carry the department's skills
+
+Skills connected to a department now also reach the helpers it hands work to. Each non-advisory department gets its own `<agent>-reader` and `<agent>-worker` agent files, which list the same `skills:` as the department's agent file, and the department spawns those instead of the shared `reader` and `worker`.
+
+Why: Claude Code preloads a skill only into the agent that lists it, and a subagent never inherits skills from its parent. A department delegates all hands-on work to workers, so a skill listed only in the department's agent file never reached the agents that do the work.
+
+No schema version changes: `org/5` stays and `skills/1` stays. Nothing changes in `company/skills.yaml`. The shared `reader` and `worker` stay as they are, for the chief of staff. Advisory departments and departments with `from_catalog: own` have no `Agent` tool and get nothing.
+
+### Edits
+
+1. For each department in `org.yaml` that is not `from_catalog: own` and whose agent file `.claude/agents/<agent>.md` has `Agent(reader, worker)` in `tools:`, create `.claude/agents/<agent>-reader.md` from `${CLAUDE_PLUGIN_ROOT}/templates/workers/department-reader.md` and `.claude/agents/<agent>-worker.md` from `${CLAUDE_PLUGIN_ROOT}/templates/workers/department-worker.md`. Fill the placeholders: `{{AGENT_NAME}}` is `agent` of the department, `{{DISPLAY_NAME}}` its `display_name`, `{{ROLE_NAME}}` its role name (the role name the department's agent file gives in its intro: "the <role name> department of <org name>"), `{{ORG_NAME}}` the org name in `org.yaml`, and `{{WORKER_MODEL}}` the model its agent file names for its workers (the text "run ... at `<model>`" in its Orchestration section; with `workers: same` that is the department's own model). If a worker file already exists, skip it.
+2. In both new files, copy the `skills:` list of the department's agent file frontmatter, same names and same order, as a `skills:` line after `model:`. If the agent file has no `skills:` key, write no `skills:` key. Do not copy `disallowedTools`.
+3. In each department agent file `.claude/agents/<agent>.md` with `Agent(reader, worker)`:
+   - In `tools:`, replace `Agent(reader, worker)` with `Agent(<agent>-reader, <agent>-worker)`. Keep the other tools.
+   - Catalog department: in the Orchestration bullet that starts "You spawn only", replace the fragment `You spawn only `reader` (read-only research and bulk reading) and `worker` (hands-on execution, every file write). Both run` with `You spawn only `<agent>-reader` (read-only research and bulk reading) and `<agent>-worker` (hands-on execution, every file write). They carry the skills connected to this department and run`. Then replace the fragment `No other agent type.` with `Never spawn the shared `reader` or `worker`: they carry no department skills. Wherever this file says `reader` or `worker`, it means these two. No other agent type.` and add this bullet right after that bullet: `- When a brief explicitly asks for something a connected skill discourages, the brief wins. Say so in the worker brief.`
+   - Custom department: in the Orchestration paragraph, replace the fragment `You spawn only `reader` and `worker` and no other type.` with `You spawn only `<agent>-reader` and `<agent>-worker` and no other type. They carry the skills connected to this department. Never spawn the shared `reader` or `worker`: they carry no department skills. Wherever this file says `reader` or `worker`, it means these two. When a brief explicitly asks for something a connected skill discourages, the brief wins; say so in the worker brief.`
+   - In both, leave the rest of the `reader` and `worker` wording as it is.
+4. `operating-model.md`, section "Spawning limits": replace the fragment `Every non-advisory department may spawn `reader` and `worker`, and has no Edit or Write tool: every file it changes goes through a `worker` it dispatches with an explicit one-tier-down model.` with `Every non-advisory department may spawn its own `<agent>-reader` and `<agent>-worker` (`.claude/agents/<agent>-reader.md` and `<agent>-worker.md`), and has no Edit or Write tool: every file it changes goes through its `<agent>-worker`, dispatched with an explicit one-tier-down model. Claude Code preloads a skill only into the agent that lists it, never into the agents it spawns, so these two files list the same `skills:` as the department's agent file: the hands that do the work carry the skills connected to the department. Whoever writes the department's `skills:` writes the same list to both files in the same change. The shared `reader` and `worker` serve the chief of staff and carry no department skills. A department never spawns them.`
+5. `operating-model.md`, table of roles: in the Workers row, replace `defined in `.claude/agents/`.` with `defined in `.claude/agents/`; each non-advisory department has its own pair, `<agent>-reader` and `<agent>-worker`.`
+6. `CLAUDE.md`, section "Orchestration": in the Departments bullet, replace `Departments delegate to workers and do not hand work back up.` with `Departments delegate to their own `<agent>-reader` and `<agent>-worker`, which carry the department's connected skills (your `reader` and `worker` carry none), and do not hand work back up.`
+7. `CLAUDE.md`, section "hq ownership", Skills bullet: replace `the `skills` and `disallowedTools` of agent files)` with `the `skills` and `disallowedTools` of agent files, the same `skills` in each department's `<agent>-reader` and `<agent>-worker` files)`.
+8. No other file is changed. `org.yaml` is not changed.
+
+From now on, when a skill is connected to or disconnected from a department, write the same `skills:` list to the department's agent file and to both worker files in the same change.
+
+Plain summary for the CEO: "Skills you connect to a department now also reach the helpers it hands work to."
+
+## Check after applying
+
+- Every department with an `Agent(...)` tool has three files in `.claude/agents/`: `<agent>.md`, `<agent>-reader.md` and `<agent>-worker.md`. List them for each department. Each worker file has `name:` equal to its file name, the department's worker model, and `skills:` equal to the agent file's (no key when the agent file has none).
+- `tools:` of each department agent file has `Agent(<agent>-reader, <agent>-worker)` and not `Agent(reader, worker)`.
+- `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check-skills.py" .` ends with `verdict: ok` or its problems are listed for the CEO.
+- `CLAUDE.md` stays within its boot-set budget (`sh "${CLAUDE_PLUGIN_ROOT}/scripts/check-boot-set.sh"`).

@@ -97,6 +97,17 @@
 #   hygiene check flags the drift. The chief of staff has no agent file: its skills
 #   reach its chats through a file the app generates from this one.
 #
+# The worker files of a department
+#   Claude Code preloads `skills:` only into the agent that lists it: a subagent never
+#   inherits skills from its parent. A non-advisory department hands its work to
+#   .claude/agents/<agent>-reader.md and .claude/agents/<agent>-worker.md. Their
+#   frontmatter `skills:` always equals the department agent file's `skills:` (same
+#   names, same order; no key while the department has no skill). Whoever writes the
+#   department's `skills:` (the app, or the chief of staff as a plain hq write) writes
+#   the same list to both worker files in the same change. `disallowedTools` is not
+#   copied: the workers have no Skill tool. An advisory department has no worker
+#   files. The shared `reader` and `worker` serve the chief of staff and get no skills.
+#
 # Turning a skill off for the org
 #   A plain hq write by the chief of staff: `skillOverrides` (org skills) or a
 #   `Skill(<plugin>:<name>)` deny rule (plugin skills) in .claude/settings.json, plus
@@ -112,6 +123,8 @@
 #   - drift between a role's skills here and the `skills:` of the department's agent
 #     file (compared only when the agent file has a `skills:` key or the role has
 #     skills);
+#   - drift between a role's skills here and the `skills:` of the department's
+#     `<agent>-reader.md` and `<agent>-worker.md` (compared only when those files exist);
 #   - an `org/<name>` reference with no .claude/skills/<name>/ folder;
 #   - a `copies` entry with no company/skill-origins/<name>/ folder;
 #   - a base edited after the copy (its fingerprint differs from the recorded one).
