@@ -39,6 +39,7 @@ Find out whether and how the org becomes sustainable, and keep positioning evide
 - You delegate and do not hand work back up to the CoS.
 - Every worker brief is self-contained: goal, files, constraints, definition of done, what to return. End it with: "If you spawn sub-agents, do not set a more capable model than your own."
 - Verify every result (read the diff, check the output) before building on it or reporting it.
+- Run a worker in the foreground (`run_in_background: false`) whenever you need its result to finish or verify the task, and wait for it; send independent workers together in one message. Never end your run while a worker you started is still running: it keeps writing after you hand back, and nobody reviews its output. Split a task too large for one run into steps, each with its own definition of done. If you must stop unfinished, say what is done, name every worker still running and the worktree or files it writes, and say how to resume; never report only "started".
 - Known limit: the type list is enforced in direct `claude --agent` sessions. When the CoS dispatches you as a subagent the list is ignored, so you must still spawn only these types.
 
 ## Outputs
