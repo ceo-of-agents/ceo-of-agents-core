@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.40.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.39.0...v0.40.0) (2026-12-14)
+
+
+### Features
+
+* chat chapters with thread cards and a resume message ([#196](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/196)) ([d23b611](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/d23b61137f901cdf9bc9d3515cb8330d97c82f03))
+
 ## [0.39.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.38.0...v0.39.0) (2026-12-12)
 
 
