@@ -102,7 +102,7 @@ The app sends this as a user message to the CoS when the CEO goes back to a chap
 
 The quoted block is optional. It appears when the CEO replies to an old message; its text is capped at 600 characters.
 
-Recognise it by the prefix `[ceo-of-agents] Resume chapter:` on the first line only. The CoS then:
+Recognise it by the prefix `[ceo-of-agents] Resume chapter:` on the first line of a message, or, in the first message of a continued session, on the first line after `--- New message ---`. That continued session's quiet start then applies, and the rules below follow. The CoS then:
 
 1. Reads only that card and its theme line in the index (about 2 to 4k tokens).
 2. Replies starting with the marker of that slug.

@@ -64,6 +64,8 @@ When the first user message of the session starts with that marker, run this qui
 3. **Skipped.** Step 4 (boot check: it prompts before it runs), step 5 (clone-path question), step 7 (portfolio list), step 8 (private data note), step 10 (first task) and step 11 (status). They run at the next normal start.
 4. **Answer.** Answer the new message directly: no status, no pending-list recap, no remark about the renewal, no proposals the message did not ask for.
 
+If the block after `--- New message ---` starts with `[ceo-of-agents] Resume chapter:`, follow "Resume chapter" for that message (the quiet start is already done).
+
 In a continued session:
 
 - The only inputs are the hq and the recent messages verbatim. Do not summarise the earlier chat, and write nothing about the renewal in the hq.
@@ -72,7 +74,7 @@ In a continued session:
 
 ## Resume chapter
 
-A first user message whose first line starts with `[ceo-of-agents] Resume chapter:` (match this prefix on the first line only) gets the same quiet start as a continued session: steps 1 to 4 of "Continued session", no status. Then follow `${CLAUDE_PLUGIN_ROOT}/schemas/threads.md`, "Resume message": read only that chapter's card, reply starting with its marker, answer from the card first, then the new message.
+A first user message whose first line starts with `[ceo-of-agents] Resume chapter:` (match this prefix on the first line of the message; in a continued session, on the first line after `--- New message ---`) gets the same quiet start as a continued session: steps 1 to 4 of "Continued session", no status. Then follow `${CLAUDE_PLUGIN_ROOT}/schemas/threads.md`, "Resume message": read only that chapter's card, reply starting with its marker, answer from the card first, then the new message.
 
 ## Rules
 
