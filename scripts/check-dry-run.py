@@ -28,6 +28,7 @@ BASE_FILES = (
     "company/vision.md", "company/strategy.md", "decisions/0001-setup.md", "decisions/README.md",
     "inbox/README.md", "initiatives/README.md", "metrics/README.md", "archive/README.md",
     "company/threads/README.md",
+    "company/threads/period-summaries.json",
     ".gitignore", ".ignore", ".claude/agents/reader.md", ".claude/agents/worker.md",
 )
 

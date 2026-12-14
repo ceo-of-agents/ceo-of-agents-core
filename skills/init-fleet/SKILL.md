@@ -477,7 +477,7 @@ Run them and fix what fails; report the results:
 - `company/vision.md` and `company/strategy.md` exist and hold the confirmed answers to question 3.
 - `.gitignore` lists `accounts.local.yaml` and `.claude/settings.local.json`, and neither file exists in the hq (the wizard writes neither; the exception is `accounts.local.yaml` when a row was linked in "I already have a system": then it holds only `linked_paths`, and `git status --short` does not list it). For a personal hq it also lists `private/`; for any other purpose it does not.
 - `.ignore` exists and lists `archive/`, `archive/README.md` exists, and `.gitignore` does not list `archive/`.
-- `initiatives/README.md` and `company/threads/README.md` exist, and every department in `org.yaml` has `departments/<id>/README.md` next to its charter.
+- `initiatives/README.md`, `company/threads/README.md` and `company/threads/period-summaries.json` exist, and every department in `org.yaml` has `departments/<id>/README.md` next to its charter.
 - Run `sh "${CLAUDE_PLUGIN_ROOT}/scripts/check-boot-set.sh"` in the hq. If `sh` is not available on this computer, say so in one plain line and report this check as not run. Otherwise its last line must be `verdict: ok` (every seeded pending line has its kind, and the boot files are within their byte budgets). If a file is over budget, say so in the report with the script's line; fix any pending line it reports.
 
 ## Plugin installed for this folder
