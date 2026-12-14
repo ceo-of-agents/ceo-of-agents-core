@@ -70,3 +70,7 @@ jobs:
       - name: Contextual tips file
         if: ${{ !cancelled() }}
         run: python scripts/ci/check_tips.py
+
+      - name: Topic cards and period summaries
+        if: ${{ !cancelled() }}
+        run: python scripts/ci/check_threads.py

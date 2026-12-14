@@ -1,0 +1,16 @@
+{
+  "schema": "periods/1",
+  "summaries": {
+    "2025-W38": { "text": "You launched the site.", "written": "2026-12-14" },
+    "2025-09": { "text": "You launched the site.", "written": "2026-12-14" },
+    "2025-Q3": { "text": "You launched the site.", "written": "2026-12-14" },
+    "2025": { "text": "You launched the site.", "written": "2026-12-14" },
+    "2026-W41": { "text": "You interviewed three designers and agreed the launch checklist.", "written": "2026-12-14" },
+    "2026-10": { "text": "You interviewed three designers and agreed the launch checklist.", "written": "2026-12-14" },
+    "2026-W45": { "text": "You chose a flat price for the beta.", "written": "2026-12-14" },
+    "2026-11": { "text": "You chose a flat price for the beta and drew a new start page.", "written": "2026-12-14" },
+    "2026-W47": { "text": "You drew a new layout for the start page.", "written": "2026-12-14" },
+    "2026-W49": { "text": "You fixed the three worst bugs.", "written": "2026-12-14" },
+    "2026-W50": { "text": "You drafted the text of a press kit.", "written": "2026-12-14" }
+  }
+}
