@@ -15,6 +15,11 @@ Rules:
   "after" hq passes the script with no problem and no warning, even with
   --complete; the cards keep title, opened, updated and source and lose state,
   theme, closed, pending and "Still open".
+- App version guard: the minimum app version in the script matches the one
+  number in schemas/threads.md (written once there), the migration note refers to
+  the section "App version guard" and does not repeat the number, the function
+  that decides if thread/2 may be written gives the right answer on terminal,
+  no-version, lower, equal and higher versions, and --app-line prints its line.
 - The script flags each problem on small in-memory cards, indexes and period
   files (schema, line, dates, legacy fields, key regex, text length and shape,
   codes, open and empty periods, missing entries), warns at the cost-guard limits
@@ -109,6 +114,50 @@ def schema_sync(errors):
         problems, _ = script.periods_problems(
             examples[0], [dt.date(2026, 12, 2), dt.date(2026, 11, 10)], dt.date(2027, 1, 5))
         errors.extend(f"schemas/threads.md periods example: {item}" for item in problems)
+
+
+def app_guard_cases(errors):
+    text = SCHEMA.read_text(encoding="utf-8")
+    found = re.findall(r"Minimum app version for `thread/2`: `(\d+(?:\.\d+)+)`", text)
+    if len(found) != 1:
+        errors.append("schemas/threads.md: expected exactly one 'Minimum app version for `thread/2`' line")
+        return
+    minimum = found[0]
+    if "## App version guard" not in text:
+        errors.append("schemas/threads.md has no section 'App version guard'")
+    if script.MIN_APP_VERSION != minimum:
+        errors.append(f"check-threads.py MIN_APP_VERSION {script.MIN_APP_VERSION} differs from schemas/threads.md {minimum}")
+    if text.count(minimum) != 1:
+        errors.append(f"schemas/threads.md: the minimum app version {minimum} must appear exactly once")
+    note = read("migrations/unreleased/199-topic-timeline.md")
+    if "App version guard" not in note:
+        errors.append("migration note 199 does not refer to 'App version guard'")
+    if minimum in note:
+        errors.append("migration note 199 repeats the minimum app version")
+    prefix = "[ceo-of-agents] app session"
+    cases = [
+        (None, True), (f"{prefix}: x", False), (f"{prefix} (app 0.1.13): x", False),
+        (f"{prefix} (app 0.1.9): x", False), (f"{prefix} (app 0.1.14): x", True),
+        (f"{prefix} (app 0.2.0): x", True), (f"{prefix} (app 1.0.0): x", True),
+    ]
+    for line, expected in cases:
+        if script.MIN_APP_VERSION != "0.1.14":
+            break  # the cases are written for 0.1.14; the sync check above covers a changed number
+        if script.thread2_allowed(line) is not expected:
+            errors.append(f"app guard: {line!r} should give {expected}")
+
+    def run(*args):
+        return subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True, text=True)
+    result = run("--app-line", f"{prefix} (app 0.1.13): x")
+    want = f"app guard: update the app first (app 0.1.13, needs {script.MIN_APP_VERSION})"
+    if result.returncode != 0 or result.stdout.strip() != want:
+        errors.append(f"cli --app-line (old app): {result.stdout!r}")
+    result = run("--app-line", f"{prefix}: x")
+    if result.returncode != 0 or "app unknown" not in result.stdout:
+        errors.append(f"cli --app-line (no version): {result.stdout!r}")
+    result = run("--app-line", f"{prefix} (app {script.MIN_APP_VERSION}): x")
+    if result.returncode != 0 or result.stdout.strip() != "app guard: ok":
+        errors.append(f"cli --app-line (new app): {result.stdout!r}")
 
 
 def shipped_files(errors):
@@ -428,7 +477,7 @@ def cli_cases(errors):
 
 def main():
     errors = []
-    for check in (schema_sync, shipped_files, no_leftovers, fixtures, card_cases, index_cases,
+    for check in (schema_sync, app_guard_cases, shipped_files, no_leftovers, fixtures, card_cases, index_cases,
                   periods_cases, cost_guard_cases, cli_cases):
         check(errors)
     for error in errors:

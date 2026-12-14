@@ -2,6 +2,7 @@
 """Check an hq's topic cards, their index and the period summaries file.
 
 Usage: python3 check-threads.py [hq-dir] [--today YYYY-MM-DD] [--complete]
+       python3 check-threads.py --app-line "<session line>"
        (default hq-dir: the current directory; default today: the local date)
 
 Reads company/threads/ and checks it against schemas/threads.md:
@@ -29,6 +30,11 @@ Prints one line per problem, warning or note and a last line "verdict: ok" or
 the argument is not a directory. Needs only the standard library; with PyYAML
 the card frontmatter is parsed as YAML, without it a flat "key: value" reader
 is used. A missing company/threads/ is valid.
+
+With --app-line, prints one line, "app guard: ok" or "app guard: update the app
+first (app <version or unknown>, needs <min>)", and exits 0: an app session whose
+line has no "(app X.Y.Z)", or a version below MIN_APP_VERSION, must not get
+thread/2 cards (schemas/threads.md, "App version guard").
 
 The numbers below must match schemas/threads.md; scripts/ci/check_threads.py
 keeps them in sync and tests the rules on fixture hqs.
@@ -71,9 +77,37 @@ TEXT_HARD = 200  # what a reader accepts
 CARD_MAX_WORDS = 400  # cost guard: a card over this is reported
 MAX_NEW_TOPICS_PER_SESSION = 3  # cost guard
 MAX_TOPICS_PER_MONTH = 40  # cost guard
+MIN_APP_VERSION = "0.1.14"  # the first app that reads thread/2; schemas/threads.md, "App version guard"
+APP_VERSION_RE = re.compile(r"^\[ceo-of-agents\] app session \(app (\d+(?:\.\d+){1,3})\)")
 LEGACY_FIELDS = ("state", "closed", "pending", "theme")
 SECTIONS = ["Summary", "Where it stands", "Branches", "Links"]
 REQUIRED_SECTIONS = ["Summary", "Where it stands"]
+
+
+def version_tuple(text):
+    """'0.1.14' to (0, 1, 14), compared per part as numbers."""
+    return tuple(int(part) for part in text.split("."))
+
+
+def app_version(line):
+    """The version in an app session line, or None."""
+    found = APP_VERSION_RE.match(line.strip()) if line else None
+    return found.group(1) if found else None
+
+
+def thread2_allowed(line):
+    """True when thread/2 may be written: a terminal session (line None), or an app
+    session line whose version is at least MIN_APP_VERSION. No version: not allowed."""
+    if line is None:
+        return True
+    version = app_version(line)
+    return version is not None and version_tuple(version) >= version_tuple(MIN_APP_VERSION)
+
+
+def app_guard_line(line):
+    if thread2_allowed(line):
+        return "app guard: ok"
+    return f"app guard: update the app first (app {app_version(line) or 'unknown'}, needs {MIN_APP_VERSION})"
 
 
 def parse_date(value):
@@ -379,6 +413,9 @@ def main(argv):
         arg = args.pop(0)
         if arg == "--complete":
             complete = True
+        elif arg == "--app-line" and args:
+            print(app_guard_line(args.pop(0)))
+            return 0
         elif arg == "--today" and args:
             today = parse_date(args.pop(0))
             if today is None:
@@ -388,7 +425,7 @@ def main(argv):
             target = arg
     root = Path(target)
     if not root.is_dir():
-        print("usage: python3 check-threads.py [hq-dir] [--today YYYY-MM-DD] [--complete]", file=sys.stderr)
+        print("usage: python3 check-threads.py [hq-dir] [--today YYYY-MM-DD] [--complete] | --app-line LINE", file=sys.stderr)
         print(f"error: not a directory: {target}", file=sys.stderr)
         return 2
     problems, warnings, notes = check_dir(root / "company" / "threads", today, complete)

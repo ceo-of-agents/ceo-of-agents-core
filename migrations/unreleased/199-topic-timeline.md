@@ -4,7 +4,9 @@ Chat topic cards in `company/threads/` no longer have a state (open, waiting, cl
 
 Why: the states needed upkeep and said little (a topic is rarely "closed"), pending items already live in the pending list, and a long chat reads better as a few broad topics placed in time, each with one line about where you stand, than as many small chapters in groups.
 
-Schema changes: the topic card goes from `thread/1` to `thread/2` (`schemas/threads.md`), and a new file schema `periods/1` holds the period summaries. All other schema versions stay as they are. A card reader accepts both card versions and ignores `state`, `closed`, `pending`, `theme` and "Still open"; but the desktop app must be updated first, because an older app reports `thread/2` cards as an unknown schema.
+Schema changes: the topic card goes from `thread/1` to `thread/2` (`schemas/threads.md`), and a new file schema `periods/1` holds the period summaries. All other schema versions stay as they are. A card reader accepts both card versions and ignores `state`, `closed`, `pending`, `theme` and "Still open"; but the desktop app must be updated first (see the guard below), because an older app reports `thread/2` cards as an unknown schema.
+
+App version guard: do this first. In an app session (the system prompt has a line starting `[ceo-of-agents] app session`), check the app version as `schemas/threads.md`, section "App version guard", says. If the session line has no `(app X.Y.Z)` or the version is lower than the minimum given there, do not apply this migration: keep writing `thread/1` cards, leave `framework_version` as it is, and tell the CEO in one plain line: "Update the app first (use its update button), then I can apply the change to chat topics." Once a later session has a new enough app, apply the migration as usual, after the CEO's OK. A terminal session (no app session line) is not affected.
 
 ### Edits
 
@@ -33,3 +35,4 @@ Plain summary for the CEO: "Chat topics no longer have states; each one now has 
 - `company/threads/period-summaries.json` parses as `periods/1`, has one entry for every closed period that has cards, and no entry for an open period or a period with no cards.
 - `CLAUDE.md` has the new chapter bullet and stays within its boot-set budget (`sh "${CLAUDE_PLUGIN_ROOT}/scripts/check-boot-set.sh"`).
 - `operating-model.md` has the section "Chat chapters (app sessions)" with the 14 day rule and no mention of open threads.
+- In an app session with an app that is too old (see "App version guard" in `schemas/threads.md`), nothing was changed and the CEO was told to update the app first.

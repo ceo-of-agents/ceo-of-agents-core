@@ -4,7 +4,33 @@ A long chat drifts across topics. A topic (a "chapter" in the marker syntax) is 
 
 The cards are opt-in by folder: an hq without `company/threads/` behaves as before and no check reports its absence. The migration that introduced the folder creates it. Owner: the CoS. Departments never mark topics and never edit cards or the period summaries file; they report in a handoff. Cards are not in the boot set (`schemas/boot-set.md`): the session start does not read them, so they cost nothing until a topic is resumed.
 
-Schema versions: `thread/1` (a card with a state, a theme and a "Still open" section) is replaced by `thread/2` (a card with a short line saying where the CEO stands, and no state). A reader accepts both; it ignores `state`, `closed`, `pending`, `theme` and the body section "Still open" when it finds them. A writer writes only `thread/2`. The same folder also holds one file, `period-summaries.json` (`periods/1`, see "Period summaries file").
+Schema versions: `thread/1` (a card with a state, a theme and a "Still open" section) is replaced by `thread/2` (a card with a short line saying where the CEO stands, and no state). A reader accepts both; it ignores `state`, `closed`, `pending`, `theme` and the body section "Still open" when it finds them. A writer writes `thread/2`, except under the "App version guard" below, where it keeps writing `thread/1`. The same folder also holds one file, `period-summaries.json` (`periods/1`, see "Period summaries file").
+
+## App version guard
+
+An older desktop app cannot read `thread/2` cards: it reports an unknown schema. So the CoS checks the app version before it writes `thread/2` or applies the migration that converts the cards.
+
+Minimum app version for `thread/2`: `0.1.14`
+
+This number is updated when the app release that reads `thread/2` is known. It is written only here; every other file refers to this section.
+
+A new app puts its version in the session line, right after the prefix: `[ceo-of-agents] app session (app X.Y.Z): ...`. It also sets the environment variable `CEO_OF_AGENTS_APP_VERSION` to the same version, for scripts. The session line decides.
+
+Rules, in an app session (the system prompt has a line starting `[ceo-of-agents] app session`):
+
+- The line has no `(app X.Y.Z)`, or its version is lower than the minimum (compare each part as a number: 0.1.9 is lower than 0.1.10, which is lower than 0.2.0): the CoS does not apply the migration that converts `thread/1` cards to `thread/2`, keeps writing `thread/1` cards (see "Legacy cards (`thread/1`)"), and tells the CEO in one plain line to update the app first, with the app's update button (no terminal steps).
+- The version is equal to or higher than the minimum: `thread/2` and the migration apply as usual, with the CEO's OK as for every migration.
+- Terminal sessions (no app session line) are not affected: `thread/2` and the migration apply as usual.
+
+`scripts/check-threads.py --app-line "<line>"` prints `app guard: ok` or `app guard: update the app first (...)`. It never blocks.
+
+### Legacy cards (`thread/1`)
+
+Written only under the guard above. Same folder and file name as `thread/2`.
+
+- Frontmatter: `schema: thread/1`, `title`, `theme` (a group name), `state` (`open`, `waiting` or `closed`), `opened`, `updated` (dates `YYYY-MM-DD`), `closed` (a date, only when the state is `closed`), optional `pending` (a list of pending codes), `source` (`chat` or `backfill`).
+- Body: H1 with the title, then `## Summary`, `## Where it stands`, `## Still open`, optional `## Branches`, and `## Links`.
+- Index `company/threads/README.md`: one `## <theme>` heading per theme, and under it one line per card: `- [<title>](<slug>.md): <state>`.
 
 ## Chapter marker
 

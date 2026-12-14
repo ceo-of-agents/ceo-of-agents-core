@@ -51,7 +51,7 @@ CI runs on every pull request and on `main`:
 | Relative links and anchors in Markdown resolve (external links are not checked, to keep CI stable) | `scripts/ci/check_links.py` |
 | The setup answers format (`schemas/setup-answers.yaml`) and every sample in `examples/setup-answers/` follow the documented rules, and there is a sample for each purpose and for a holding | `scripts/ci/check_setup_answers.py` |
 | The tips file (`tips/tips.yaml`) follows `schemas/tips.md`: ids, versions, conditions, placeholders and translations | `scripts/ci/check_tips.py` |
-| The topic card check script (`scripts/check-threads.py`) matches `schemas/threads.md` (thread/2 cards, the index, the period summaries file `periods/1`, the cost-guard limits), the shipped templates follow it, and the before and after fixture hqs of the migration validate | `scripts/ci/check_threads.py` |
+| The topic card check script (`scripts/check-threads.py`) matches `schemas/threads.md` (thread/2 cards, the index, the period summaries file `periods/1`, the cost-guard limits, the app version guard), the shipped templates follow it, and the before and after fixture hqs of the migration validate | `scripts/ci/check_threads.py` |
 
 Run them locally before pushing (Python 3.9 or later and PyYAML):
 
