@@ -1,7 +1,7 @@
 # Threads
 
-One small card per chapter of the chat: `company/threads/<slug>.md`. A chapter is a stretch of the chat about one topic. The chief of staff keeps the cards and this index; in the desktop app, a card lets you go back to a topic without the old chat. Card format and rules: the plugin's `schemas/threads.md`.
+One small card per topic of the chat: `company/threads/<slug>.md`. A topic is a stretch of the chat about one subject. The chief of staff keeps the cards and this index; in the desktop app, a card lets you go back to a topic without the old chat, and each card carries a short line saying where you stand. Card format and rules: the plugin's `schemas/threads.md`. The sentences about closed weeks, months, quarters and years are in `period-summaries.json`.
 
-One line per card, grouped under its theme: `- [<title>](<slug>.md): <state>`. A closed thread stays here; it is never deleted.
+One `## YYYY-MM` heading per month in which topics started, newest first, and under it one line per card, newest first: `- [<title>](<slug>.md): <opened> to <updated>`. A card is never deleted.
 
 - none

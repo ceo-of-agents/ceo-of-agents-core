@@ -121,11 +121,13 @@ The editor changes which connectors exist on this computer; it does not edit any
 
 ## Chat chapters (app sessions)
 
-In the desktop app, a long chat can cover many topics. When the topic changes, the CoS starts its reply with a link that opens a new chapter, so the app can show the chat as a list of chapters. The CoS keeps one short card per chapter in `company/threads/` (summary, where it stands, what is still open) and an index in `company/threads/README.md`. Terminal sessions show no chapter links, but the cards are still kept.
+In the desktop app, a long chat can cover many topics. When the subject changes (not for a sub-question or a follow-up), the CoS starts its reply with a link that opens a new topic, so the app can show the chat as a timeline of topics. The CoS keeps one short card per topic in `company/threads/` (a one-sentence line on where you stand, a summary and where it stands) and an index in `company/threads/README.md`, grouped by the month each topic started. A topic has no state: it is not open or closed, it just has dates. The CoS rewrites a topic's line when the topic changes or the chat ends, and at once when your position changes (a decision taken, an item approved or dropped). Terminal sessions show no topic links, but the cards are still kept.
 
-To go back to a topic, pick its chapter in the app. The app sends the CoS a message that starts with `[ceo-of-agents] Resume chapter:`. The CoS reads only that card, tells you where the topic stood and what is still open, and then answers your new message. It does not read the old chat. A closed chapter reopens when you resume it.
+A topic with messages in the last 14 days continues on the same card. After 14 or more days of silence, coming back to the subject opens a new card that points to the earlier one. At the first session after a week, month, quarter or year has ended, the CoS writes one short sentence about it in `company/threads/period-summaries.json`, from the cards of that period only, once; idle periods get none.
 
-Only the CoS marks chapters; departments do not. The CoS warns you when a card grows past 400 words, when more than 30 threads are open, or when one session adds more than 5 chapters. The card format is the plugin's `schemas/threads.md`.
+To go back to a topic, pick it in the app. The app sends the CoS a message that starts with `[ceo-of-agents] Resume chapter:`. The CoS reads only that card, tells you where the topic stood, and then answers your new message. It does not read the old chat.
+
+Only the CoS marks topics; departments do not. The CoS warns you when a card grows past 400 words, when one session starts more than 3 new topics, or when more than 40 topics were started in one month. The card format is the plugin's `schemas/threads.md`.
 
 ## What lives where
 
