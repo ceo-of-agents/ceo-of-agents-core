@@ -17,6 +17,8 @@ needs_ceo_decision: yes | no
 proposed_card: <one-line question, or none>
 title: <short plain title>   # optional
 initiative: <slug>   # only when the brief named an initiative
+hold: true   # optional, see below
+held_since: YYYY-MM-DD   # optional, with hold
 ---
 
 ## Ask or finding
@@ -28,6 +30,8 @@ What changed and where (files, branches, links).
 ## Links
 Files, issues, PRs.
 ```
+
+`hold: true` marks a note that is not ready to process. A department sets it on a note it is still updating and removes it when the note is final. The CoS sets it when it deliberately keeps a note for later and removes it when it processes the note. `held_since` is the day the hold started; when it is missing, `date` serves. The CoS skips held notes, lists them in the status with their title and since when, and flags one held for more than 7 days.
 
 If `needs_ceo_decision` is `yes`, the CoS adds a card to `company/decision-queue.md` with its own `{{ORG_ID}}-D<n>` code.
 

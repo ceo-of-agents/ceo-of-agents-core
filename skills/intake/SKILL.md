@@ -21,7 +21,7 @@ Every file this skill writes in the hq is written by a `worker` (one tier down, 
 
 ## Inputs
 
-1. Handoff notes: every file in `inbox/` except `README.md` (`inbox/YYYY-MM-DD-<from>-to-<to>-<slug>.md`, frontmatter `from`, `to`, `date`, `needs_ceo_decision`, `proposed_card` and the optional `initiative`, sections `Ask or finding`, `Done`, `Links`).
+1. Handoff notes: every file in `inbox/` except `README.md` and except notes with `hold: true` in the frontmatter (a held note is not processed or deleted; see `inbox/README.md`) (`inbox/YYYY-MM-DD-<from>-to-<to>-<slug>.md`, frontmatter `from`, `to`, `date`, `needs_ceo_decision`, `proposed_card` and the optional `initiative`, `hold` and `held_since`, sections `Ask or finding`, `Done`, `Links`).
 2. A new request, idea or finding the CEO states in chat.
 
 ## Steps
