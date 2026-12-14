@@ -61,7 +61,7 @@ ceo-of-agents/
     policies-repo/   policy.yaml and README.md for the holding's separate policies repo
   catalog/           department catalog (charter + agent template each)
   skills/            init-fleet; CoS procedures: session-start, intake, record-decision, weekly-brief, hq-version, departments, product-repos, initiatives, portfolio-brief, draft-skill
-  schemas/           state.md, org.yaml, portfolio.yaml, policy.yaml, handoff, decision card, decision record, document lifecycle, initiative, boot set, CEO todo list, tips file, department looks (`looks.yaml`), connected skills (`skills.yaml`)
+  schemas/           state.md, org.yaml, portfolio.yaml, policy.yaml, handoff, decision card, decision record, document lifecycle, initiative, boot set, CEO todo list, chat threads, tips file, department looks (`looks.yaml`), connected skills (`skills.yaml`)
   tips/              tips.yaml: contextual tips (a text and a phrase to say)
   gates/             default approval-gate table
   migrations/        vN-to-vN+1 diffs
@@ -83,6 +83,7 @@ There is no `agents/` dir: Claude Code auto-registers every `.md` under a plugin
     icon.png                    optional: square PNG org icon, set by the desktop app or by hand (the app shows the org's initials when missing); binary, committed like any hq change, never read at session start, not in the boot set
     looks.yaml                  optional: icon, colour and picture flag of each department, the chief of staff and the CEO (`looks/1`, `schemas/looks.yaml`), set by the desktop app or by hand; written by the setup wizard with resolved defaults; committed like any hq change, never read at session start, not in the boot set
     avatars/                    optional: pictures named by looks.yaml (`ceo.png`, `cos.png`, `departments/<id>.png`), PNG 256x256, at most 1 MB; set by the desktop app or by hand; binary, committed like any hq change, never read at session start, not in the boot set
+    threads/                    optional: one card per chat chapter (`thread/1`, `schemas/threads.md`) and a `README.md` index, kept by the chief of staff; the app marks chapters with `coa:chapter/<slug>` links and resumes one with a `[ceo-of-agents] Resume chapter:` message; not in the boot set
     skills.yaml                 optional: the skills connected to the chief of staff and to each department, their mode, where each org copy came from and the skills turned off for the org (`skills/1`, `schemas/skills.yaml`), written by the desktop app or the chief of staff; committed like any hq change, never read at session start, not in the boot set
     skill-origins/<name>/       optional: the saved original (base) of each org copy of a skill, never edited after the copy; written by the desktop app; committed like any hq change, never read at session start, not in the boot set
     skill-drafts/<name>/        optional: skill drafts and unused copies (a `SKILL.md` and its files), written by the desktop app or the chief of staff (`draft-skill`); they load nowhere until added; committed like any hq change, never read at session start, not in the boot set

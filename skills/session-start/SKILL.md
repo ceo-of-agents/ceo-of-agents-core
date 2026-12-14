@@ -70,10 +70,15 @@ In a continued session:
 - Only the new message is an ask. The recent messages are context: an OK or a request in them was given to the previous session. Check the hq (pending list, `git log`) for whether it was carried out, and never run it a second time. If it was not carried out and the new message depends on it, ask the CEO in one line.
 - A closed org (step 2) stays read-only: answer from the hq and take no new work.
 
+## Resume chapter
+
+A first user message whose first line starts with `[ceo-of-agents] Resume chapter:` (match this prefix on the first line only) gets the same quiet start as a continued session: steps 1 to 4 of "Continued session", no status. Then follow `${CLAUDE_PLUGIN_ROOT}/schemas/threads.md`, "Resume message": read only that chapter's card, reply starting with its marker, answer from the card first, then the new message.
+
 ## Rules
 
 - Read-only except: `accounts.local.yaml` (step 5), A items in `company/state.md` (steps 3 and 6), and what the `intake` skill writes (step 9).
 - In a closed org nothing is written at all (see step 2).
 - Never commit `accounts.local.yaml` or anything under `private/`.
 - No scheduled automation and no hooks: this routine runs when the CEO opens a session.
+- A resume-chapter start follows "Resume chapter" (the quiet start, no status).
 - A continued session follows "Continued session": the same rules, with the steps it skips and no status.

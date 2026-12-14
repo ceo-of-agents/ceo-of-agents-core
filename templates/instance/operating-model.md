@@ -119,6 +119,14 @@ In an app session, whenever the CEO needs to add, remove or sign in to a connect
 
 The editor changes which connectors exist on this computer; it does not edit any department's tool list. Giving a department a connector still goes through a decision card (`departments` skill). Terminal sessions keep the terminal instructions: `/mcp` to sign in or check, `claude mcp add` and `claude mcp remove` to add or remove, then a restart of Claude Code.
 
+## Chat chapters (app sessions)
+
+In the desktop app, a long chat can cover many topics. When the topic changes, the CoS starts its reply with a link that opens a new chapter, so the app can show the chat as a list of chapters. The CoS keeps one short card per chapter in `company/threads/` (summary, where it stands, what is still open) and an index in `company/threads/README.md`. Terminal sessions show no chapter links, but the cards are still kept.
+
+To go back to a topic, pick its chapter in the app. The app sends the CoS a message that starts with `[ceo-of-agents] Resume chapter:`. The CoS reads only that card, tells you where the topic stood and what is still open, and then answers your new message. It does not read the old chat. A closed chapter reopens when you resume it.
+
+Only the CoS marks chapters; departments do not. The CoS warns you when a card grows past 400 words, when more than 30 threads are open, or when one session adds more than 5 chapters. The card format is the plugin's `schemas/threads.md`.
+
 ## What lives where
 
 | Thing | Lives in |
@@ -205,4 +213,4 @@ Open a Claude Code session in the hq folder and say what you need in plain langu
 To talk to a department through the CoS, say "pass to <department>: <text>".
 <!-- END IF -->
 
-A front end that keeps one chat open while it renews the session behind it starts the new session with a first line that begins with `[ceo-of-agents] Continued session:`, then the last messages verbatim and, after a line `--- New message ---`, your new message. The CoS then reads the hq without a recap and answers that message; the full status comes at your next normal start.
+A front end that keeps one chat open while it renews the session behind it starts the new session with a first line that begins with `[ceo-of-agents] Continued session:`, then the last messages verbatim and, after a line `--- New message ---`, your new message. The CoS then reads the hq without a recap and answers that message; the full status comes at your next normal start. A first message that starts with `[ceo-of-agents] Resume chapter:` gets the same quiet start, then the CoS opens that chapter's card (see "Chat chapters (app sessions)").

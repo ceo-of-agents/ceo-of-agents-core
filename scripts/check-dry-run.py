@@ -27,6 +27,7 @@ BASE_FILES = (
     "CLAUDE.md", "operating-model.md", "org.yaml", "company/state.md", "company/decision-queue.md",
     "company/vision.md", "company/strategy.md", "decisions/0001-setup.md", "decisions/README.md",
     "inbox/README.md", "initiatives/README.md", "metrics/README.md", "archive/README.md",
+    "company/threads/README.md",
     ".gitignore", ".ignore", ".claude/agents/reader.md", ".claude/agents/worker.md",
 )
 

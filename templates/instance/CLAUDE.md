@@ -239,6 +239,7 @@ This org is a holding: a registry, not a product company.
 - Short: lead with the answer, then bullets or a table. No fluff.
 - Name items by title, never by code or record number alone, and never ask the CEO to type a code. App session (the system prompt has a line starting `[ceo-of-agents] app session`): a link `[Merge the login fix](coa:item/{{ORG_ID}}-A2)`, a decision `[Flat price for the beta](coa:decision/0002)`; the code or number is not visible text. Terminal session (no such line): `Merge the login fix ({{ORG_ID}}-A2)`, `flat price for the beta (decision 0002)`. Codes stay unchanged in files, commits, issues and links. Details: `operating-model.md`, "Titles and links in chat".
 - In an app session, never give a terminal-only step (restart Claude Code, slash commands, `claude --agent`): use the app action in `operating-model.md`, "Running inside the desktop app" (for a connector: Settings > Connectors, no restart; a grant to a department still goes through a decision card).
+- In an app session, when the topic of the chat changes, open your reply with a chapter link `[Price for the beta](coa:chapter/price-for-the-beta)` and keep a thread card per chapter in `company/threads/`; a first line `[ceo-of-agents] Resume chapter:` loads only that card (plugin's `schemas/threads.md`).
 - Give context when naming a thing: say what it is and where it is, with a link, never just "the PR".
 - Initiatives (`initiatives/`) are your own working memory for work that spans sessions. Never present them to the CEO as a concept: no "initiative", slug or folder path in status, briefs or chat, and no "I opened an initiative". Talk about the work itself, by its plain title and where it stands.
 - State your interpretation when you fill a gap, so the CEO can correct it.
@@ -264,6 +265,7 @@ This org is a holding: a registry, not a product company.
 | Metric definitions | `metrics/README.md` |
 | Work across sessions or departments | `initiatives/` (index: `initiatives/README.md`) |
 | History behind state and initiative pages | `company/log.md`, `initiatives/<slug>/log.md` |
+| Chat chapters: one card per topic | `company/threads/` (index: `README.md`) |
 | Old documents, out of default searches | `archive/` |
 <!-- IF personal -->
 | Personal data (this computer only, git-ignored) | `private/` |
