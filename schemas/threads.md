@@ -12,9 +12,9 @@ An older desktop app cannot read `thread/2` cards: it reports an unknown schema.
 
 Minimum app version for `thread/2`: `0.1.14`
 
-This number is updated when the app release that reads `thread/2` is known. It is written only here; every other file refers to this section.
+It is the first app release that reads `thread/2`. It is written only here; every other file refers to this section.
 
-A new app puts its version in the session line, right after the prefix: `[ceo-of-agents] app session (app X.Y.Z): ...`. It also sets the environment variable `CEO_OF_AGENTS_APP_VERSION` to the same version, for scripts. The session line decides.
+A new app puts its version in the session line, right after the prefix: `[ceo-of-agents] app session (app X.Y.Z): this chat runs inside the CEO of Agents desktop app. ...`. It also sets the environment variables `CEO_OF_AGENTS_APP=1` and `CEO_OF_AGENTS_APP_VERSION` (the same version), for scripts. The session line decides.
 
 Rules, in an app session (the system prompt has a line starting `[ceo-of-agents] app session`):
 
@@ -131,14 +131,14 @@ The app sends this as a user message to the CoS when the CEO goes back to a topi
 
 ```
 [ceo-of-agents] Resume chapter: <slug>
-<one line: read only company/threads/<slug>.md, never the old transcript>
---- Quoted message (<author>, <YYYY-MM-DD>) ---
+Read only company/threads/<slug>.md and its theme line, never the old transcript.
+--- Quoted message (<author>, <local day>) ---
 <quoted text>
 --- New message ---
 <the CEO's text>
 ```
 
-The quoted block is optional. It appears when the CEO replies to an old message; its text is capped at 600 characters.
+The quoted block is optional. It appears when the CEO replies to an old message; its text is cut to 600 characters. The `--- New message ---` line and the CEO's text come last. A `thread/2` card has no theme, so there is no theme line to read: the CoS reads only the card.
 
 Recognise it by the prefix `[ceo-of-agents] Resume chapter:` on the first line of a message, or, in the first message of a continued session, on the first line after `--- New message ---`. That continued session's quiet start then applies, and the rules below follow. The CoS then:
 
