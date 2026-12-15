@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.45.1](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.45.0...v0.45.1) (2026-12-15)
+
+
+### Bug fixes
+
+* refresh a resumed chapter card in the same turn ([#221](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/221)) ([ab0757c](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/ab0757ce169482d17aa53f8e51172e48b9df1442))
+
 ## [0.45.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.44.0...v0.45.0) (2026-12-15)
 
 
