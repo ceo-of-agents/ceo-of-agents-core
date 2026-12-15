@@ -61,3 +61,11 @@ remote:
   hq: none
 attribution: none
 enable_plugin: true
+render:
+  # Values the wizard decides in the chat (schemas/setup-answers.yaml, "render"). The chat language is
+  # not English, so the summary line and the pending item are written here, in that language.
+  setup_summary: Org configurata con i primi reparti
+  items:
+    "deferred:names.ceo":
+      title: Imposta il tuo nome
+      text: "rispondi alla domanda rimandata in fase di setup: il nome con cui vuoi essere chiamato; va in org.yaml ceo.display_name"

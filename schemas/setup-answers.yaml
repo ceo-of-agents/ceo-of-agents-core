@@ -240,6 +240,47 @@
 #   enable_plugin           true | false: whether to write .claude/settings.json enabling the
 #                           plugin for this repo. Ignored (and may be absent) when that file
 #                           already enables it
+#   render                  optional. Values the wizard decides in the chat that are not setup
+#                           answers. `scripts/render-hq.py` reads them when it renders the whole hq
+#                           from one answers file (`python3 scripts/render-hq.py --answers <file.json>
+#                           --out <hq folder>`; the file has the structure of this schema, JSON or
+#                           YAML). Every sub-key is optional and an unknown sub-key is an error. A text
+#                           is one line (no newline); where it lands in a table cell it has no `|`.
+#                           With language.chat `en`, every missing text takes the script's English
+#                           default. With any other chat language, setup_summary and the title and text
+#                           of every pending item are required (the script lists each missing key with
+#                           its English default as a suggestion), because they are written in the chat
+#                           language:
+#     date                  YYYY-MM-DD. Default: today
+#     setup_summary         at most 80 characters, no `|`: the Summary of decisions/0001-setup.md and
+#                           its cell in the index. Default (en): "Org set up with its first departments",
+#                           or "Org set up" when there is no department
+#     items                 mapping from an item key to {title, text}: the pending items of
+#                           company/state.md. A title has at most 60 characters, no `*` and no `:`
+#                           (3 to 6 words); a text is one line. Keys: `deferred:<answer path>` for an
+#                           answer given as `later` (names.ceo, policy, employer_rules, remote.hq,
+#                           policies_repo.remote, repos, roadmap, attribution), `planned:<slug>` for a
+#                           repo with exists false, `loosening:<n>` to reword the n-th kept loosening
+#                           of policy_check. A key no item needs is an error. Items are numbered
+#                           <ORG_ID>-A<n> in the order kept loosenings ([high] {ok}), planned repos
+#                           ([normal] {do}), deferred answers ([low] {do}, in the order of the questions)
+#     use_for               mapping from a department id to its routing phrase in the departments table
+#                           of CLAUDE.md (at most 12 words). Default: derived from the catalog agent
+#                           description, or from the core job (custom) or purpose (brought in)
+#     triggers_line         mapping from a custom department id to its triggers as one line of noun
+#     exclusions_line       phrases (and its exclusions, for exclusions_line), no `: `. These land in the
+#                           one-line description of its agent file. Default: the items joined with ", "
+#     policy_check          only when a holding policy is pinned: {result, kept}. result is ok,
+#                           loosenings or skipped (default skipped: the script reads no repo). kept is
+#                           a list of {title, text}, one per loosening the CEO chose to keep, required
+#                           (and only allowed) with result loosenings; each becomes a [high] {ok} item
+#     ceilings              holding only, when policies_repo.ceiling is not given: {cos, departments,
+#                           workers}, each a tier. Default: the holding's own CoS and department model,
+#                           and the tier one below the departments for workers
+#     services              list of service names read at setup (default: none), for the setup record
+#     inputs                mapping from a department id to a list of lines added to the end of the
+#                           `## Inputs` list of its charter, each as `- <line>` (for example a confirmed
+#                           channel: "#support (chat, confirmed at setup)"); not for a brought-in one
 
 schema: setup-answers/1
 language:
@@ -375,6 +416,29 @@ enable_plugin: true
 # repos: none
 # roadmap: later
 #
+# render, for an English chat (the script has defaults for every text) or any other language:
+# render:
+#   date: 2026-01-15
+#   setup_summary: Org set up with two departments
+#   items:
+#     "deferred:names.ceo":
+#       title: Set your display name
+#       text: "answer the setup question deferred at setup: the CEO display name; it goes to org.yaml ceo.display_name"
+#     "planned:acme/acme-site":
+#       title: Create the site repo
+#       text: "create the GitHub repo acme/acme-site (private): run gh repo create acme/acme-site --private, then tell the CoS"
+#   use_for:
+#     support: answers to shop owners and the list of frequent questions
+#   policy_check:
+#     result: loosenings
+#     kept:
+#       - title: Tighten the merge gate
+#         text: "In org.yaml move merge from notice back to ok, or approve a holding policy change; see decision 0001"
+#   services: [chat, docs]
+#   inputs:
+#     engineering:
+#       - "#builds (chat, confirmed at setup)"
+#
 # attribution, your own text, or none:
 # attribution:
 #   commit: "Co-Authored-By: My Agents <agents@example.com>"
@@ -437,3 +501,9 @@ enable_plugin: true
 #   - roadmap url matches the project address and has a status_field.
 #   - attribution is default, none, later, or has commit and pr.
 #   - destructive, when present, is deny or ask.
+#   - render, when present, has only the sub-keys above; texts are one line and, where they land in a table
+#     cell, hold no `|`; item keys have the three forms above; use_for, triggers_line, exclusions_line and
+#     inputs name departments of this file (triggers_line and exclusions_line only custom ones); a
+#     policy_check needs a pinned policy and its kept list matches its result; ceilings only for a holding
+#     and only when policies_repo.ceiling is absent. scripts/render-hq.py also checks, when it renders,
+#     that every pending item a text is needed for has one.

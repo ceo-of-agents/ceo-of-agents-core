@@ -1,0 +1,16 @@
+schema: looks/1
+departments:
+  engineering:
+    icon: code
+    colour: blue
+  finance:
+    icon: wallet
+    colour: moss
+  operations:
+    icon: workflow
+    colour: lime
+  legal:
+    icon: scale
+    colour: steel
+  design-brand:
+    colour: neutral

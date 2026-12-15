@@ -75,6 +75,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python scripts/ci/check_threads.py
 
+      - name: Hq renderer golden tests
+        if: ${{ !cancelled() }}
+        run: python scripts/ci/check_render_hq.py
+
       - name: Department Bash guard
         if: ${{ !cancelled() }}
         run: python scripts/ci/check_bash_guard.py

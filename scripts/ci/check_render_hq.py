@@ -1,0 +1,253 @@
+#!/usr/bin/env python3
+"""Golden tests for scripts/render-hq.py.
+
+Renders every sample of examples/setup-answers/ (render.date pinned to 2026-01-01)
+into a temporary folder and compares the tree with scripts/ci/fixtures/render-hq/<sample>/
+byte for byte (a holding also renders its policies repo, kept under policies-repo/).
+The framework version is replaced by @VERSION@ before comparing and storing, so a
+release does not change the fixtures. On each rendered tree it also runs
+scripts/check-dry-run.py, `sh scripts/check-boot-set.sh` (last line `verdict: ok`)
+and the leftover search. Negative tests: invalid answers write nothing and exit 1; a
+non-empty target is refused; a non-English chat without the required render strings
+fails and lists the keys; a simulated write failure leaves no file; an existing
+.claude/settings.json keeps its extra keys.
+
+Usage: python3 scripts/ci/check_render_hq.py [--update]
+`--update` rewrites the fixtures from the current output.
+"""
+import argparse
+import contextlib
+import copy
+import io
+import importlib.util
+import json
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[2]
+SAMPLES = ROOT / "examples" / "setup-answers"
+FIXTURES = ROOT / "scripts" / "ci" / "fixtures" / "render-hq"
+SCRIPT = ROOT / "scripts" / "render-hq.py"
+PIN_DATE = "2026-01-01"
+LEFTOVER = re.compile(r"\{\{|<!-- (IF|END IF)|# (IF|END IF)|<[A-Z]|[^(]\.\.\.|^\.\.\.", re.M)
+VERSION = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+
+errors = []
+
+
+def fail(msg):
+    errors.append(msg)
+    print("error: " + msg)
+
+
+def load_sample(path):
+    return yaml.safe_load(path.read_text(encoding="utf-8"))
+
+
+def pinned(doc):
+    doc = copy.deepcopy(doc)
+    doc.setdefault("render", {})["date"] = PIN_DATE
+    return doc
+
+
+def write_json(path, doc):
+    path.write_text(json.dumps(doc, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
+def run_render(answers, out, policies=None, extra=()):
+    cmd = [sys.executable, str(SCRIPT), "--answers", str(answers), "--out", str(out)]
+    if policies is not None:
+        cmd += ["--policies-out", str(policies)]
+    cmd += list(extra)
+    return subprocess.run(cmd, capture_output=True, text=True, cwd=str(ROOT))
+
+
+def tree(root):
+    root = Path(root)
+    return {p.relative_to(root).as_posix(): p for p in sorted(root.rglob("*")) if p.is_file() and ".git" not in p.relative_to(root).parts}
+
+
+def norm(data):
+    return data.replace(VERSION.encode(), b"@VERSION@")
+
+
+def compare(name, rendered_files, fixture_dir, update):
+    """rendered_files: relative path -> Path (hq files, and policies-repo/... for a holding)."""
+    got = {rel: norm(p.read_bytes()) for rel, p in rendered_files.items()}
+    if update:
+        if fixture_dir.exists():
+            shutil.rmtree(fixture_dir)
+        for rel, data in got.items():
+            target = fixture_dir / rel
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        return
+    want = {rel: p.read_bytes() for rel, p in tree(fixture_dir).items()} if fixture_dir.exists() else {}
+    for rel in sorted(set(got) - set(want)):
+        fail("%s: %s is rendered but has no fixture (run with --update)" % (name, rel))
+    for rel in sorted(set(want) - set(got)):
+        fail("%s: fixture %s is not rendered any more" % (name, rel))
+    for rel in sorted(set(got) & set(want)):
+        if got[rel] != want[rel]:
+            fail("%s: %s differs from its fixture (run with --update to review the change)" % (name, rel))
+
+
+def check_tree(name, hq, policies, answers):
+    work = Path(tempfile.mkdtemp(prefix="render-check-"))
+    try:
+        copy_hq = work / "hq"
+        shutil.copytree(hq, copy_hq)
+        if policies is not None:
+            shutil.copytree(policies, copy_hq / "policies-repo.dry-run")
+        res = subprocess.run([sys.executable, str(ROOT / "scripts" / "check-dry-run.py"), str(copy_hq), str(answers)], capture_output=True, text=True, cwd=str(ROOT))
+        last = (res.stdout.strip().splitlines() or [""])[-1]
+        if res.returncode != 0 or last != "verdict: ok":
+            fail("%s: check-dry-run.py: %s" % (name, " | ".join(res.stdout.strip().splitlines()[-4:] + res.stderr.strip().splitlines()[-2:])))
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    res = subprocess.run(["sh", str(ROOT / "scripts" / "check-boot-set.sh"), str(hq)], capture_output=True, text=True)
+    last = (res.stdout.strip().splitlines() or [""])[-1]
+    if last != "verdict: ok":
+        fail("%s: check-boot-set.sh: %s" % (name, res.stdout.strip()[-300:]))
+    for base in (hq, policies):
+        if base is None:
+            continue
+        for rel, p in tree(base).items():
+            if p.suffix == ".json":
+                continue
+            text = p.read_text(encoding="utf-8")
+            hit = LEFTOVER.search(text)
+            if hit and not rel.endswith("operating-model.md"):
+                fail("%s: leftover text in %s near %r" % (name, rel, text[max(0, hit.start() - 12):hit.end() + 12]))
+
+
+def positive(update, tmp):
+    n = 0
+    for sample in sorted(SAMPLES.glob("*.yaml")):
+        name = sample.stem
+        doc = load_sample(sample)
+        answers = tmp / (name + ".json")
+        write_json(answers, pinned(doc))
+        hq, pol = tmp / ("hq-" + name), tmp / ("pol-" + name)
+        holding = (doc.get("org") or {}).get("level") == "holding"
+        res = run_render(answers, hq, pol if holding else None)
+        if res.returncode != 0:
+            fail("%s: render failed: %s" % (name, res.stderr.strip()))
+            continue
+        n += 1
+        files = dict(tree(hq))
+        if holding:
+            files.update({"policies-repo/" + rel: p for rel, p in tree(pol).items()})
+        compare(name, files, FIXTURES / name, update)
+        check_tree(name, hq, pol if holding else None, answers)
+    return n
+
+
+def negative(tmp):
+    first = SAMPLES / "startup.yaml"
+    base = pinned(load_sample(first))
+
+    # invalid answers: nothing written, exit 1
+    bad = copy.deepcopy(base)
+    bad["purpose"] = "not-a-purpose"
+    f = tmp / "bad.json"
+    write_json(f, bad)
+    out = tmp / "neg-bad"
+    res = run_render(f, out)
+    if res.returncode != 1 or out.exists() and any(out.rglob("*")):
+        fail("negative: invalid answers must exit 1 and write nothing (exit %s)" % res.returncode)
+    if not res.stderr.strip():
+        fail("negative: invalid answers must print their errors")
+
+    # non-empty target refused
+    good = tmp / "good.json"
+    write_json(good, base)
+    out = tmp / "neg-nonempty"
+    out.mkdir()
+    (out / "keep.txt").write_text("keep\n", encoding="utf-8")
+    res = run_render(good, out)
+    if res.returncode != 1 or (out / "CLAUDE.md").exists() or (out / "keep.txt").read_text(encoding="utf-8") != "keep\n":
+        fail("negative: a non-empty target must be refused and left unchanged")
+
+    # non-English chat without render strings fails and lists the keys
+    it = copy.deepcopy(load_sample(SAMPLES / "personal.yaml"))
+    it.pop("render", None)
+    it.setdefault("render", {})["date"] = PIN_DATE
+    f = tmp / "it.json"
+    write_json(f, it)
+    out = tmp / "neg-it"
+    res = run_render(f, out)
+    if res.returncode != 1 or "render.setup_summary" not in res.stderr or out.exists() and any(out.rglob("*")):
+        fail("negative: a non-English chat without render strings must fail and list render.setup_summary")
+
+    # simulated write failure leaves no file
+    spec = importlib.util.spec_from_file_location("render_hq_under_test", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(ROOT / "scripts"))
+    spec.loader.exec_module(mod)
+    real = mod.write_text
+    count = {"n": 0}
+
+    def flaky(path, text):
+        count["n"] += 1
+        if count["n"] == 5:
+            raise OSError("simulated write failure")
+        return real(path, text)
+
+    mod.write_text = flaky
+    out = tmp / "neg-write"
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            code = mod.main(["--answers", str(good), "--out", str(out)])
+    except SystemExit as exc:
+        code = exc.code
+    finally:
+        mod.write_text = real
+    left = [p for p in out.rglob("*") if p.is_file()] if out.exists() else []
+    if code != 1 or left:
+        fail("negative: a write failure must exit 1 and leave no file (exit %s, %d left)" % (code, len(left)))
+
+    # an existing settings file keeps its extra keys
+    out = tmp / "neg-settings"
+    (out / ".claude").mkdir(parents=True)
+    (out / ".claude" / "settings.json").write_text(json.dumps({"myKey": {"a": 1}, "permissions": {"allow": ["Bash(ls)"]}}), encoding="utf-8")
+    res = run_render(good, out)
+    if res.returncode != 0:
+        fail("negative: render into a folder with only .claude/settings.json failed: %s" % res.stderr.strip())
+    else:
+        merged = json.loads((out / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        if merged.get("myKey") != {"a": 1} or "Bash(ls)" not in merged.get("permissions", {}).get("allow", []):
+            fail("negative: the existing settings keys were not kept")
+        if "enabledPlugins" not in merged:
+            fail("negative: the merged settings lack enabledPlugins")
+
+    # --check writes nothing
+    out = tmp / "neg-check"
+    res = run_render(good, out, extra=["--check"])
+    if res.returncode != 0 or out.exists() and any(out.rglob("*")):
+        fail("negative: --check must exit 0 and write nothing")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--update", action="store_true")
+    args = ap.parse_args()
+    tmp = Path(tempfile.mkdtemp(prefix="render-hq-"))
+    try:
+        n = positive(args.update, tmp)
+        if not args.update:
+            negative(tmp)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+    print("%d sample(s) rendered%s; %d error(s)" % (n, " and fixtures updated" if args.update else "", len(errors)))
+    return 1 if errors else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

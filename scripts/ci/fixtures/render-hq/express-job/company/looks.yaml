@@ -1,0 +1,8 @@
+schema: looks/1
+departments:
+  operations:
+    icon: workflow
+    colour: lime
+  engineering:
+    icon: code
+    colour: blue

@@ -1,0 +1,3 @@
+# Per-computer files, never committed: local clone paths and Claude Code's local settings.
+accounts.local.yaml
+.claude/settings.local.json

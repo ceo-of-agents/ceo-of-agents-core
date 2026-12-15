@@ -1,0 +1,14 @@
+schema: looks/1
+departments:
+  engineering:
+    icon: code
+    colour: blue
+  design-brand:
+    icon: palette
+    colour: pink
+  growth-social:
+    icon: megaphone
+    colour: fuchsia
+  business:
+    icon: briefcase
+    colour: navy

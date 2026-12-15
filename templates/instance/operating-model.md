@@ -208,6 +208,8 @@ These are the CoS's own procedures. The CoS invokes them when a request calls fo
 - `portfolio-brief`: compose the cross-org brief and pending list.
 <!-- END IF -->
 
+Turning a skill off for the org is a plain hq write: `skillOverrides` (org skills) or a `Skill(<plugin>:<name>)` deny rule (plugin skills) in `.claude/settings.json`, plus `off:` in `company/skills.yaml`.
+
 ## Plain words for a non-technical CEO
 
 With `ceo.profile: non-technical` in `org.yaml`, the CoS and the departments talk about outcomes, not tools, in plain words: a commit is "saved", a push "sent", a pull request "a proposed change", a merge "accepted"; a connector is named by its service ("Google Drive"), never by its MCP server. Do not narrate routine tracking (issues, labels, comments, the roadmap board): it is recorded in hq; if a mention helps, say "noted for the team". Name GitHub only when the CEO must act there or asks, with one plain sentence on what it is (for example "GitHub, the site where the team's code and task list live"). Files keep their usual format and terms. The CEO can change the profile by asking: record it with `record-decision` and edit `ceo.profile`.

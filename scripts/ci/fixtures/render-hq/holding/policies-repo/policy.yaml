@@ -1,0 +1,16 @@
+# Policies repo: policy/1. Contains no sensitive data; shared with every company clone.
+schema: policy/1
+gates:                 # minimum tier per action; companies may only move actions to a stricter tier
+  free: [issues-and-labels, drafts, open-pr, research, hq-write]
+  notice: [comments, push-non-deploy-branch, hq-commit, dispatch-pushing-department]
+  ok: [merge, deploy, publish, contact-people, spend-money, rotate-secrets, delete-data, org-or-repo-settings, change-brand-rules, change-policy-rules, file-or-sign, make-payment]
+accounts:
+  forbidden_connectors: []   # added later through a CEO-approved commit (change-policy-rules)
+language:
+  files: en   # required file language, or null
+  # ceo_lines: files         # optional: files (default) or chat; chat lets companies write the lines the CEO reads (pending list, decision cards, summaries of ongoing work) in their own chat language
+models:
+  ceiling:
+    cos: opus                   # most capable model a company CoS may use (a name from the tiers)
+    departments: opus   # most capable model a company department may use (a name from the tiers)
+    workers: sonnet           # most capable model a company worker may use (a name from the tiers)

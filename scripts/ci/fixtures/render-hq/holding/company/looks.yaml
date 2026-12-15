@@ -1,0 +1,8 @@
+schema: looks/1
+departments:
+  legal:
+    icon: scale
+    colour: steel
+  tax:
+    icon: calculator
+    colour: silver

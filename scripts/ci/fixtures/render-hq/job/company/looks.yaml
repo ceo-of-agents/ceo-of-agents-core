@@ -1,0 +1,7 @@
+schema: looks/1
+departments:
+  operations:
+    icon: workflow
+    colour: lime
+  meeting-notes:
+    colour: neutral

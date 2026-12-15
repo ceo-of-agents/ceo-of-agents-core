@@ -1,0 +1,10 @@
+schema: looks/1
+departments:
+  business:
+    icon: briefcase
+    colour: navy
+  engineering:
+    icon: code
+    colour: blue
+  data-export:
+    colour: neutral

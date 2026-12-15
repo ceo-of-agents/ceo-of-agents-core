@@ -1,0 +1,12 @@
+schema: looks/1
+departments:
+  engineering:
+    icon: code
+    colour: blue
+  legal:
+    icon: scale
+    colour: steel
+  support:
+    colour: neutral
+  reviewer:
+    colour: neutral

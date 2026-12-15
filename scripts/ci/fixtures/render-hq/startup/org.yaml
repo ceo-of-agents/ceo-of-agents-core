@@ -1,0 +1,84 @@
+schema: org/5
+framework_version: @VERSION@
+org:
+  id: BOLT
+  name: Bolt
+  level: company              # company | holding
+  purpose: startup          # job | product | startup | company | personal
+  status: open                  # open | closed; closed = read-only, see the close-org skill
+ceo:
+  role_id: ceo      # the CEO is a role, not a hard-coded person
+  display_name: "Alex"   # optional
+  profile: non-technical   # technical | non-technical: how the chief of staff words things in chat
+cos:
+  display_name: "Robin"   # role name or persona, the CEO's choice
+language:
+  chat: en       # language the CoS uses with the CEO, and of the lines the CEO reads in hq
+  files: en      # language of every other file in hq
+models:
+  tiers: [opus, sonnet, haiku]  # most to least capable
+  cos: opus
+  departments: sonnet   # applies to departments unless overridden below
+  workers: one-down             # a rule, not a model: one tier below the parent; never escalate
+# Zero departments is valid. Item shape:
+#  - id: engineering            # kebab-case; departments/<id>/charter.md, cards and handoffs
+#    agent: mike                # agent name: persona in lowercase, or the id; file .claude/agents/<agent>.md
+#    from_catalog: engineering  # catalog id, "custom", or "own" (your own agent or skill, used as it is)
+#    display_name: Engineering  # role name or persona, the CEO's choice
+#    model: opus
+#    workers: same              # optional: top model, workers included (only with the top tier)
+#    connectors: []             # MCP tool patterns granted to this department only; none at setup
+departments:
+  - id: business
+    agent: business
+    from_catalog: business
+    display_name: Business
+    model: sonnet
+    connectors: []
+  - id: engineering
+    agent: engineering
+    from_catalog: engineering
+    adapted: true
+    display_name: Engineering
+    model: sonnet
+    connectors: []
+  - id: data-export
+    agent: data-export
+    from_catalog: custom
+    display_name: Data export
+    model: sonnet
+    connectors: []
+gates:                          # action ids from the framework gate table
+  free: [issues-and-labels, comments, drafts, open-pr, research, hq-write]
+  notice: [push-non-deploy-branch, hq-commit, publish]
+  ok: [dispatch-pushing-department, merge, deploy, contact-people, spend-money, rotate-secrets, delete-data, org-or-repo-settings, change-brand-rules, change-policy-rules, file-or-sign, make-payment]
+  destructive: deny   # deny | ask: destructive commands (force push, deletes, history rewrites) refused, or asked every time
+accounts:
+  forbidden_connectors: []   # optional: connectors no agent of this org may use; added only through a decision
+# Product repos, read by charters, agents and skills (never copied). [] for none. Item shape:
+#  - slug: owner/name           # full GitHub slug; owners may differ
+#    role: code                 # short: code, site, docs or hq
+#    visibility: public         # public | private; public repos get no internal names, codes or hq content
+#    issues_home: true          # exactly one item: where cross-cutting issues go (may be the hq)
+#    protected: true            # true: agents ask you before any write there; the hq is always false
+#    planned: true              # optional: not created yet; the CoS asks you to create it
+# Local clone paths are per machine: repo_paths in accounts.local.yaml, not here.
+repos:
+  - slug: bolt/bolt-web
+    role: code
+    visibility: public
+    issues_home: true
+    protected: false
+# none, or a GitHub Project: kind github-project, owner (org or user login), number, status_field
+tracker:
+  kind: github-project
+  owner: bolt
+  number: 2
+  status_field: "Status"
+policy: null
+# Either `null` (no holding policy) or:
+#  repo: <git remote of the holding's policies repo>
+#  local: <path to the CEO's local clone of the policies repo, read-only>
+#  pin: <commit sha>
+policies_repo: null
+employer_rules: null

@@ -1,0 +1,69 @@
+schema: org/5
+framework_version: @VERSION@
+org:
+  id: ACMEHQ
+  name: Acme Holding
+  level: holding              # company | holding
+  purpose: company          # job | product | startup | company | personal
+  status: open                  # open | closed; closed = read-only, see the close-org skill
+ceo:
+  role_id: ceo      # the CEO is a role, not a hard-coded person
+  display_name: ""   # optional
+  profile: non-technical   # technical | non-technical: how the chief of staff words things in chat
+cos:
+  display_name: "Chief of staff"   # role name or persona, the CEO's choice
+language:
+  chat: en       # language the CoS uses with the CEO, and of the lines the CEO reads in hq
+  files: en      # language of every other file in hq
+models:
+  tiers: [opus, sonnet, haiku]  # most to least capable
+  cos: opus
+  departments: opus   # applies to departments unless overridden below
+  workers: one-down             # a rule, not a model: one tier below the parent; never escalate
+# Zero departments is valid. Item shape:
+#  - id: engineering            # kebab-case; departments/<id>/charter.md, cards and handoffs
+#    agent: mike                # agent name: persona in lowercase, or the id; file .claude/agents/<agent>.md
+#    from_catalog: engineering  # catalog id, "custom", or "own" (your own agent or skill, used as it is)
+#    display_name: Engineering  # role name or persona, the CEO's choice
+#    model: opus
+#    workers: same              # optional: top model, workers included (only with the top tier)
+#    connectors: []             # MCP tool patterns granted to this department only; none at setup
+departments:
+  - id: legal
+    agent: legal
+    from_catalog: legal
+    display_name: Legal
+    model: opus
+    connectors: []
+  - id: tax
+    agent: tax
+    from_catalog: tax
+    display_name: Tax
+    model: opus
+    connectors: []
+gates:                          # action ids from the framework gate table
+  free: [issues-and-labels, drafts, open-pr, research, hq-write]
+  notice: [comments, push-non-deploy-branch, hq-commit, dispatch-pushing-department]
+  ok: [merge, deploy, publish, contact-people, spend-money, rotate-secrets, delete-data, org-or-repo-settings, change-brand-rules, change-policy-rules, file-or-sign, make-payment]
+  destructive: deny   # deny | ask: destructive commands (force push, deletes, history rewrites) refused, or asked every time
+accounts:
+  forbidden_connectors: []   # optional: connectors no agent of this org may use; added only through a decision
+# Product repos, read by charters, agents and skills (never copied). [] for none. Item shape:
+#  - slug: owner/name           # full GitHub slug; owners may differ
+#    role: code                 # short: code, site, docs or hq
+#    visibility: public         # public | private; public repos get no internal names, codes or hq content
+#    issues_home: true          # exactly one item: where cross-cutting issues go (may be the hq)
+#    protected: true            # true: agents ask you before any write there; the hq is always false
+#    planned: true              # optional: not created yet; the CoS asks you to create it
+# Local clone paths are per machine: repo_paths in accounts.local.yaml, not here.
+repos: []
+# none, or a GitHub Project: kind github-project, owner (org or user login), number, status_field
+tracker: none
+policy: null
+policies_repo:
+  local: /home/me/acme/policies
+  remote: ""
+# A mapping:
+#  local: <path to the policies repo on the CEO's machine, outside this hq>
+#  remote: <git remote, or "" when none yet>
+employer_rules: null

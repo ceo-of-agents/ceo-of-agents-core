@@ -1,0 +1,11 @@
+schema: looks/1
+departments:
+  health:
+    icon: heart-pulse
+    colour: plum
+  money:
+    icon: piggy-bank
+    colour: moss
+  paperwork:
+    icon: folder-open
+    colour: steel
