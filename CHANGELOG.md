@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.45.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.44.0...v0.45.0) (2026-12-15)
+
+
+### Features
+
+* **init-fleet:** ask and confirm, then render the hq with one script call ([#218](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/218)) ([9f051bb](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/9f051bb7ad7857ca639ba497f9c0561229f3a37c))
+
 ## [0.44.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.43.0...v0.44.0) (2026-12-15)
 
 
