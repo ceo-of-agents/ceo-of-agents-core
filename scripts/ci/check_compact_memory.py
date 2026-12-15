@@ -9,7 +9,8 @@
 - The exact hook commands, run through `sh -c`, never exit 2, with and without
   the script present.
 - Every place that holds the settings block (the init-fleet skill and the
-  migration note) has both hooks exactly once.
+  migration note, unreleased or folded into a versioned migration) has both
+  hooks exactly once.
 """
 import json
 import os
@@ -23,7 +24,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "compact-memory.py"
 SKILL = ROOT / "skills" / "init-fleet" / "SKILL.md"
-MIGRATION = ROOT / "migrations" / "unreleased" / "213-compact-memory-hooks.md"
 
 CMD = {
     mode: 'python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py" %s || python "${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py" %s || exit 1' % (mode, mode)
@@ -145,6 +145,21 @@ def test_commands():
                 check("restore command, missing state: exit 0", r.returncode == 0 and r.stdout == b"")
 
 
+def migration_notes():
+    """(relative path, path) of every place the compaction hooks migration note lives."""
+    found = []
+    unreleased = ROOT / "migrations" / "unreleased" / "213-compact-memory-hooks.md"
+    if unreleased.is_file():
+        found.append((unreleased.relative_to(ROOT).as_posix(), unreleased))
+    for path in sorted((ROOT / "migrations").glob("*.md")):
+        if path.name == "README.md":
+            continue
+        text = path.read_text(encoding="utf-8")
+        if re.search(r"```json\n[^`]*PreCompact", text):
+            found.append((path.relative_to(ROOT).as_posix(), path))
+    return found
+
+
 def hooks_block(text, label):
     """Find the JSON object that has a PreCompact key in a Markdown file."""
     for m in re.finditer(r"```json\n(.*?)```", text, re.S):
@@ -158,7 +173,11 @@ def hooks_block(text, label):
 
 
 def test_settings_blocks():
-    for path, label in ((SKILL, "init-fleet skill"), (MIGRATION, "migration note")):
+    notes = migration_notes()
+    check("migration note for the compaction hooks found in migrations/unreleased/ or a versioned migration", bool(notes))
+    places = [(SKILL, "init-fleet skill")]
+    places += [(path, "migration note (%s)" % rel) for rel, path in notes]
+    for path, label in places:
         if not path.exists():
             check(label + " exists", False, str(path))
             continue
