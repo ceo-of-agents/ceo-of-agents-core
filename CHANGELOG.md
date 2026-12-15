@@ -2,6 +2,20 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.40.2](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.40.1...v0.40.2) (2026-12-14)
+
+
+### Bug fixes
+
+* document the inbox hold flag ([#204](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/204)) ([eb2ac3e](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/eb2ac3eb4977a3862b855dd0e71eaa41e1f2be71))
+
+## [0.40.1](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.40.0...v0.40.1) (2026-12-14)
+
+
+### Bug fixes
+
+* **agents:** departments wait for their workers before handing back ([#201](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/201)) ([67bf08f](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/67bf08f371461db8497785949541bf65ea48c433))
+
 ## [0.40.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.39.0...v0.40.0) (2026-12-14)
 
 

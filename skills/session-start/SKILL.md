@@ -47,7 +47,7 @@ Every file this skill writes in the hq is written by a `worker` (one tier down, 
 
 8. **Private data on this computer** (only when `org.purpose` is `personal`). If `private/` is missing or empty, say once in the status: "`private/` is empty on this computer: personal data does not travel with git. If you keep it on another computer, copy it here yourself." Never copy, sync or push it yourself.
 
-9. **Process the inbox.** Handle each handoff with the `intake` skill, then delete the processed notes in the same commit.
+9. **Process the inbox.** Handle each handoff with the `intake` skill, then delete the processed notes in the same commit. Skip notes with `hold: true` in the frontmatter, but list each in the status (step 11) with its title and since when (`held_since`, else `date`); flag one held for more than 7 days ("held for N days, check it").
 
 10. **Period summaries** (only in a normal start; skipped when the org is closed). Write the one-sentence summaries of the calendar periods that closed since the last session, into `company/threads/period-summaries.json`. Rules in `${CLAUDE_PLUGIN_ROOT}/schemas/threads.md`, "Period summaries file":
    - When: after the inbox (step 9). A period is closed when its last day is before today.

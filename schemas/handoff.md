@@ -8,7 +8,7 @@ A handoff is what a department (or any outside surface) leaves for the chief of 
 
 - `<from>` and `<to>` are department ids or `cos`; `<slug>` is kebab-case.
 
-## Frontmatter (five required fields, two optional)
+## Frontmatter (five required fields, four optional)
 
 | Field | Allowed values |
 |---|---|
@@ -21,6 +21,8 @@ A handoff is what a department (or any outside surface) leaves for the chief of 
 Optional: `title`, a short plain-language title of the handoff (under 80 characters, no codes), for a reader or a front-end that lists the notes. Leave the line out when there is none; the filename slug then serves as the title.
 
 Optional: `initiative`, the slug of the initiative the brief named (see `schemas/initiative.md`). Leave the line out when there is none. The CoS then updates that initiative's `status.md`.
+
+Optional: `hold: true`, marking a note that is not ready to process. A department sets it on a note it is still updating and removes it when the note is final. The CoS sets it when it deliberately keeps a note for later and removes it when it processes the note. Optional with it: `held_since` (`YYYY-MM-DD`), the day the hold started; when it is missing, `date` serves. Leave both lines out when the note is not held. A front-end may show held notes apart from the ones waiting to be read.
 
 If `needs_ceo_decision` is `yes`, `proposed_card` must be a question and the CoS adds a decision card (with a new D code) to company/decision-queue.md. If `no`, `proposed_card` is `none`.
 
