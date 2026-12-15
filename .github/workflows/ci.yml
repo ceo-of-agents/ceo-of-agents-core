@@ -78,3 +78,7 @@ jobs:
       - name: Department Bash guard
         if: ${{ !cancelled() }}
         run: python scripts/ci/check_bash_guard.py
+
+      - name: Compaction hooks
+        if: ${{ !cancelled() }}
+        run: python scripts/ci/check_compact_memory.py

@@ -43,13 +43,17 @@ This org has no departments yet. The CoS proposes one through a decision card wh
 <!-- END IF -->
 ## Rhythms (on demand only)
 
-No scheduled automation and no background process; the only hook is the guard on a department agent's own shell commands, which runs only while that agent works. The framework runs nothing unless the CEO opens a session. A scheduled task you set up in your Claude app is yours: ask the CoS to change it and it lists the existing tasks and edits that one in place, never a duplicate (a session `/loop` task has no update: it deletes and recreates it). If the session has no scheduling tool, the CoS says so in one sentence and gives you the steps in the app: Code tab, "Scheduled" in the sidebar, open the task, Edit, change the schedule, save.
+No scheduled automation and no background process; the hooks are the guard on a department agent's own shell commands, which runs only while that agent works, and two that keep the hq as memory when Claude Code compacts a session (see "Compaction"). The framework runs nothing unless the CEO opens a session. A scheduled task you set up in your Claude app is yours: ask the CoS to change it and it lists the existing tasks and edits that one in place, never a duplicate (a session `/loop` task has no update: it deletes and recreates it). If the session has no scheduling tool, the CoS says so in one sentence and gives you the steps in the app: Code tab, "Scheduled" in the sidebar, open the task, Edit, change the schedule, save.
 
 | Rhythm | What | How |
 |---|---|---|
 | Weekly brief | What changed, numbers, decisions needed, and a cleanup check that proposes what to archive | The CEO asks for a brief; the CoS runs its `weekly-brief` procedure and writes `company/briefs/YYYY-MM-DD-weekly.md`. |
 | Batched approvals | Several OKs in one pass | Departments prepare, the CoS lists the items by title in "Waiting on the CEO", the CEO approves in free words. |
 | Review | Risks, metrics trend, charters | On request. |
+
+## Compaction
+
+When Claude Code compacts a session, the history becomes a model-written summary. Two hooks in `.claude/settings.json` keep the hq as the memory: before compaction, `.claude/hooks/compact-memory.py precompact` tells the summary to keep only the current ask, what is done and the next step, and to cite hq file paths (`company/state.md`, `company/decision-queue.md`, `decisions/`, `inbox/`, `initiatives/`) instead of paraphrasing them; after it, `compact-memory.py restore` adds the whole `company/state.md` from disk as context (capped at 32 KiB). `CLAUDE.md` is reloaded by Claude Code itself. If Python is missing or a file is unreadable, nothing is added and compaction goes on.
 
 ## How decisions flow
 
