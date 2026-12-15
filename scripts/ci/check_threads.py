@@ -497,10 +497,50 @@ def cli_cases(errors):
         errors.append("cli: a bad --today must exit 2")
 
 
+def touched_cases(errors):
+    """--touched flags a changed card that was not refreshed, and skips unchanged ones."""
+    def git(root, *args):
+        subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", *args],
+                       check=True, capture_output=True)
+
+    def run(root):
+        result = subprocess.run([sys.executable, str(SCRIPT), str(root), "--touched", "--today", "2026-12-16"],
+                                capture_output=True, text=True)
+        return result.returncode, result.stdout
+
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        threads = root / "company" / "threads"
+        threads.mkdir(parents=True)
+        (threads / "beta-price.md").write_text(card(), encoding="utf-8")
+        git(root, "init", "-q")
+        git(root, "add", "-A")
+        git(root, "commit", "-q", "-m", "init")
+        code, out = run(root)
+        if code != 0 or "beta-price" in out:
+            errors.append(f"touched: an unchanged old card must not be flagged:\n{out}")
+        (threads / "beta-price.md").write_text(card() + "\nMore.\n", encoding="utf-8")
+        code, out = run(root)
+        if code != 0 or "beta-price.md: the card changed but updated is 2026-03-04" not in out:
+            errors.append(f"touched: a changed card with an old updated must be flagged:\n{out}")
+        (threads / "beta-price.md").write_text(card(updated="2026-12-16"), encoding="utf-8")
+        code, out = run(root)
+        if "line_as_of 2026-03-04 is older than updated 2026-12-16" not in out or "the card changed" in out:
+            errors.append(f"touched: a stale line_as_of must be the only finding:\n{out}")
+        (threads / "beta-price.md").write_text(card(updated="2026-12-16", line_as_of="2026-12-16"), encoding="utf-8")
+        code, out = run(root)
+        if "beta-price.md:" in out:
+            errors.append(f"touched: a refreshed card must not be flagged:\n{out}")
+        (threads / "new-topic.md").write_text(card(opened="2026-12-16", updated="2026-12-10", line_as_of="2026-12-10"), encoding="utf-8")
+        code, out = run(root)
+        if "new-topic.md: the card changed" not in out:
+            errors.append(f"touched: a new card with an old updated must be flagged:\n{out}")
+
+
 def main():
     errors = []
     for check in (schema_sync, app_guard_cases, shipped_files, no_leftovers, fixtures, card_cases, index_cases,
-                  periods_cases, cost_guard_cases, cli_cases):
+                  periods_cases, cost_guard_cases, cli_cases, touched_cases):
         check(errors)
     for error in errors:
         print(f"error: {error}")

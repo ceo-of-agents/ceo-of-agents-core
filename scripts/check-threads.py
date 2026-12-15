@@ -2,6 +2,7 @@
 """Check an hq's topic cards, their index and the period summaries file.
 
 Usage: python3 check-threads.py [hq-dir] [--today YYYY-MM-DD] [--complete]
+       python3 check-threads.py [hq-dir] --touched [--today YYYY-MM-DD]
        python3 check-threads.py --app-line "<session line>"
        (default hq-dir: the current directory; default today: the local date)
 
@@ -31,6 +32,11 @@ the argument is not a directory. Needs only the standard library; with PyYAML
 the card frontmatter is parsed as YAML, without it a flat "key: value" reader
 is used. A missing company/threads/ is valid.
 
+With --touched (run before the commit), checks only the cards that git reports as
+changed or new in company/threads/: `updated` must be today and `line_as_of` must
+not be older than `updated`, so a resumed topic is refreshed in the same turn
+(schemas/threads.md, "Line rewrite rule"). Same output and exit code as above.
+
 With --app-line, prints one line, "app guard: ok" or "app guard: update the app
 first (app <version or unknown>, needs <min>)", and exits 0: an app session whose
 line has no "(app X.Y.Z)", or a version below MIN_APP_VERSION, must not get
@@ -42,6 +48,7 @@ keeps them in sync and tests the rules on fixture hqs.
 import datetime as dt
 import json
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -406,13 +413,42 @@ def check_dir(threads, today, complete=False):
     return problems, warnings, notes
 
 
+def touched_problems(root, today):
+    """Problems of the cards git reports as changed or new under company/threads/.
+    A touched card must have updated == today and line_as_of not before updated."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", str(root), "status", "--porcelain", "--untracked-files=all", "--", "company/threads"],
+            capture_output=True, text=True, check=True,
+        )
+    except (OSError, subprocess.CalledProcessError):
+        return [], ["not a git work tree: --touched checked nothing"]
+    out = []
+    for entry in result.stdout.splitlines():
+        name = entry[3:].split(" -> ")[-1].strip().strip('"')
+        path = root / name
+        if not name.endswith(".md") or path.name == "README.md" or not path.is_file():
+            continue
+        front, _ = split_card(path.read_text(encoding="utf-8"))
+        if not front:
+            continue
+        updated, as_of = parse_date(front.get("updated")), parse_date(front.get("line_as_of"))
+        if updated != today:
+            out.append(f"{path.name}: the card changed but updated is {front.get('updated')}, not {today.isoformat()}")
+        if updated and as_of and as_of < updated:
+            out.append(f"{path.name}: line_as_of {as_of.isoformat()} is older than updated {updated.isoformat()}: rewrite the line")
+    return out, []
+
+
 def main(argv):
-    today, complete, target = dt.date.today(), False, "."
+    today, complete, target, touched = dt.date.today(), False, ".", False
     args = list(argv)
     while args:
         arg = args.pop(0)
         if arg == "--complete":
             complete = True
+        elif arg == "--touched":
+            touched = True
         elif arg == "--app-line" and args:
             print(app_guard_line(args.pop(0)))
             return 0
@@ -425,10 +461,14 @@ def main(argv):
             target = arg
     root = Path(target)
     if not root.is_dir():
-        print("usage: python3 check-threads.py [hq-dir] [--today YYYY-MM-DD] [--complete] | --app-line LINE", file=sys.stderr)
+        print("usage: python3 check-threads.py [hq-dir] [--today YYYY-MM-DD] [--complete] [--touched] | --app-line LINE", file=sys.stderr)
         print(f"error: not a directory: {target}", file=sys.stderr)
         return 2
     problems, warnings, notes = check_dir(root / "company" / "threads", today, complete)
+    if touched:
+        more, more_notes = touched_problems(root, today)
+        problems.extend(more)
+        notes.extend(more_notes)
     for item in problems:
         print(f"problem: {item}")
     for item in warnings:

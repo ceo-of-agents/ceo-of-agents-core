@@ -82,7 +82,7 @@ In a continued session:
 
 ## Resume chapter
 
-A first user message whose first line starts with `[ceo-of-agents] Resume chapter:` (match this prefix on the first line of the message; in a continued session, on the first line after `--- New message ---`) gets the same quiet start as a continued session: steps 1 to 4 of "Continued session", no status. Then follow `${CLAUDE_PLUGIN_ROOT}/schemas/threads.md`, "Resume message": read only that chapter's card, reply starting with its marker, answer from the card first, then the new message.
+A first user message whose first line starts with `[ceo-of-agents] Resume chapter:` (match this prefix on the first line of the message; in a continued session, on the first line after `--- New message ---`) gets the same quiet start as a continued session: steps 1 to 4 of "Continued session", no status. Then follow `${CLAUDE_PLUGIN_ROOT}/schemas/threads.md`, "Resume message": read only that chapter's card, reply starting with its marker, answer from the card first, then the new message. In the same turn, rewrite that card's `line` and set `line_as_of` and `updated` to today ("Line rewrite rule" in the same schema), and run `python3 ${CLAUDE_PLUGIN_ROOT}/scripts/check-threads.py --touched` before the commit.
 
 ## Rules
 

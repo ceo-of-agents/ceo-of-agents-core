@@ -45,7 +45,7 @@ In an app session (the system prompt has a line starting `[ceo-of-agents] app se
 - The same link anywhere else in a text is a reference: the app jumps to the topic or opens the card.
 - Mark a topic only when the subject changes (see "Fewer, broader topics"), not on every reply.
 - Only the CoS marks topics.
-- A marker with an existing slug means that topic continues, for example after a resume.
+- A marker with an existing slug means that topic continues, for example after a resume. The card is then refreshed in the same turn (see "Line rewrite rule").
 - Terminal sessions (no app session line) have no markers. The cards are still kept.
 
 ## Fewer, broader topics
@@ -111,6 +111,8 @@ The CoS rewrites `line` and `line_as_of` of a topic whenever that topic got new 
 
 - at the latest when the topic changes (the next marker) or the chat ends;
 - right away when the CEO's position changed (a decision taken, an item approved or dropped).
+
+When a marker reuses an existing card (a resumed topic, or a card written weeks ago by a backfill), in the same turn the CoS rewrites `line` to where the CEO stands now and sets `line_as_of` and `updated` to today. Otherwise a front end places the topic at the old date and shows an old line. Before the commit, `python3 scripts/check-threads.py --touched` flags a changed card whose `updated` is not today or whose `line_as_of` is older than `updated`.
 
 Only touched topics are rewritten. Opening the timeline never triggers a rewrite. A line older than the topic's last message is shown by the app with an "as of" marker, which covers the gap until the next rewrite.
 
