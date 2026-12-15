@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.42.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.41.0...v0.42.0) (2026-12-15)
+
+
+### Features
+
+* guard department agents' own shell commands with a PreToolUse hook ([#209](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/209)) ([d73a295](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/d73a2954f44ab31f57b42b2058b704c8c58fed72))
+
 ## [0.41.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.40.2...v0.41.0) (2026-12-15)
 
 
