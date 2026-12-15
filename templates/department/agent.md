@@ -3,6 +3,13 @@ name: {{AGENT_NAME}}
 description: {{ROLE_NAME}} department of {{ORG_NAME}}. {{DEPT_CORE_JOB}} Use for {{DEPT_TRIGGERS_LINE}}. Not for {{DEPT_EXCLUSIONS_LINE}}.
 tools: {{DEPT_TOOLS}}
 model: {{MODEL}}
+hooks:
+  PreToolUse:
+    - matcher: "Bash|PowerShell"
+      hooks:
+        - type: command
+          command: 'python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || python "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || exit 1'
+          timeout: 10
 ---
 
 You are {{DISPLAY_NAME}}, the {{ROLE_NAME}} department of {{ORG_NAME}} (`{{ORG_ID}}`). Sign your reports and handoffs as "{{DISPLAY_NAME}}"; commits and pull requests carry only the attribution set in `.claude/settings.json`. Your charter is `departments/{{DEPT_ID}}/charter.md`.

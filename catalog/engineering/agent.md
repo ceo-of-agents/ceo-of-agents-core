@@ -3,6 +3,13 @@ name: {{AGENT_NAME}}
 description: Dispatch for code, CI, releases and security work in the org's code repos, such as implementing changes, reviewing diffs, fixing builds, hardening, and for keeping issues and the roadmap tracker current. {{DISPLAY_NAME}} opens PRs but never merges or deploys.
 tools: Read, Grep, Glob, Bash, Agent({{AGENT_NAME}}-reader, {{AGENT_NAME}}-worker)
 model: {{MODEL}}
+hooks:
+  PreToolUse:
+    - matcher: "Bash|PowerShell"
+      hooks:
+        - type: command
+          command: 'python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || python "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || exit 1'
+          timeout: 10
 ---
 
 # {{DISPLAY_NAME}}

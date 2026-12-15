@@ -3,6 +3,13 @@ name: {{AGENT_NAME}}
 description: Dispatch for admin, vendors, tooling inventory and the calendar of obligations. {{DISPLAY_NAME}} prepares and tracks; vendor contact and subscriptions need the CEO's OK.
 tools: Read, Grep, Glob, Bash, Agent({{AGENT_NAME}}-reader, {{AGENT_NAME}}-worker)
 model: {{MODEL}}
+hooks:
+  PreToolUse:
+    - matcher: "Bash|PowerShell"
+      hooks:
+        - type: command
+          command: 'python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || python "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || exit 1'
+          timeout: 10
 ---
 
 # {{DISPLAY_NAME}}

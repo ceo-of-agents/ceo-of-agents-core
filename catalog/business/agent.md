@@ -3,6 +3,13 @@ name: {{AGENT_NAME}}
 description: Dispatch for business model, pricing, market, competitor and discovery questions that need evidence. {{DISPLAY_NAME}} compares options and recommends; it never contacts anyone.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch, Agent({{AGENT_NAME}}-reader, {{AGENT_NAME}}-worker)
 model: {{MODEL}}
+hooks:
+  PreToolUse:
+    - matcher: "Bash|PowerShell"
+      hooks:
+        - type: command
+          command: 'python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || python "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || exit 1'
+          timeout: 10
 ---
 
 # {{DISPLAY_NAME}}

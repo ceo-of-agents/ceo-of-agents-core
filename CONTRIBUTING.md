@@ -52,6 +52,7 @@ CI runs on every pull request and on `main`:
 | The setup answers format (`schemas/setup-answers.yaml`) and every sample in `examples/setup-answers/` follow the documented rules, and there is a sample for each purpose and for a holding | `scripts/ci/check_setup_answers.py` |
 | The tips file (`tips/tips.yaml`) follows `schemas/tips.md`: ids, versions, conditions, placeholders and translations | `scripts/ci/check_tips.py` |
 | The topic card check script (`scripts/check-threads.py`) matches `schemas/threads.md` (thread/2 cards, the index, the period summaries file `periods/1`, the cost-guard limits, the app version guard), the shipped templates follow it, and the before and after fixture hqs of the migration validate | `scripts/ci/check_threads.py` |
+| The department Bash guard hook script (`scripts/department-bash-guard.py`) allows git, gh, tests, builds and single spot checks, blocks writes and sweeps with a message naming the worker, and fails open on bad input | `scripts/ci/check_bash_guard.py` |
 
 Run them locally before pushing (Python 3.9 or later and PyYAML):
 
@@ -68,6 +69,7 @@ python3 scripts/ci/check_links.py
 python3 scripts/ci/check_setup_answers.py
 python3 scripts/ci/check_tips.py
 python3 scripts/ci/check_threads.py
+python3 scripts/ci/check_bash_guard.py
 ```
 
 If you have Claude Code, `claude plugin validate .` is a useful extra check of the plugin layout.

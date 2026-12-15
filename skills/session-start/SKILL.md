@@ -89,6 +89,6 @@ A first user message whose first line starts with `[ceo-of-agents] Resume chapte
 - Read-only except: `accounts.local.yaml` (step 5), A items in `company/state.md` (steps 3 and 6), and what the `intake` skill writes (step 9) and the period summaries (step 10).
 - In a closed org nothing is written at all (see step 2).
 - Never commit `accounts.local.yaml` or anything under `private/`.
-- No scheduled automation and no hooks: this routine runs when the CEO opens a session.
+- No scheduled automation and no background process (the only hook is the guard on a department agent's own shell commands): this routine runs when the CEO opens a session.
 - A resume-chapter start follows "Resume chapter" (the quiet start, no status).
 - A continued session follows "Continued session": the same rules, with the steps it skips and no status.
