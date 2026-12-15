@@ -2,6 +2,18 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.43.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.42.0...v0.43.0) (2026-12-15)
+
+
+### Features
+
+* keep the hq as memory across compaction with two hooks ([#214](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/214)) ([3b9d0a8](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/3b9d0a82e0592796c0770f6ee60a1c1c44d0339d))
+
+
+### Bug fixes
+
+* **ci:** find the compaction hooks migration note after the release fold ([#217](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/217)) ([6104152](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/610415246c55c8107ac16689391df2c5088a0d19))
+
 ## [0.42.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.41.0...v0.42.0) (2026-12-15)
 
 
