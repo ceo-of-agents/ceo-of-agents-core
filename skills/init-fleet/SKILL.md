@@ -350,6 +350,21 @@ Before generating, tell the CEO that the wizard writes into `.claude/` (`.claude
 
     Set `next_action` to the last number plus 1 (1 if there is no item). If there is no item, the section is `- none`. Never omit the `since` date. Risks and Open decisions stay `- none` unless the CEO says otherwise (the A items are the only record, and decision 0001 holds the details).
 13. `.claude/settings.json` is merged, never replaced. If it exists (the project-scope install writes `enabledPlugins`), keep every existing key and add or replace only `attribution` (answers b and c; for answer a or a deferred answer, leave it as it is) and the permission rules below. If it does not exist, write it with `enabledPlugins` (only if the CEO agreed, for example `{ "enabledPlugins": { "ceo-of-agents@ceo-of-agents": true } }`; check the marketplace name in `${CLAUDE_PLUGIN_ROOT}/.claude-plugin/marketplace.json` first), `attribution` (only for answers b and c) and the permission rules. The permission rules are always written, from the `gates`, `repos`, `tracker` and `accounts.forbidden_connectors` just written to `org.yaml`, following `${CLAUDE_PLUGIN_ROOT}/gates/permissions.md`, section "Write the rules": free and notice actions go to `permissions.allow` unless their group is marked `ask` under "When free" (always with `Skill(ceo-of-agents:*)`, which a non-interactive run (`claude -p`) needs: there, an unapproved skill call is denied), `ok` actions and writes on protected repos go to `permissions.ask`, and the deny baseline and the guards of "Never, in any mode" and "Rule groups" are written whatever the tiers (`permissions.deny`, or `permissions.ask` with `gates.destructive: ask`; `permissions.ask` for `git reset --hard`). Keep every other entry and every other key of `permissions`. Claude Code applies allow rules from `.claude/settings.json` only in a folder the user has trusted; the setup session itself runs in this folder, so the trust prompt has normally been accepted already.
+    Also copy `${CLAUDE_PLUGIN_ROOT}/scripts/compact-memory.py` to `.claude/hooks/compact-memory.py` (create the folder; overwrite: the plugin owns this file) and add these two hooks to the `hooks` key, so the hq stays the memory when Claude Code compacts a session. Add each only if absent (same event, and a command that contains `compact-memory.py`); keep every other hook and every other key. A `compact-memory.py` command that differs from the one below is replaced, not duplicated:
+
+    ```json
+    {
+      "hooks": {
+        "PreCompact": [
+          { "matcher": "auto|manual", "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py\" precompact || python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py\" precompact || exit 1", "timeout": 10 } ] }
+        ],
+        "SessionStart": [
+          { "matcher": "compact", "hooks": [ { "type": "command", "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py\" restore || python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py\" restore || exit 1", "timeout": 10 } ] }
+        ]
+      }
+    }
+    ```
+
 14. `company/vision.md` and `company/strategy.md` come from the template with the answers to question 3.
 
 ## Placeholder reference
@@ -472,6 +487,7 @@ Run them and fix what fails; report the results:
 - A changed catalog department has `adapted: true` in `org.yaml`, a "Changes for this org" section at the end of both its charter and its agent file, and a `tools:` line equal to the catalog one plus the abilities added and minus the ones dropped (only web abilities can change); a non-advisory one still has `Bash`, `Agent(<agent>-reader, <agent>-worker)` and no `Edit` or `Write`; an advisory one still has no `Agent` and no `Bash`.
 - A brought-in department has `from_catalog: own`, `kind`, `location`, no `model`, a charter rendered from `own-charter.md`, and no file in `.claude/agents/`; the setup wrote nothing outside the hq for it.
 - Every department agent file with `Agent(` in `tools:` has the `hooks:` block with `department-bash-guard.py`, the script exists at `.claude/hooks/department-bash-guard.py`, and advisory, own, reader and worker files have no `hooks:`.
+- `.claude/hooks/compact-memory.py` exists and `.claude/settings.json` has the `PreCompact` and the `SessionStart` (matcher `compact`) hook exactly once each, next to any hooks it had.
 - Every `Agent(...)` entry in the `tools:` of any agent file names an existing `.claude/agents/<name>.md`.
 - The files in `departments/` match the departments in `org.yaml`, and the display names appear in `CLAUDE.md`.
 - No department has a connector: every department in `org.yaml` has `connectors: []`, no `.claude/agents/*.md` lists an `mcp__` tool, and `accounts.forbidden_connectors` is `[]`. This holds also when services were read after question 1.

@@ -1,5 +1,5 @@
 schema: org/5
-framework_version: @VERSION@
+framework_version: 0.0.0-golden
 org:
   id: ACMEJOB
   name: Acme job

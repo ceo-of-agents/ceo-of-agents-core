@@ -8,7 +8,7 @@
 
 ## Context
 
-Il mio lavoro (`IML`) was set up with ceo-of-agents @VERSION@. The setup wizard asked 3 question groups; rows marked not applicable were skipped. Services read at setup to pre-fill answers (read-only, only those marked as this org's; nothing granted): none. The answers below are the starting configuration. They live in `org.yaml`, which stays the source of truth for the current values.
+Il mio lavoro (`IML`) was set up with ceo-of-agents 0.0.0-golden. The setup wizard asked 3 question groups; rows marked not applicable were skipped. Services read at setup to pre-fill answers (read-only, only those marked as this org's; nothing granted): none. The answers below are the starting configuration. They live in `org.yaml`, which stays the source of truth for the current values.
 
 The express path was used: four answers were given (language, purpose, name, departments) and every other answer took its documented default (`schemas/setup-answers.yaml`, "Express path"). Defaults taken:
 

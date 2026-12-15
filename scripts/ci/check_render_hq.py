@@ -4,7 +4,7 @@
 Renders every sample of examples/setup-answers/ (render.date pinned to 2026-01-01)
 into a temporary folder and compares the tree with scripts/ci/fixtures/render-hq/<sample>/
 byte for byte (a holding also renders its policies repo, kept under policies-repo/).
-The framework version is replaced by @VERSION@ before comparing and storing, so a
+The framework version is replaced by 0.0.0-golden before comparing and storing, so a
 release does not change the fixtures. On each rendered tree it also runs
 scripts/check-dry-run.py, `sh scripts/check-boot-set.sh` (last line `verdict: ok`)
 and the leftover search. Negative tests: invalid answers write nothing and exit 1; a
@@ -37,6 +37,8 @@ SCRIPT = ROOT / "scripts" / "render-hq.py"
 PIN_DATE = "2026-01-01"
 LEFTOVER = re.compile(r"\{\{|<!-- (IF|END IF)|# (IF|END IF)|<[A-Z]|[^(]\.\.\.|^\.\.\.", re.M)
 VERSION = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text(encoding="utf-8"))["version"]
+
+GOLDEN_VERSION = "0.0.0-golden"  # a valid YAML string that cannot occur naturally
 
 errors = []
 
@@ -74,7 +76,7 @@ def tree(root):
 
 
 def norm(data):
-    return data.replace(VERSION.encode(), b"@VERSION@")
+    return data.replace(VERSION.encode(), GOLDEN_VERSION.encode())
 
 
 def compare(name, rendered_files, fixture_dir, update):
@@ -127,6 +129,29 @@ def check_tree(name, hq, policies, answers):
                 fail("%s: leftover text in %s near %r" % (name, rel, text[max(0, hit.start() - 12):hit.end() + 12]))
 
 
+def check_hooks(name, hq):
+    """Every tree holds the compaction script and both hook entries; the guard script exists exactly when an agent file has Agent(."""
+    hq = Path(hq)
+    script = hq / ".claude" / "hooks" / "compact-memory.py"
+    if not script.is_file() or script.read_bytes() != (ROOT / "scripts" / "compact-memory.py").read_bytes():
+        fail("%s: .claude/hooks/compact-memory.py is missing or differs from scripts/compact-memory.py" % name)
+    try:
+        hooks = json.loads((hq / ".claude" / "settings.json").read_text(encoding="utf-8")).get("hooks", {})
+    except ValueError as exc:
+        fail("%s: .claude/settings.json does not parse: %s" % (name, exc))
+        return
+    for event, matcher, mode in (("PreCompact", "auto|manual", "precompact"), ("SessionStart", "compact", "restore")):
+        found = [(e.get("matcher"), h) for e in hooks.get(event, []) for h in e.get("hooks", []) if "compact-memory.py" in h.get("command", "")]
+        want = 'python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py" %s || python "${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py" %s || exit 1' % (mode, mode)
+        if len(found) != 1 or found[0][0] != matcher or found[0][1].get("command") != want or found[0][1].get("timeout") != 10:
+            fail("%s: the %s hook must be present exactly once with matcher %s and the documented command" % (name, event, matcher))
+    agents = hq / ".claude" / "agents"
+    has_agent_tool = any(re.search(r"^tools: .*\bAgent\(", p.read_text(encoding="utf-8"), re.M) for p in agents.glob("*.md")) if agents.is_dir() else False
+    guard = (hq / ".claude" / "hooks" / "department-bash-guard.py").is_file()
+    if guard != has_agent_tool:
+        fail("%s: department-bash-guard.py must exist exactly when an agent file has Agent( (script: %s, Agent(: %s)" % (name, guard, has_agent_tool))
+
+
 def positive(update, tmp):
     n = 0
     for sample in sorted(SAMPLES.glob("*.yaml")):
@@ -146,6 +171,7 @@ def positive(update, tmp):
             files.update({"policies-repo/" + rel: p for rel, p in tree(pol).items()})
         compare(name, files, FIXTURES / name, update)
         check_tree(name, hq, pol if holding else None, answers)
+        check_hooks(name, hq)
     return n
 
 

@@ -142,5 +142,31 @@
       "Bash(gh api *--method delete*)",
       "Bash(gh api *--method=delete*)"
     ]
+  },
+  "hooks": {
+    "PreCompact": [
+      {
+        "matcher": "auto|manual",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py\" precompact || python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py\" precompact || exit 1",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "compact",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py\" restore || python \"${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py\" restore || exit 1",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

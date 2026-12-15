@@ -3,7 +3,7 @@ schema: state/1
 org_id: BOLT
 level: company
 last_updated: 2026-01-01
-framework_version: @VERSION@
+framework_version: 0.0.0-golden
 next_action: 2
 next_decision: 1
 ---
