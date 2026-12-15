@@ -55,6 +55,25 @@ def read(rel):
     return (ROOT / rel).read_text(encoding="utf-8")
 
 
+# The note is folded into the versioned migration at release; this phrase finds it there.
+TOPIC_TIMELINE_SUBJECT = "chat topics without states, with a line and period summaries"
+
+
+def topic_timeline_notes():
+    """(relative path, text) of every place the topic timeline migration note lives."""
+    found = []
+    unreleased = ROOT / "migrations" / "unreleased" / "199-topic-timeline.md"
+    if unreleased.is_file():
+        found.append((unreleased.relative_to(ROOT).as_posix(), unreleased.read_text(encoding="utf-8")))
+    for path in sorted((ROOT / "migrations").glob("*.md")):
+        if path.name == "README.md":
+            continue
+        text = path.read_text(encoding="utf-8")
+        if TOPIC_TIMELINE_SUBJECT in text.lower():
+            found.append((path.relative_to(ROOT).as_posix(), text))
+    return found
+
+
 def card(**changes):
     """A valid thread/2 card; a changed field set to None is removed."""
     front = {"schema": "thread/2", "title": "Price for the beta",
@@ -129,11 +148,14 @@ def app_guard_cases(errors):
         errors.append(f"check-threads.py MIN_APP_VERSION {script.MIN_APP_VERSION} differs from schemas/threads.md {minimum}")
     if text.count(minimum) != 1:
         errors.append(f"schemas/threads.md: the minimum app version {minimum} must appear exactly once")
-    note = read("migrations/unreleased/199-topic-timeline.md")
-    if "App version guard" not in note:
-        errors.append("migration note 199 does not refer to 'App version guard'")
-    if minimum in note:
-        errors.append("migration note 199 repeats the minimum app version")
+    notes = topic_timeline_notes()
+    if not notes:
+        errors.append("migration note for the topic timeline (199) not found in migrations/unreleased/ or a versioned migration")
+    for path, note in notes:
+        if "App version guard" not in note:
+            errors.append(f"{path}: migration note 199 does not refer to 'App version guard'")
+        if minimum in note:
+            errors.append(f"{path}: migration note 199 repeats the minimum app version")
     prefix = "[ceo-of-agents] app session"
     cases = [
         (None, True), (f"{prefix}: x", False), (f"{prefix} (app 0.1.13): x", False),
