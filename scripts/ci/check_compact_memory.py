@@ -8,8 +8,8 @@
   is capped with a note; non-UTF-8 bytes do not crash.
 - The exact hook commands, run through `sh -c`, never exit 2, with and without
   the script present.
-- Every place that holds the settings block (the init-fleet skill and the
-  migration note) has both hooks exactly once.
+- The migration note's settings block has both hooks exactly once (the renderer's
+  output is checked by check_render_hq.py).
 """
 import json
 import os
@@ -22,7 +22,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "compact-memory.py"
-SKILL = ROOT / "skills" / "init-fleet" / "SKILL.md"
 MIGRATION = ROOT / "migrations" / "unreleased" / "213-compact-memory-hooks.md"
 
 CMD = {
@@ -158,7 +157,7 @@ def hooks_block(text, label):
 
 
 def test_settings_blocks():
-    for path, label in ((SKILL, "init-fleet skill"), (MIGRATION, "migration note")):
+    for path, label in ((MIGRATION, "migration note"),):  # the init-fleet skill calls the renderer, which writes the hooks (check_render_hq.py checks them)
         if not path.exists():
             check(label + " exists", False, str(path))
             continue

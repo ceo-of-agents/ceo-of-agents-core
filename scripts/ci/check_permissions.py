@@ -70,6 +70,9 @@ SHELLS = {
     "tclsh", "wish", "awk", "gawk", "mawk", "nawk", "R", "Rscript", "julia", "uv", "uvx",
 }
 INTERPRETER = re.compile(r"^(python|pypy|pip)[0-9.]*$")
+# The plugin's own hq renderer: the only script an interpreter rule with a wildcard may run, and
+# only with this exact first argument (the wildcard then stands for the script's own options).
+RENDERER_ARG = '"${CLAUDE_PLUGIN_ROOT}/scripts/render-hq.py"'
 # Programs that write or delete files named in their arguments.
 WRITERS = {"cp", "mv", "rm", "ln", "install", "dd", "tee", "rsync", "scp", "curl", "wget", "sed",
            "truncate", "chmod", "chown"}
@@ -141,6 +144,10 @@ def risk(rule, guarded_ok=False):
         return "wildcard in place of the command"
     name = words[0].rsplit("/", 1)[-1]
     if name in SHELLS or INTERPRETER.match(name):
+        # The one exception: python or python3 running the plugin's own renderer, named as the
+        # first argument, in quotes and with no wildcard before it (wildcards only in its options).
+        if name in ("python", "python3") and len(words) > 1 and words[1] == RENDERER_ARG and "*" not in words[0]:
+            return None
         return "wildcard rule for a shell or an interpreter"
     if name in WRITERS:
         return "wildcard rule for a command that writes files"
@@ -452,6 +459,15 @@ def check(groups, retired):
                  "Bash(gh pr merge -R acme/app 12 *)", "Bash(gh api repos/x *)", "Bash(git push *)"):
         if not risk(rule, guarded_ok=True):
             errors.append(f"detector: does not flag {rule} even with guarded wildcards allowed")
+    for rule in ('Bash(python3 * "${CLAUDE_PLUGIN_ROOT}/scripts/render-hq.py" *)', 'Bash(python3 ${CLAUDE_PLUGIN_ROOT}/scripts/render-hq.py *)',
+                 'Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/other.py" *)', 'Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/*" *)',
+                 'Bash(python3 -c "${CLAUDE_PLUGIN_ROOT}/scripts/render-hq.py" *)', 'Bash(node "${CLAUDE_PLUGIN_ROOT}/scripts/render-hq.py" *)',
+                 'Bash(* "${CLAUDE_PLUGIN_ROOT}/scripts/render-hq.py" *)', 'Bash(pip "${CLAUDE_PLUGIN_ROOT}/scripts/render-hq.py" *)'):
+        if not risk(rule):
+            errors.append(f"detector: does not flag {rule}")
+    for rule in ('Bash(python3 "${CLAUDE_PLUGIN_ROOT}/scripts/render-hq.py" *)', 'Bash(python "${CLAUDE_PLUGIN_ROOT}/scripts/render-hq.py" *)'):
+        if risk(rule):
+            errors.append(f"detector: flags the renderer rule {rule}")
     for rule in ("Bash(gh issue list *)", "Bash(git pull)", "Bash(sh /opt/tool/check.sh)", "Edit(/**)",
                  "Bash(shellcheck *)", "Bash(git rev-list --count HEAD)", "Bash(git commit *)", "Bash(git add:*)",
                  "Bash(git remote add *)", "Bash(git -C /x status)", "Bash(gh auth status)",

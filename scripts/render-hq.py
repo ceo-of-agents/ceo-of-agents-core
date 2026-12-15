@@ -15,6 +15,9 @@ files it created and restores `.claude/settings.json`, and exits 1. It never run
 into `--out` and the policies repo folder (holding). With `--check` it validates and renders in memory
 and writes nothing. Standard library only; Python 3.9 or later; macOS, Linux and Windows.
 
+The wizard keeps its answers in `<hq>/.setup-answers.json`: that one file does not make the target
+non-empty, is never rendered, and is deleted after a successful write (not with `--check`, not on failure).
+
 On success it prints a JSON report: the files written, the pending items, the tasks left to the model,
 warnings. Exit code 0 on success, 1 for invalid answers or a refused target or a failed write.
 """
@@ -1286,7 +1289,7 @@ def tasks_left(ctx):
         tasks.append("existing system: the scan rows (links and copies), the vision lines at the end of company/vision.md, the operating rules at "
                      "the end of CLAUDE.md, accounts.local.yaml and the section \"From your own system\" of decisions/0001-setup.md; then run scripts/check-boot-set.sh")
     if ctx["files_lang"] != "en":
-        tasks.append("language: the templates are in English; the files language is %s, so translate the generated prose if that is wanted" % ctx["files_lang"])
+        tasks.append("language: the files language is %s; the templates are English framework text and stay as rendered (do not translate files by hand); the CEO's answers are verbatim and the pending lines use the chat language" % ctx["files_lang"])
     if isinstance(answers.get("policy"), dict):
         tasks.append("policy: if the pinned policy sets language.files, the lines the CEO reads must be in that language, not language.chat")
     return tasks
@@ -1338,11 +1341,14 @@ def render_all(raw, out_dir, policies_out):
 # ---------------------------------------------------------------------------------------------
 # the target folder and the write
 
+ANSWERS_NAME = ".setup-answers.json"  # the file the setup wizard writes into the hq folder
+
+
 def is_empty_enough(path):
-    """Only .git, and .claude holding at most settings.json, may be in a folder that counts as empty."""
+    """Only .git, the wizard's answers file, and .claude holding at most settings.json, may be in a folder that counts as empty."""
     problems = []
     for entry in sorted(path.iterdir()):
-        if entry.name == ".git":
+        if entry.name == ".git" or (entry.name == ANSWERS_NAME and entry.is_file()):
             continue
         if entry.name == ".claude" and entry.is_dir():
             rest = [e.name for e in entry.iterdir() if e.name != "settings.json"]
@@ -1477,6 +1483,13 @@ def main(argv=None):
                 write_all(out_dir, result["files"], policies_dir, result["policy_files"], before)
             except OSError as exc:
                 raise RenderError(["write failed (%s); every file this run created was removed" % exc])
+        if not args.check:
+            answers_file = Path(args.answers).resolve()
+            if answers_file == out_dir / ANSWERS_NAME:  # the wizard's answers file is not part of the hq
+                try:
+                    answers_file.unlink()
+                except OSError:
+                    pass
         print(report(result, out_dir, policies_dir, args.check))
         return 0
     except RenderError as exc:

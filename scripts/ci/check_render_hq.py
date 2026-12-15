@@ -259,6 +259,49 @@ def negative(tmp):
     if res.returncode != 0 or out.exists() and any(out.rglob("*")):
         fail("negative: --check must exit 0 and write nothing")
 
+    # --check prints every validation error, one per line
+    many = copy.deepcopy(base)
+    many["org"]["purpose"] = "not-a-purpose"
+    many["org"]["name"] = ""
+    many.setdefault("models", {})["cos"] = "not-a-tier"
+    f = tmp / "many.json"
+    write_json(f, many)
+    res = run_render(f, tmp / "neg-many", extra=["--check"])
+    lines = [l for l in res.stderr.splitlines() if l.startswith("error: ")]
+    if res.returncode != 1 or len(lines) < 3 or not all(k in res.stderr for k in ("org.purpose", "org.name", "models.cos")):
+        fail("negative: --check must print every validation error (got %d line(s))" % len(lines))
+
+    # the wizard's answers file: accepted in an otherwise empty target, never rendered, deleted after a successful write
+    out = tmp / "neg-answers-file"
+    out.mkdir()
+    kept = out / ".setup-answers.json"
+    write_json(kept, base)
+    res = run_render(kept, out, extra=["--check"])
+    if res.returncode != 0 or not kept.exists():
+        fail("negative: --check with the answers file in the target must pass and keep the file: %s" % res.stderr.strip())
+    res = run_render(kept, out)
+    if res.returncode != 0:
+        fail("negative: the answers file in an otherwise empty target must be accepted: %s" % res.stderr.strip())
+    else:
+        if kept.exists():
+            fail("negative: the answers file must be deleted after a successful write")
+        if ".setup-answers.json" in json.loads(res.stdout)["files"] or not (out / "CLAUDE.md").exists():
+            fail("negative: the answers file must not be rendered as part of the hq")
+    # on failure the file stays, so the wizard can fix it and run again
+    out = tmp / "neg-answers-kept"
+    out.mkdir()
+    kept = out / ".setup-answers.json"
+    write_json(kept, bad)
+    res = run_render(kept, out)
+    if res.returncode != 1 or not kept.exists():
+        fail("negative: the answers file must stay after a failed run")
+    # another file next to it still makes the target non-empty
+    (out / "keep.txt").write_text("keep\n", encoding="utf-8")
+    write_json(kept, base)
+    res = run_render(kept, out)
+    if res.returncode != 1 or not kept.exists():
+        fail("negative: a non-empty target must still be refused when the answers file is there")
+
 
 def main():
     ap = argparse.ArgumentParser()

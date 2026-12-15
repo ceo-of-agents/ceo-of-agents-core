@@ -46,7 +46,7 @@ DERIVE_EXAMPLES = (
 
 
 def derive_org_id(name):
-    """The org id derived from the org name (skills/init-fleet, question 2), or None when no id can be derived."""
+    """The org id derived from the org name (the id rule of the setup wizard, question 2), or None when no id can be derived."""
     text = "".join(c for c in unicodedata.normalize("NFKD", name) if not unicodedata.combining(c)).upper()
     words = re.findall(r"[A-Z0-9]+", text)
     candidate = ("".join(w[0] for w in words) if len(words) >= 2 else "".join(words)).lstrip("0123456789")[:8]

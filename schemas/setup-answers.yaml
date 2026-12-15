@@ -8,8 +8,10 @@
 # purpose: examples/setup-answers/. Owner: the setup wizard.
 #
 # How the wizard uses the file
-#   - It validates every answer with the rules of the matching question and asks only for
-#     what is missing or invalid, all at once, then shows the same summary as the
+#   - The interactive wizard writes its confirmed answers in this same format (JSON, as
+#     `.setup-answers.json` in the hq folder) and runs `scripts/render-hq.py` once, which
+#     writes every file. With a file, it validates every answer by running the script with
+#     `--check`, asks only for what is missing or invalid, then shows the same summary as the
 #     interactive path and asks for the same confirmation. The generated files are the same.
 #   - A key that is absent is "not answered" (the wizard asks). Nothing is preselected and
 #     nothing is assumed from a missing key. The exceptions are `services`, where absent

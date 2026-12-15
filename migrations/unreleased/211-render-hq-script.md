@@ -4,6 +4,8 @@ The plugin now ships `scripts/render-hq.py`, a stdlib-only script that renders a
 
 No schema version changes: `org.yaml`, `state/1`, `looks/1`, `thread/2` and the answers file schema stay as they are; `render` is a new optional key of the answers file.
 
+The setup wizard (`init-fleet`) now asks the questions, writes one answers file and runs this script instead of writing the files itself; this changes no hq.
+
 Existing hqs need no change. Their `CLAUDE.md` and `operating-model.md` stay as they are; taking the shorter `CLAUDE.md` wording is optional and only worthwhile when the boot files get close to their budget.
 
 Plain summary for the CEO: "Nothing changes in your hq. The plugin can now set up a new org faster and in one step; your existing files stay as they are."
