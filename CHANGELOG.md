@@ -2,6 +2,18 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.41.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.40.2...v0.41.0) (2026-12-15)
+
+
+### Features
+
+* topic cards without states, with a line and period summaries ([#203](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/203)) ([915c894](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/915c89451ed5d44a0ba8fa41cc927c678d9ac7cd))
+
+
+### Bug fixes
+
+* **ci:** find the topic timeline migration note after the release fold ([#207](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/207)) ([329ee5a](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/329ee5abfcb62ce2ed8141851a4b23dc44353420))
+
 ## [0.40.2](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.40.1...v0.40.2) (2026-12-14)
 
 
