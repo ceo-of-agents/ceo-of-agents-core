@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.45.2](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.45.1...v0.45.2) (2026-12-16)
+
+
+### Bug fixes
+
+* remind to save unsaved hq records after compaction ([#224](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/224)) ([90fde54](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/90fde54ba6f945beaabdcc2c6544d329b4f85eef))
+
 ## [0.45.1](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.45.0...v0.45.1) (2026-12-15)
 
 
