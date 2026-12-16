@@ -9,7 +9,11 @@ Two modes, chosen by the first argument:
               everything else instead of paraphrasing them.
   restore     SessionStart hook with the `compact` matcher. Prints the whole
               company/state.md read from disk, under a one-line header, so it
-              is added as context right after compaction.
+              is added as context right after compaction. When record files in
+              the hq (company/, decisions/, initiatives/, inbox/) have
+              uncommitted changes, it adds one short line telling to record and
+              commit them first. It says nothing when the hq is clean, is not a
+              git repository, git is missing or the check fails.
 
 It never blocks: every error ends in exit 0 with no output (restore may print
 one short note). Output is UTF-8 on every platform. The restored text is capped
@@ -19,6 +23,7 @@ Python 3.9+, standard library only.
 """
 import json
 import os
+import subprocess
 import sys
 
 MAX_BYTES = 32768  # state.md normally stays within 8 KiB (its boot budget)
@@ -31,6 +36,11 @@ The hq files on disk are this project's memory. Write the summary so that it kee
 For decisions, state, the pending list and records, do not paraphrase them: cite the hq file paths to re-read (company/state.md, company/decision-queue.md, decisions/, inbox/, initiatives/, company/strategy.md) and write only what changed since the last time those files were read, if anything.
 Do not copy the content of those files into the summary.
 """
+
+RECORD_DIRS = ("company", "decisions", "initiatives", "inbox")
+MAX_PATHS = 10
+GIT_TIMEOUT = 5  # seconds
+UNSAVED = "Unsaved hq record changes: %s. Before anything else, record them and commit the hq.\n"
 
 HEADER = "Re-read from disk after compaction: company/state.md (current state and pending list)."
 TRUNCATED = "\n[truncated: company/state.md is larger than %d bytes; read the file for the rest]\n"
@@ -61,24 +71,57 @@ def project_dir(payload):
     return None
 
 
-def restore():
-    root = project_dir(read_stdin())
-    if not root:
-        return
+def unsaved_note(root):
+    """One short line naming uncommitted record files, or "" (also on any error)."""
+    try:
+        r = subprocess.run(
+            ["git", "status", "--porcelain", "--untracked-files=all", "--"] + list(RECORD_DIRS),
+            cwd=root, capture_output=True, timeout=GIT_TIMEOUT,
+            stdin=subprocess.DEVNULL,
+        )
+        if r.returncode != 0:
+            return ""
+        paths = []
+        for line in r.stdout.decode("utf-8", errors="replace").splitlines():
+            p = line[3:].split(" -> ")[-1].strip().strip('"')
+            if p:
+                paths.append(p)
+        if not paths:
+            return ""
+        shown = ", ".join(paths[:MAX_PATHS])
+        if len(paths) > MAX_PATHS:
+            shown += ", +%d more" % (len(paths) - MAX_PATHS)
+        return UNSAVED % shown
+    except Exception:
+        return ""
+
+
+def state_text(root):
     path = os.path.join(root, "company", "state.md")
     try:
         with open(path, "rb") as f:
             data = f.read(MAX_BYTES + 1)
     except Exception:
-        return
+        return ""
     cut = len(data) > MAX_BYTES
     text = data[:MAX_BYTES].decode("utf-8", errors="replace").strip()
     if not text:
-        return
+        return ""
     out = HEADER + "\n\n" + text + "\n"
     if cut:
         out += TRUNCATED % MAX_BYTES
-    write(out)
+    return out
+
+
+def restore():
+    root = project_dir(read_stdin())
+    if not root:
+        return
+    out = state_text(root)
+    note = unsaved_note(root)
+    if out and note:
+        out += "\n"
+    write(out + note)
 
 
 def main():

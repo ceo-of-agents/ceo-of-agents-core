@@ -6,6 +6,9 @@
 - restore prints a header and the whole company/state.md; a missing or
   unreadable file, empty file or bad stdin gives exit 0 and no crash; a huge file
   is capped with a note; non-UTF-8 bytes do not crash.
+- restore adds one short line naming uncommitted record files (company/,
+  decisions/, initiatives/, inbox/; capped list) and nothing when the hq is
+  clean, not a git repo, git is missing, or the changes are outside those folders.
 - The exact hook commands, run through `sh -c`, never exit 2, with and without
   the script present.
 - The migration note's settings block (unreleased or folded into a versioned
@@ -116,6 +119,65 @@ def test_restore():
         check("no or unknown mode: exit 0, no output", r.returncode == 0 and r.stdout == b"")
 
 
+def git(proj, *args):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.com"] + list(args),
+                          cwd=proj, capture_output=True, timeout=30)
+
+
+def test_unsaved():
+    if not shutil.which("git"):
+        return
+    marker = "Unsaved hq record changes"
+    with tempfile.TemporaryDirectory() as proj:
+        git(proj, "init", "-q")
+        make_state(proj, b"# State\n")
+        Path(proj, "README.md").write_text("x")
+        git(proj, "add", "-A")
+        git(proj, "commit", "-q", "-m", "init")
+        out = run_restore(proj).stdout.decode("utf-8")
+        check("clean hq: no unsaved text", marker not in out and "# State" in out, out[:200])
+
+        make_state(proj, b"# State\nchanged\n")
+        Path(proj, "README.md").write_text("changed outside record dirs")
+        Path(proj, "notes").mkdir()
+        Path(proj, "notes", "a.md").write_text("x")
+        out = run_restore(proj).stdout.decode("utf-8")
+        check("dirty hq: names the changed record", marker in out and "company/state.md" in out, out[-300:])
+        check("dirty hq: says to record and commit", "record them and commit the hq" in out)
+        check("paths outside record dirs ignored", "README.md" not in out and "notes/" not in out, out[-300:])
+        check("dirty hq: state still printed first", out.startswith("Re-read from disk"))
+        note = out[out.index(marker):]
+        check("unsaved note is short", len(note) < 300, str(len(note)))
+
+        Path(proj, "inbox").mkdir()
+        for i in range(13):
+            Path(proj, "inbox", "n%02d.md" % i).write_text("x")
+        out = run_restore(proj).stdout.decode("utf-8")
+        check("untracked record files listed", "inbox/n00.md" in out)
+        check("long list is capped with a count", "+4 more" in out and "inbox/n12.md" not in out, out[-300:])
+
+        make_state(proj, b"")
+        out = run_restore(proj).stdout.decode("utf-8")
+        check("empty state still reports unsaved", out.startswith(marker), out[:100])
+
+        git(proj, "add", "-A")
+        git(proj, "commit", "-q", "-m", "save")
+        out = run_restore(proj)
+        check("after commit: silent", out.returncode == 0 and marker not in out.stdout.decode("utf-8"))
+
+    with tempfile.TemporaryDirectory() as proj:
+        make_state(proj, b"# State\n")
+        r = run_restore(proj)
+        out = r.stdout.decode("utf-8")
+        check("non-git dir: no unsaved text", r.returncode == 0 and marker not in out and "# State" in out, out[:200])
+
+    with tempfile.TemporaryDirectory() as proj:
+        make_state(proj, b"# State\n")
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=proj, PATH=os.path.dirname(sys.executable))
+        r = run([str(SCRIPT), "restore"], b"{}", env)
+        check("git missing: exit 0, no unsaved text", r.returncode == 0 and marker not in r.stdout.decode("utf-8"))
+
+
 def test_commands():
     if not shutil.which("sh"):
         print("note: sh not on PATH, hook command test skipped")
@@ -207,6 +269,7 @@ def test_settings_blocks():
 def main():
     test_precompact()
     test_restore()
+    test_unsaved()
     test_commands()
     test_settings_blocks()
     if failures:
