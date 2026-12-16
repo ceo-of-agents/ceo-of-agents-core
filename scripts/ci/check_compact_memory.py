@@ -143,7 +143,9 @@ def test_unsaved():
         Path(proj, "notes", "a.md").write_text("x")
         out = run_restore(proj).stdout.decode("utf-8")
         check("dirty hq: names the changed record", marker in out and "company/state.md" in out, out[-300:])
-        check("dirty hq: says to record and commit", "record them and commit the hq" in out)
+        check("dirty hq: chief of staff commits, department leaves them",
+              "the chief of staff records and commits them" in out and "a department leaves them for the chief of staff" in out)
+        check("dirty hq: no blanket commit instruction", "commit the hq" not in out)
         check("paths outside record dirs ignored", "README.md" not in out and "notes/" not in out, out[-300:])
         check("dirty hq: state still printed first", out.startswith("Re-read from disk"))
         note = out[out.index(marker):]

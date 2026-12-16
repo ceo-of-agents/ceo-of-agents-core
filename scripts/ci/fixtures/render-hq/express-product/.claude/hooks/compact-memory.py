@@ -11,8 +11,9 @@ Two modes, chosen by the first argument:
               company/state.md read from disk, under a one-line header, so it
               is added as context right after compaction. When record files in
               the hq (company/, decisions/, initiatives/, inbox/) have
-              uncommitted changes, it adds one short line telling to record and
-              commit them first. It says nothing when the hq is clean, is not a
+              uncommitted changes, it adds one short line saying that the chief
+              of staff records and commits them, and a department leaves them
+              for the chief of staff and lists them in its handoff note. It says nothing when the hq is clean, is not a
               git repository, git is missing or the check fails.
 
 It never blocks: every error ends in exit 0 with no output (restore may print
@@ -40,7 +41,7 @@ Do not copy the content of those files into the summary.
 RECORD_DIRS = ("company", "decisions", "initiatives", "inbox")
 MAX_PATHS = 10
 GIT_TIMEOUT = 5  # seconds
-UNSAVED = "Unsaved hq record changes: %s. Before anything else, record them and commit the hq.\n"
+UNSAVED = "Unsaved hq record changes: %s. Before anything else: the chief of staff records and commits them; a department leaves them for the chief of staff and lists them in its handoff note.\n"
 
 HEADER = "Re-read from disk after compaction: company/state.md (current state and pending list)."
 TRUNCATED = "\n[truncated: company/state.md is larger than %d bytes; read the file for the rest]\n"
