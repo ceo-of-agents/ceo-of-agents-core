@@ -10,7 +10,7 @@ allowed-tools: Read Grep Glob Edit Write Bash(git init *) Bash(git status *) Bas
 
 Reply and ask in the chat language, settled before question 1 ("Before question 1: chat language"). Keep technical ids (action ids, file names, patterns) out of the questions.
 
-The wizard only asks the questions, confirms, writes ONE answers file, runs the plugin's renderer (`${CLAUDE_PLUGIN_ROOT}/scripts/render-hq.py`) ONCE to build the hq in the current directory, does the few steps the renderer leaves to it, and reports. Framework version: `0.45.2`. <!-- x-release-please-version -->
+The wizard only asks the questions, confirms, writes ONE answers file, runs the plugin's renderer (`${CLAUDE_PLUGIN_ROOT}/scripts/render-hq.py`) ONCE to build the hq in the current directory, does the few steps the renderer leaves to it, and reports. Framework version: `0.46.0`. <!-- x-release-please-version -->
 
 ## Rules
 
@@ -304,7 +304,7 @@ A project-scope install is tied to one folder path: if the plugin is enabled in 
 
 ## Git
 
-If there is no `.git`, run `git init --quiet`. If the CEO gave an hq remote, run `git remote add origin <url>`. Show `git status --short`. Ask the CEO before the first commit; with `non-technical`, in plain words with no git vocabulary, for example: "I have written your org's files. May I save the first version of them now, so there is a starting point to come back to? Nothing leaves this computer." If approved, run `git add -A`, then `git commit -m` with the message `chore: initialize <org name> hq with ceo-of-agents <framework version>` (for example `ceo-of-agents 0.45.2`) and the attribution lines required by the session. Never push. Tell the CEO how to push on their own (and how to add a remote if none was given); for a holding, the same for the policies repo. <!-- x-release-please-version -->
+If there is no `.git`, run `git init --quiet`. If the CEO gave an hq remote, run `git remote add origin <url>`. Show `git status --short`. Ask the CEO before the first commit; with `non-technical`, in plain words with no git vocabulary, for example: "I have written your org's files. May I save the first version of them now, so there is a starting point to come back to? Nothing leaves this computer." If approved, run `git add -A`, then `git commit -m` with the message `chore: initialize <org name> hq with ceo-of-agents <framework version>` (for example `ceo-of-agents 0.46.0`) and the attribution lines required by the session. Never push. Tell the CEO how to push on their own (and how to add a remote if none was given); for a holding, the same for the policies repo. <!-- x-release-please-version -->
 
 ## End
 
