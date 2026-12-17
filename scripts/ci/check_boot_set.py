@@ -230,6 +230,31 @@ def behaviour(errors):
         "## Open\n", "## Open\n  - ACME-T6 [low]: Orphan (since 2026-01-14)\n").replace(
         "(done 2026-01-12)\n", "(done 2026-01-12)\n  - ACME-T7 [low]: Done child (done 2026-01-12)\n")}),
          ["company/todo.md lines not in the line format: 2", "verdict: 2 issue(s)"])
+    case("due markers of every form", hq(state=pending(
+        "- ACME-A1 [high] {ok}: approve the listing (due 2026-01-16) (since 2026-01-14)",
+        "  - ACME-A2 [low] {do}: rename the folder (due 2026-01) (since 2026-01-14; by engineering)",
+        "- ACME-D1 [normal] {decide}: pick a name (due 2026-Q1) (since 2026-01-10)",
+        "- ACME-A3 [low] {ok}: start the docs (due 2026) (since 2026-01-10)",
+        "- ACME-A4 [low] {ok}: no due marker yet (since 2026-01-10)")),
+         ["pending lines with a malformed due marker: 0", "verdict: ok"])
+    case("malformed due markers", hq(state=pending(
+        "- ACME-A1 [high] {ok}: approve the listing (due 2026-13-01) (since 2026-01-14)",
+        "- ACME-A2 [low] {do}: rename the folder (due 2026-Q5) (since 2026-01-14)",
+        "- ACME-A3 [low] {ok}: start the docs (since 2026-01-10; due 2026-02)",
+        "- ACME-D1 [normal] {decide}: pick a name (due next week) (since 2026-01-10)",
+        "- ACME-A4 [low] {ok}: no since marker (due 2026-02)")),
+         ["pending lines with a malformed due marker: 5", "pending lines not in the line format: 0",
+          "line 2: - ACME-A1 [high] {ok}: approve the listing", "verdict: 5 issue(s)"])
+    case("todo due markers", hq(**{"company/todo.md": GOOD_TODO.replace(
+        "Status: waiting on Legal (since", "Status: waiting on Legal (due 2026-01-20) (since").replace(
+        "\n- ACME-T4 [normal]: Reply to the beta tester (since",
+        "\n  - ACME-T6 [low]: Check the export (due 2026-Q1) (since 2026-01-14)\n"
+        "- ACME-T4 [normal]: Reply to the beta tester (due 2026-01) (since")}),
+         ["company/todo.md lines not in the line format: 0", "verdict: ok"])
+    case("todo malformed due markers", hq(**{"company/todo.md": GOOD_TODO.replace(
+        "Status: waiting on Legal (since", "Status: waiting on Legal (due 2026-1-20) (since").replace(
+        "(done 2026-01-12)", "(due 2026-01) (done 2026-01-12)")}),
+         ["company/todo.md lines not in the line format: 2", "verdict: 2 issue(s)"])
     case("accounts file with linked_paths", hq(**{"accounts.local.yaml": (
         "repo_paths:\n  acme/app: /home/me/acme/app\nlinked_paths:\n  - kind: notes\n    label: Notes\n"
         "    path: /home/me/notes\n  - kind: claude-md\n    label: Rules\n    path: /home/me/CLAUDE.md\n")}),

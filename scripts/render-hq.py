@@ -536,6 +536,14 @@ def planned_default(repo, repos):
     return "Create a planned repo"
 
 
+def due_for(date, urgency):
+    """The due date of a setup item (schemas/state.md, "Due marker"): a week for high, two for normal, the month a month out for low."""
+    day = datetime.date.fromisoformat(date)
+    if urgency == "low":
+        return (day + datetime.timedelta(days=30)).strftime("%Y-%m")
+    return (day + datetime.timedelta(days=7 if urgency == "high" else 14)).isoformat()
+
+
 def build_items(ctx, errors):
     """The pending items in the order of the wizard: kept loosenings, planned repos, deferred answers."""
     answers, render = ctx["answers"], ctx["render"]
@@ -559,7 +567,7 @@ def build_items(ctx, errors):
         nonlocal n
         n += 1
         code = "%s-A%d" % (org_id, n)
-        line = "- %s [%s] {%s}: **%s**: %s (since %s)" % (code, urgency, kind, title, text, date)
+        line = "- %s [%s] {%s}: **%s**: %s (due %s) (since %s)" % (code, urgency, kind, title, text, due_for(date, urgency), date)
         items.append({"code": code, "urgency": urgency, "kind": kind, "key": key, "title": title, "text": text,
                       "line": line, "deferred_path": deferred_path})
 
@@ -1221,7 +1229,7 @@ def self_checks(ctx, files, values, items, settings_text, errors, policy_files):
         if len(line) > 300:
             errors.append("company/state.md:%d: %d characters, at most 300" % (number, len(line)))
     pending = state.split("## Waiting on the CEO\n\n", 1)[1].strip().split("\n")
-    shape = re.compile(r"^- %s-A\d+ \[(high|normal|low)\] \{(ok|do)\}: \*\*[^*:\n]{1,60}\*\*: .+ \(since \d{4}-\d{2}-\d{2}\)$" % re.escape(ctx["org_id"]))
+    shape = re.compile(r"^- %s-A\d+ \[(high|normal|low)\] \{(ok|do)\}: \*\*[^*:\n]{1,60}\*\*: .+ \(due \d{4}-\d{2}(-\d{2})?\) \(since \d{4}-\d{2}-\d{2}\)$" % re.escape(ctx["org_id"]))
     if pending != ["- none"] and not all(shape.match(line) for line in pending):
         errors.append("company/state.md: a pending line is not in the line format of schemas/state.md")
     if len(pending) != max(len(items), 1):

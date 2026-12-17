@@ -28,4 +28,4 @@ next_decision: 1
 
 ## Waiting on the CEO
 
-- BOLT-A1 [low] {do}: **Add the holding policy**: answer the setup question deferred at setup: whether this company follows a holding policy; if it does, tell the CoS the policies repo remote, your local clone path and the pin, which go to org.yaml policy (since 2026-01-01)
+- BOLT-A1 [low] {do}: **Add the holding policy**: answer the setup question deferred at setup: whether this company follows a holding policy; if it does, tell the CoS the policies repo remote, your local clone path and the pin, which go to org.yaml policy (due 2026-01) (since 2026-01-01)

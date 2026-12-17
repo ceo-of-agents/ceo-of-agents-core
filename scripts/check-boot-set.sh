@@ -8,10 +8,12 @@
 # "Waiting on the CEO" that do not follow the line format of schemas/state.md
 # (a child line is "  - ", two spaces, under a top-level item; the group
 # "pending lines nested wrongly" counts an orphan child, a grandchild or bad
-# indent, {wait} on a child, and a {wait} line with no child),
+# indent, {wait} on a child, and a {wait} line with no child), the pending
+# lines whose "(due ...)" marker is malformed or not right before "(since",
 # and, only when the optional company/todo.md exists (not part of the boot
 # set), its item lines that do not follow schemas/todo.md (children only in
-# Open, two spaces under a top-level item). The last line is "verdict: ok" or
+# Open, two spaces under a top-level item; a malformed due marker counts as
+# a line not in the format). A line without a due marker is valid. The last line is "verdict: ok" or
 # "verdict: N issue(s)". Changes nothing on disk and exits 0, except exit 2
 # when the argument is not a directory.
 #
@@ -165,9 +167,18 @@ else
       if (waitline != "" && !haschild) add("nested", waitline)
       waitline = ""
     }
+    # A due marker, when the line has one: "(due D) (since" with D a day
+    # YYYY-MM-DD, a month YYYY-MM, a quarter YYYY-Qn or a year YYYY. A due
+    # date inside the since marker ("(since D; due D)") is malformed too.
+    function baddue(line,   y) {
+      if (index(line, "(due") == 0 && index(line, "; due ") == 0) return 0
+      y = "[0-9][0-9][0-9][0-9]"
+      return line !~ ("\\(due " y "(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?|-Q[1-4])?\\) \\(since ")
+    }
     # Checks one item line (a top-level line, or a child with its two spaces
     # removed); ischild is 1 for a child.
     function check(line, ischild) {
+      if (baddue(line)) add("due", "line " NR ": " first8(line))
       if (line ~ /^- [A-Za-z0-9]+-[AD][0-9]+ \[(high|normal|low)\] \{(ok|do|decide|wait)\}: ./) {
         if (ischild && line ~ /^- [A-Za-z0-9]+-[AD][0-9]+ \[[a-z]+\] \{wait\}/) {
           add("nested", "line " NR ": " first8(line))
@@ -219,7 +230,8 @@ else
       show("fit", "pending lines whose kind does not fit the code")
       show("nested", "pending lines nested wrongly")
       show("bad", "pending lines not in the line format")
-      print "T " (count["long"] + count["nokind"] + count["fit"] + count["nested"] + count["bad"])
+      show("due", "pending lines with a malformed due marker")
+      print "T " (count["long"] + count["nokind"] + count["fit"] + count["nested"] + count["bad"] + count["due"])
     }' "$state")
   extra=$(printf '%s\n' "$report" | sed -n 's/^T //p')
   issues=$((issues + extra))
@@ -246,6 +258,12 @@ if [ -f "$todo" ]; then
       return s
     }
     BEGIN { item = "^- [A-Za-z0-9]+-T[0-9]+ \\[(high|normal|low)\\]: [^ ].* \\(" }
+    # Same due marker rule as for the pending lines of company/state.md.
+    function baddue(line,   y) {
+      if (index(line, "(due") == 0 && index(line, "; due ") == 0) return 0
+      y = "[0-9][0-9][0-9][0-9]"
+      return line !~ ("\\(due " y "(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?|-Q[1-4])?\\) \\(since ")
+    }
     {
       sub(/\r$/, "")
       if ($0 ~ /^## /) {
@@ -258,7 +276,7 @@ if [ -f "$todo" ]; then
       # A child: two spaces, only in Open, right under a top-level item.
       # Any other indented list line is a line not in the line format.
       if ($0 ~ /^[ \t]+- /) {
-        if (sect == "open" && top && $0 ~ /^  - / && substr($0, 3) ~ (item "since " date)) next
+        if (sect == "open" && top && $0 ~ /^  - / && substr($0, 3) ~ (item "since " date) && !baddue($0)) next
         n++
         if (n <= 3) print "Q   line " NR ": " first8($0)
         next
@@ -267,8 +285,8 @@ if [ -f "$todo" ]; then
       top = 0
       if ($0 == "- none") next
       if (sect == "open") top = 1
-      if (sect == "open" && $0 ~ (item "since " date)) next
-      if (sect == "done" && $0 ~ (item "done " date)) next
+      if (sect == "open" && $0 ~ (item "since " date) && !baddue($0)) next
+      if (sect == "done" && $0 ~ (item "done " date) && index($0, "(due") == 0) next
       n++
       if (n <= 3) print "Q   line " NR ": " first8($0)
     }

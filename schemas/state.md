@@ -49,14 +49,24 @@ Open decisions (one line per open card in decision-queue.md):
 The card in decision-queue.md carries the same fact as `- proposed_by: <dept-id|cos>` or `- needs analysis by: <dept-id>` (exactly one). Append ` [escalate: holding]` when the card has `escalate: holding` (company level only).
 
 Waiting on the CEO (THE pending list: every open A item and every open D item):
-`- ACME-A2 [high] {ok}: **<title>**: <what the CoS will do once you approve> (since YYYY-MM-DD)`
-`- ACME-A3 [normal] {ok}: **<title>**: start <issue or task>, <who would do it> (since YYYY-MM-DD)` (open work the CoS holds: not started, not routed; the OK starts it; work already running is not listed)
-`- ACME-A4 [normal] {do}: **<title>**: <exact action you perform: where, what, link> (since YYYY-MM-DD)`
-`- ACME-D3 [normal] {decide}: **<title>**: decide <question>, see decision queue (since YYYY-MM-DD)`
+`- ACME-A2 [high] {ok}: **<title>**: <what the CoS will do once you approve> (due <due>) (since YYYY-MM-DD)`
+`- ACME-A3 [normal] {ok}: **<title>**: start <issue or task>, <who would do it> (due <due>) (since YYYY-MM-DD)` (open work the CoS holds: not started, not routed; the OK starts it; work already running is not listed)
+`- ACME-A4 [normal] {do}: **<title>**: <exact action you perform: where, what, link> (due <due>) (since YYYY-MM-DD)`
+`- ACME-D3 [normal] {decide}: **<title>**: decide <question>, see decision queue (due <due>) (since YYYY-MM-DD)`
 
-For example: `- ACME-A2 [high] {ok}: **Merge the login fix**: merge the login fix pull request once you approve (since 2026-01-14)`.
+For example: `- ACME-A2 [high] {ok}: **Merge the login fix**: merge the login fix pull request once you approve (due 2026-01-16) (since 2026-01-14)`.
 
-Owner marker (optional, A lines only): an A line may end with `(since YYYY-MM-DD; by <owner>)`, as in `- ACME-A5 [normal] {ok}: **Fix the login bug**: approve the fix, then engineering prepares the pull request (since 2026-01-14; by engineering)`.
+Due marker: every open line of "Waiting on the CEO" carries `(due <due>)` right before its `(since ...)` marker, separated by one space: the date by which the CEO should have answered or done it. `since` stays the date the item was added.
+- `<due>` has one of four forms, as precise as the deadline really is: a day `YYYY-MM-DD` (`2026-01-16`), a month `YYYY-MM` (`2026-02`), a quarter `YYYY-Qn` with n from 1 to 4 (`2026-Q2`), or a year `YYYY` (`2026`). Never invent precision: "this quarter" is a quarter, not its last day.
+- An item is due up to the last day of its period (`2026-02` until 28 February, `2026-Q2` until 30 June) and overdue from the next day. A reader counts the days overdue from that next day.
+- The CoS sets it on every new line. When the CEO named a deadline, use it. Otherwise infer one from the item and its urgency, loosely when unsure (for example: `high` this week as a day, `normal` this month, `low` this quarter); an item that waits on an outside date takes that date. Never ask the CEO only to fill it.
+- When the CEO moves a deadline ("the contract can wait until March"), rewrite the marker. Do not move it on your own because the date passed: an overdue item stays overdue until it is done, dropped or the CEO moves it.
+- A child has its own due date, at most its parent's. A `{wait}` parent carries the due date of its own ask, or the latest of its children when it only groups them.
+- It sits before `(since ...)`, never inside it, so a reader that knows only `(since YYYY-MM-DD)` and `(since YYYY-MM-DD; by <owner>)` keeps reading the line.
+- Readers (tools, apps) treat a missing or malformed marker as "no due date". A line without one stays valid (an hq not yet updated); the update that introduced the marker added one to every open line.
+- The marker counts toward the 300-character line limit. "Open decisions" lines do not carry it: the D line of "Waiting on the CEO" does.
+
+Owner marker (optional, A lines only): an A line may end with `(since YYYY-MM-DD; by <owner>)`, as in `- ACME-A5 [normal] {ok}: **Fix the login bug**: approve the fix, then engineering prepares the pull request (due 2026-01-20) (since 2026-01-14; by engineering)`.
 - `<owner>` is who carries the item out or prepares it: exactly a department id from `departments[].id` in `org.yaml`, or `cos` for the chief of staff. Lowercase, no spaces.
 - Write it only when the owner is known from structured facts (the routing, the department that raised the item). Never guess it from free text; when unknown, omit it.
 - D lines never carry it (their owner is on the card: `proposed_by` or `needs analysis by`). A `{wait}` parent line may carry it like any A line.
@@ -64,7 +74,7 @@ Owner marker (optional, A lines only): an A line may end with `(since YYYY-MM-DD
 - Readers (tools, apps) treat a missing marker, or a value that is neither `cos` nor a known department id, as "no owner". Older lines without the marker stay valid; no migration is needed.
 - The marker counts toward the 300-character line limit.
 
-The title and the text after it are in the chat language (see "Language of CEO-facing lines"); the code, `[urgency]`, `{kind}` and the `(since ...)` marker (and its `; by <owner>` part) stay literal.
+The title and the text after it are in the chat language (see "Language of CEO-facing lines"); the code, `[urgency]`, `{kind}`, the `(due ...)` marker and the `(since ...)` marker (and its `; by <owner>` part) stay literal.
 
 ### Titles
 
@@ -96,7 +106,7 @@ The desktop app shows some hq lines straight to the CEO. These CEO-facing lines 
 3. Initiatives: in `initiatives/<slug>/status.md`, the `# <Title>` line and the text under `## Goal`, `## State`, `## Next step` and `## Summary`; the initiative's line in "Products and status" of `company/state.md`; its line in `initiatives/README.md` (`schemas/initiative.md`).
 4. Topic cards in `company/threads/`: the `title` and the `line` field of each card (`schemas/threads.md`); the `line` is in the second person. The sentences of `company/threads/period-summaries.json` are chat language too and follow the same voice rule.
 
-What stays literal and untranslated, in those lines too: codes (`ACME-A2`), `[urgency]`, `{kind}`, the `(since YYYY-MM-DD)` marker, paths, URLs, file names and command text; the field keys of a card (`title:`, `status:`, `proposed_by:`, ...) and their machine values; the section headings (`## Goal`, `## State`, `## Next step`, `## Links`, `## Summary`, which the app parses), the frontmatter and the Links section of a `status.md`.
+What stays literal and untranslated, in those lines too: codes (`ACME-A2`), `[urgency]`, `{kind}`, the `(due ...)` and `(since YYYY-MM-DD)` markers, paths, URLs, file names and command text; the field keys of a card (`title:`, `status:`, `proposed_by:`, ...) and their machine values; the section headings (`## Goal`, `## State`, `## Next step`, `## Links`, `## Summary`, which the app parses), the frontmatter and the Links section of a `status.md`.
 
 Everything else (decision records, logs, briefs, notes, handoffs, `CLAUDE.md`, the todo file, documents) stays in `language.files`.
 
@@ -113,20 +123,20 @@ The CEO-facing lines (the same list as in "Language of CEO-facing lines") and ev
 One piece of work often breaks down into several asks, and one decision can open follow-ups. A top-level item can have child items, one level deep, so the list shows what belongs together and what blocks what.
 
 ```markdown
-- ACME-A7 [high] {ok}: **Launch the beta**: launch the beta once the items below are done (since 2026-01-12)
-  - ACME-A8 [normal] {ok}: **Store copy for the beta**: approve the store copy in docs/beta-copy.md (since 2026-01-12)
-  - ACME-D5 [normal] {decide}: **Price for the beta**: decide the beta price, see decision queue (since 2026-01-13)
-- ACME-D3 [normal] {wait}: **Pricing model**: decided (decision 0012); follow-ups below (since 2026-01-10)
-  - ACME-A9 [low] {do}: **Update the store price**: update the price in the store console, Pricing > Edit (since 2026-01-15)
+- ACME-A7 [high] {ok}: **Launch the beta**: launch the beta once the items below are done (due 2026-02) (since 2026-01-12)
+  - ACME-A8 [normal] {ok}: **Store copy for the beta**: approve the store copy in docs/beta-copy.md (due 2026-01-20) (since 2026-01-12)
+  - ACME-D5 [normal] {decide}: **Price for the beta**: decide the beta price, see decision queue (due 2026-01-31) (since 2026-01-13)
+- ACME-D3 [normal] {wait}: **Pricing model**: decided (decision 0012); follow-ups below (due 2026-Q1) (since 2026-01-10)
+  - ACME-A9 [low] {do}: **Update the store price**: update the price in the store console, Pricing > Edit (due 2026-Q1) (since 2026-01-15)
 ```
 
-- A child line is indented by exactly two spaces and sits right under its parent or a sibling. It has the full line format (own code, urgency, kind, since date). No grandchildren: a child is never a parent.
+- A child line is indented by exactly two spaces and sits right under its parent or a sibling. It has the full line format (own code, urgency, kind, due and since dates). No grandchildren: a child is never a parent.
 - Any top-level A or D item can be a parent; children can be A or D items. A D parent is the usual way to group the follow-ups a decision opens.
 - Every item is answered on its own (by its title, its content or its code). Approving a parent never approves its children, and approving a child never approves its parent: gates stay per action.
 - Children block their parent: the CoS carries out a parent's approved action only once all its children are done or dropped.
 - Clearing a child removes only its line. When a parent's own ask is answered while children are still open, the parent line stays as the group's head: its kind becomes `{wait}` and its text says what was answered and when (for example `launch the beta: approved 2026-01-14, runs when the items below are done`). A decided D parent keeps its line the same way, with the decision record number, while it has open children; its card has left the decision queue and "Open decisions".
 - A parent goes when its own ask is answered and its last child is gone: the CoS then carries out an approved parent action (citing the OK) and removes the line. A parent whose own ask is still open stays as an ordinary item once its children are gone.
-- A new ask that belongs to an open item goes under it as a child. An existing item can move under a parent: it keeps its code and since date.
+- A new ask that belongs to an open item goes under it as a child. An existing item can move under a parent: it keeps its code and since date (and its due date, unless it is later than the parent's).
 - Counting: a summary counts every line that asks something (kind `ok`, `do` or `decide`), children included; a `{wait}` line is a group, not an ask (for example "6 items, 2 groups"). When listing items, each child comes after its parent: `Launch the beta (Store copy for the beta, Price for the beta)`.
 - `wait` is valid for an A or a D code, only on a top-level line that has at least one child.
 - "Open decisions" stays flat (never indented).
@@ -173,9 +183,9 @@ next_decision: 4
 - ACME-D3: **Price for the beta**: Adopt usage-based pricing for the beta? (since 2026-01-10; needs analysis by business) [escalate: holding]
 
 ## Waiting on the CEO
-- ACME-A2 [high] {do}: **Approve the store listing**: Approve the store listing in the developer console, Listings > Draft > Approve (since 2026-01-13)
-- ACME-A4 [normal] {ok}: **Merge the release**: approve merging the release pull request https://github.com/acme/app/pull/12 (since 2026-01-14)
-- ACME-D3 [normal] {decide}: **Price for the beta**: decide pricing model for the beta, see decision queue (since 2026-01-10)
+- ACME-A2 [high] {do}: **Approve the store listing**: Approve the store listing in the developer console, Listings > Draft > Approve (due 2026-01-16) (since 2026-01-13)
+- ACME-A4 [normal] {ok}: **Merge the release**: approve merging the release pull request https://github.com/acme/app/pull/12 (due 2026-01) (since 2026-01-14)
+- ACME-D3 [normal] {decide}: **Price for the beta**: decide pricing model for the beta, see decision queue (due 2026-Q1) (since 2026-01-10)
 ```
 
 ## Validation checklist
@@ -188,6 +198,7 @@ next_decision: 4
 - A title, where present, follows the pattern of "Titles" (`**<title>**: ` right after the kind's colon; 3 to 6 words; at most 60 characters; no `*` or `:`); a D line repeats its card's title. A line without a title is valid.
 - Every line in Waiting on the CEO has a kind: `{ok}` or `{do}` for an A code, `{decide}` for a D code, `{wait}` for a parent of either code (`scripts/check-boot-set.sh` in the plugin reports the lines that do not).
 - Child lines are indented by exactly two spaces, follow a top-level item, never carry `{wait}` and have no children of their own; every `{wait}` line has at least one child (`scripts/check-boot-set.sh` in the plugin reports the lines that do not).
+- A due marker, where present, is `(due <due>)` in one of the four forms of "Due marker", one space before `(since ...)` (`scripts/check-boot-set.sh` in the plugin reports a malformed one). A line without one is valid.
 - No code appears twice within a section; no code is ever reused for a different item.
 - Every open card in decision-queue.md has one line in Open decisions and one D line in Waiting on the CEO; every D line points to a card, except a `{wait}` D line, which names its decision record instead.
 - "Open decisions" lines are never indented.

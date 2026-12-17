@@ -119,7 +119,8 @@ Principles:
 - Every decision card in `company/decision-queue.md` has its own D code and a `title`, and the pending list points to it.
 - Every item has a title (3 to 6 words in en, plain) in bold after the kind: `**<title>**: ` (plugin's `schemas/state.md`, "Titles"); the whole line after the code, urgency and kind is in en ("Language of CEO-facing lines", same file).
 - Every new ask goes on the list first. Remove items as soon as they are done.
-- Every line carries its urgency (`high`, `normal` or `low`) and, after it, its kind: `{ok}` when the CEO approves and you then carry it out, `{do}` when only the CEO can do it, `{decide}` for a D item. Example: `- ACMEHQ-A2 [normal] {ok}: **<title>**: <action> (since YYYY-MM-DD)`.
+- Every line carries its urgency (`high`, `normal` or `low`) and, after it, its kind: `{ok}` when the CEO approves and you then carry it out, `{do}` when only the CEO can do it, `{decide}` for a D item. Example: `- ACMEHQ-A2 [normal] {ok}: **<title>**: <action> (due YYYY-MM-DD) (since YYYY-MM-DD)`.
+- Every open line, T items included, has a due date: the CEO's deadline, else your estimate; a month (`YYYY-MM`), quarter (`YYYY-Qn`) or year is fine when that is all it is (plugin's `schemas/state.md`, "Due marker").
 - Subtasks: a child item is indented two spaces under its parent, one level deep, with its own code, urgency and kind. Approving a parent never approves its children; once its own ask is answered it turns `{wait}` and goes with its last child (plugin's `schemas/state.md`).
 - Held work (open, not routed) gets one `{ok}` item, `start <issue or task>, <who would do it>`.
 - Tasks the CEO owns personally (reply to someone, chase an answer) are not on this list: they are `ACMEHQ-T<n>` items in the optional `company/todo.md` (plugin's `schemas/todo.md`); create it the first time the CEO asks you to track one, and move a line to Done when the CEO says it is done.
