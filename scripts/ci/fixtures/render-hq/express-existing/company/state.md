@@ -28,4 +28,4 @@ next_decision: 1
 
 ## Waiting on the CEO
 
-- HB-A1 [low] {do}: **Set your display name**: answer the setup question deferred at setup: the CEO display name; it goes to org.yaml ceo.display_name (due 2026-01) (since 2026-01-01)
+- HB-A1 [low] {do}: **Set your display name**: answer the setup question deferred at setup: the CEO display name; it goes to org.yaml ceo.display_name (due 2026-Q1) (since 2026-01-01)

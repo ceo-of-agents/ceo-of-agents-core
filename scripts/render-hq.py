@@ -537,11 +537,13 @@ def planned_default(repo, repos):
 
 
 def due_for(date, urgency):
-    """The due date of a setup item (schemas/state.md, "Due marker"): a week for high, two for normal, the month a month out for low."""
+    """The due date of a setup item, as loose as schemas/state.md ("Due marker") says: a day this week for high, this month for normal, this quarter for low."""
     day = datetime.date.fromisoformat(date)
-    if urgency == "low":
-        return (day + datetime.timedelta(days=30)).strftime("%Y-%m")
-    return (day + datetime.timedelta(days=7 if urgency == "high" else 14)).isoformat()
+    if urgency == "high":
+        return (day + datetime.timedelta(days=7)).isoformat()
+    if urgency == "normal":
+        return day.strftime("%Y-%m")
+    return "%d-Q%d" % (day.year, (day.month - 1) // 3 + 1)
 
 
 def build_items(ctx, errors):
@@ -1229,7 +1231,7 @@ def self_checks(ctx, files, values, items, settings_text, errors, policy_files):
         if len(line) > 300:
             errors.append("company/state.md:%d: %d characters, at most 300" % (number, len(line)))
     pending = state.split("## Waiting on the CEO\n\n", 1)[1].strip().split("\n")
-    shape = re.compile(r"^- %s-A\d+ \[(high|normal|low)\] \{(ok|do)\}: \*\*[^*:\n]{1,60}\*\*: .+ \(due \d{4}-\d{2}(-\d{2})?\) \(since \d{4}-\d{2}-\d{2}\)$" % re.escape(ctx["org_id"]))
+    shape = re.compile(r"^- %s-A\d+ \[(high|normal|low)\] \{(ok|do)\}: \*\*[^*:\n]{1,60}\*\*: .+ \(due \d{4}(-\d{2}(-\d{2})?|-Q[1-4])\) \(since \d{4}-\d{2}-\d{2}\)$" % re.escape(ctx["org_id"]))
     if pending != ["- none"] and not all(shape.match(line) for line in pending):
         errors.append("company/state.md: a pending line is not in the line format of schemas/state.md")
     if len(pending) != max(len(items), 1):

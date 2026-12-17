@@ -8,11 +8,7 @@ No schema version changes: `state/1` and `todo/1` stay. The marker sits outside 
 
 ## Due rule in CLAUDE.md
 
-`CLAUDE.md`, section on the pending list: in the line that gives the example pending line, replace the fragment `**<title>**: <action> (since YYYY-MM-DD)`.` with `**<title>**: <action> (due YYYY-MM-DD) (since YYYY-MM-DD)`.`, and add this line right after that line:
-
-```markdown
-- Every open line, T items included, has a due date: the CEO's deadline, else your estimate; a month (`YYYY-MM`), quarter (`YYYY-Qn`) or year is fine when that is all it is (plugin's `schemas/state.md`, "Due marker").
-```
+`CLAUDE.md`, section on the pending list: in the line that gives the example pending line, replace the fragment `**<title>**: <action> (since YYYY-MM-DD)`.` with `**<title>**: <action> (due YYYY-MM-DD) (since YYYY-MM-DD)`; every open line has a due date (plugin's `schemas/state.md`, "Due marker").`
 
 ## Due dates on the open items
 

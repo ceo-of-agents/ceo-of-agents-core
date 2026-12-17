@@ -28,5 +28,5 @@ next_decision: 1
 
 ## Waiting on the CEO
 
-- ACMEJOB-A1 [low] {do}: **Set your display name**: answer the setup question deferred at setup: the CEO display name; it goes to org.yaml ceo.display_name (due 2026-01) (since 2026-01-01)
-- ACMEJOB-A2 [low] {do}: **Add the hq remote URL**: answer the setup question deferred at setup: the hq remote URL; when you have it, tell the CoS, who runs git remote add origin <url> (due 2026-01) (since 2026-01-01)
+- ACMEJOB-A1 [low] {do}: **Set your display name**: answer the setup question deferred at setup: the CEO display name; it goes to org.yaml ceo.display_name (due 2026-Q1) (since 2026-01-01)
+- ACMEJOB-A2 [low] {do}: **Add the hq remote URL**: answer the setup question deferred at setup: the hq remote URL; when you have it, tell the CoS, who runs git remote add origin <url> (due 2026-Q1) (since 2026-01-01)
