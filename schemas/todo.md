@@ -43,7 +43,7 @@ Done:
 - The task is one plain sentence: what the CEO does, with the person, place or link it needs.
 - `Status:` is optional. It says where the task stands in a few words (for example `waiting on Legal`, `draft sent`), and is rewritten, not appended to, when it changes.
 - `due` is the date by which the CEO wants the task done; `since` is the date the item was added; `done` is the date the CEO finished it.
-- **Due date.** Every Open line carries `(due <due>)` right before `(since ...)`, separated by one space. Its four forms (day `YYYY-MM-DD`, month `YYYY-MM`, quarter `YYYY-Qn`, year `YYYY`), when an item is overdue, and how the CoS sets and moves it are those of the due marker in `schemas/state.md` ("Due marker"). A task the CEO adds with a deadline ("by Friday", "before the board in March") takes it; otherwise the CoS infers one, loosely when unsure. A child's due date is at most its parent's. A line without one stays valid for a reader (an hq not yet updated). Done lines drop it.
+- **Due date.** Every Open line carries `(due <due>)` right before `(since ...)`, separated by one space. Its four forms (day `YYYY-MM-DD`, month `YYYY-MM`, quarter `YYYY-Qn`, year `YYYY`), when an item is overdue, and how the CoS sets and moves it are those of the due marker in `schemas/state.md` ("Due marker"). A task the CEO adds with a deadline ("by Friday", "before the board in March") takes it; otherwise the CoS infers one, loosely when unsure. A child's due date is at most its parent's. Done lines drop it.
 - Every line stays at most 300 characters. A task that needs more keeps one line and links a note.
 - T lines carry no kind in braces: a T item is always the CEO's own work.
 

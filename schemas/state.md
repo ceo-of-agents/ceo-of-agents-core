@@ -58,13 +58,11 @@ For example: `- ACME-A2 [high] {ok}: **Merge the login fix**: merge the login fi
 
 Due marker: every open line of "Waiting on the CEO" carries `(due <due>)` right before its `(since ...)` marker, separated by one space: the date by which the CEO should have answered or done it. `since` stays the date the item was added.
 - `<due>` has one of four forms, as precise as the deadline really is: a day `YYYY-MM-DD` (`2026-01-16`), a month `YYYY-MM` (`2026-02`), a quarter `YYYY-Qn` with n from 1 to 4 (`2026-Q2`), or a year `YYYY` (`2026`). Never invent precision: "this quarter" is a quarter, not its last day.
-- An item is due up to the last day of its period (`2026-02` until 28 February, `2026-Q2` until 30 June) and overdue from the next day. A reader counts the days overdue from that next day.
+- An item is due up to the last day of its period (`2026-02` until 28 February, `2026-Q2` until 30 June) and overdue from the next day.
 - The CoS sets it on every new line. When the CEO named a deadline, use it. Otherwise infer one from the item and its urgency, loosely when unsure (for example: `high` this week as a day, `normal` this month, `low` this quarter); an item that waits on an outside date takes that date. Never ask the CEO only to fill it.
 - When the CEO moves a deadline ("the contract can wait until March"), rewrite the marker. Do not move it on your own because the date passed: an overdue item stays overdue until it is done, dropped or the CEO moves it.
 - A child has its own due date, at most its parent's. A `{wait}` parent carries the due date of its own ask, or the latest of its children when it only groups them.
-- It sits before `(since ...)`, never inside it, so a reader that knows only `(since YYYY-MM-DD)` and `(since YYYY-MM-DD; by <owner>)` keeps reading the line.
-- Readers (tools, apps) treat a missing or malformed marker as "no due date". A line without one stays valid (an hq not yet updated); the update that introduced the marker added one to every open line.
-- The marker counts toward the 300-character line limit. "Open decisions" lines do not carry it: the D line of "Waiting on the CEO" does.
+- "Open decisions" lines do not carry it: the D line of "Waiting on the CEO" does.
 
 Owner marker (optional, A lines only): an A line may end with `(since YYYY-MM-DD; by <owner>)`, as in `- ACME-A5 [normal] {ok}: **Fix the login bug**: approve the fix, then engineering prepares the pull request (due 2026-01-20) (since 2026-01-14; by engineering)`.
 - `<owner>` is who carries the item out or prepares it: exactly a department id from `departments[].id` in `org.yaml`, or `cos` for the chief of staff. Lowercase, no spaces.
