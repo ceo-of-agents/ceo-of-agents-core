@@ -167,13 +167,16 @@ else
       if (waitline != "" && !haschild) add("nested", waitline)
       waitline = ""
     }
-    # A due marker, when the line has one: "(due D) (since" with D a day
-    # YYYY-MM-DD, a month YYYY-MM, a quarter YYYY-Qn or a year YYYY. A due
-    # date inside the since marker ("(since D; due D)") is malformed too.
+    # A due marker is read only in its fixed position: "(due D) (since" with D
+    # a day YYYY-MM-DD, a month YYYY-MM, a quarter YYYY-Qn or a year YYYY. A due
+    # date inside the since marker ("(since D; due D)") is malformed too. Other
+    # text with "(due" or "due" in it is ordinary text.
     function baddue(line,   y) {
-      if (index(line, "(due") == 0 && index(line, "; due ") == 0) return 0
+      if (line ~ /\(since [^)]*; due /) return 1
+      if (line ~ /\(due [0-9Q-]*\)$/) return 1
+      if (!match(line, /\(due [^)]*\) \(since /)) return 0
       y = "[0-9][0-9][0-9][0-9]"
-      return line !~ ("\\(due " y "(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?|-Q[1-4])?\\) \\(since ")
+      return substr(line, RSTART, RLENGTH) !~ ("^\\(due " y "(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?|-Q[1-4])?\\) \\(since $")
     }
     # Checks one item line (a top-level line, or a child with its two spaces
     # removed); ischild is 1 for a child.
@@ -260,9 +263,11 @@ if [ -f "$todo" ]; then
     BEGIN { item = "^- [A-Za-z0-9]+-T[0-9]+ \\[(high|normal|low)\\]: [^ ].* \\(" }
     # Same due marker rule as for the pending lines of company/state.md.
     function baddue(line,   y) {
-      if (index(line, "(due") == 0 && index(line, "; due ") == 0) return 0
+      if (line ~ /\(since [^)]*; due /) return 1
+      if (line ~ /\(due [0-9Q-]*\)$/) return 1
+      if (!match(line, /\(due [^)]*\) \(since /)) return 0
       y = "[0-9][0-9][0-9][0-9]"
-      return line !~ ("\\(due " y "(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?|-Q[1-4])?\\) \\(since ")
+      return substr(line, RSTART, RLENGTH) !~ ("^\\(due " y "(-(0[1-9]|1[0-2])(-(0[1-9]|[12][0-9]|3[01]))?|-Q[1-4])?\\) \\(since $")
     }
     {
       sub(/\r$/, "")
@@ -286,7 +291,7 @@ if [ -f "$todo" ]; then
       if ($0 == "- none") next
       if (sect == "open") top = 1
       if (sect == "open" && $0 ~ (item "since " date) && !baddue($0)) next
-      if (sect == "done" && $0 ~ (item "done " date) && index($0, "(due") == 0) next
+      if (sect == "done" && $0 ~ (item "done " date) && $0 !~ /\(due [^)]*\) \(done /) next
       n++
       if (n <= 3) print "Q   line " NR ": " first8($0)
     }

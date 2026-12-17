@@ -245,11 +245,21 @@ def behaviour(errors):
         "- ACME-A4 [low] {ok}: no since marker (due 2026-02)")),
          ["pending lines with a malformed due marker: 5", "pending lines not in the line format: 0",
           "line 2: - ACME-A1 [high] {ok}: approve the listing", "verdict: 5 issue(s)"])
+    case("ordinary text with due in a pending line", hq(state=pending(
+        "- ACME-A1 [high] {ok}: approve the fix (due to the outage) (due 2026-01-16) (since 2026-01-14)",
+        "- ACME-A3 [low] {do}: approva le PR; due sono pronte (due 2026-01) (since 2026-01-14)",
+        "- ACME-A4 [low] {do}: approva le PR; due sono pronte (since 2026-01-14)")),
+         ["pending lines with a malformed due marker: 0", "pending lines not in the line format: 0",
+          "verdict: ok"])
     case("todo due markers", hq(**{"company/todo.md": GOOD_TODO.replace(
         "Status: waiting on Legal (since", "Status: waiting on Legal (due 2026-01-20) (since").replace(
         "\n- ACME-T4 [normal]: Reply to the beta tester (since",
         "\n  - ACME-T6 [low]: Check the export (due 2026-Q1) (since 2026-01-14)\n"
         "- ACME-T4 [normal]: Reply to the beta tester (due 2026-01) (since")}),
+         ["company/todo.md lines not in the line format: 0", "verdict: ok"])
+    case("ordinary text with due in todo lines", hq(**{"company/todo.md": GOOD_TODO.replace(
+        "Reply to the beta tester (since", "Reply; due sono due (due to the outage) (due 2026-01) (since").replace(
+        "Renew the domain (done", "Renew the domain (due to the outage) early (done")}),
          ["company/todo.md lines not in the line format: 0", "verdict: ok"])
     case("todo malformed due markers", hq(**{"company/todo.md": GOOD_TODO.replace(
         "Status: waiting on Legal (since", "Status: waiting on Legal (due 2026-1-20) (since").replace(
