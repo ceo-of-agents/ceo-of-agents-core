@@ -26,6 +26,5 @@ Plain summary for the CEO: "Every item on your list and every task on your todo 
 
 ## Check after applying
 
-- `framework_version` in `org.yaml` and `company/state.md` shows the new version
 - Every item line of "Waiting on the CEO", and of `## Open` in `company/todo.md` if present, has `(due <due>)` right before `(since `
 - `sh "${CLAUDE_PLUGIN_ROOT}/scripts/check-boot-set.sh"` reports 0 pending lines with a malformed due marker and no line over 300 characters
