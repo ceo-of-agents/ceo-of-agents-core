@@ -69,6 +69,7 @@ Categories let the CEO read the list as a board grouped by type (for example `ad
 - **Prune.** Whenever the file is edited, delete Done lines whose `done` date is more than 7 days before today. Git history keeps them.
 - **Drop.** A task the CEO no longer wants is deleted from Open without moving to Done. Dropping a parent while children are open follows the same rule as Done: ask once whether the children are done too or dropped.
 - **Promote.** A task that turns out to need the org (an approval, a decision) becomes an A or D item in `company/state.md` with its own new code, and its T line is deleted.
+- **Order.** The CoS shows T items next to the pending list and orders them together, by the default order of `schemas/pending-order.md` or by the order the CEO set in `company/pending-order.md`. T codes may appear in that file; when a T item leaves Open (done, dropped, promoted), delete its line there in the same commit.
 
 ## Minimal valid example
 

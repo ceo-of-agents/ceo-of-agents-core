@@ -80,6 +80,8 @@ Open work the CoS holds instead of routing it (not started, not assigned) is on 
 
 An item can have child items, indented under it one level deep: the asks it is made of, or the follow-ups a decision opens. Each child keeps its own code and title and you answer it on its own; approving a parent never approves its children. A parent stays until its children are done; when its own part is answered first, it shows `{wait}`. Your todo list can nest tasks the same way.
 
+The list is shown overdue items first, then by urgency, then by the closest due date. To change that, tell the CoS ("put the vendor contract first", "move the beta launch down"): it records your order in `company/pending-order.md` and shows the list in that order. "Back to the usual order" clears it.
+
 Tasks you own yourself (reply to someone, follow up on a review) can go on an optional todo list, `company/todo.md`, as `ACMECO-T<n>` items. Ask the CoS to track one and it creates the file; say that it is done when you finish. They stay out of the pending list, so `company/state.md` holds only what the org needs from you.
 
 ## Titles and links in chat

@@ -116,6 +116,10 @@ Transition: new and edited lines are written in the effective language. The exis
 
 The CEO-facing lines (the same list as in "Language of CEO-facing lines") and every other text the CoS writes for the CEO to read (the weekly brief, the plain summary of an update, the summary of an initiative) speak to the CEO directly, in the second person: "you asked for ...", "you decide ...", "your pending list", never "the CEO" in the third person. The `line` of a topic card (group 4) and each period summary follow it too: "You are leaning towards a flat price", "You launched the site". The reader is always the CEO. In a language with a formal and an informal "you" (Italian tu/Lei, French tu/vous, German du/Sie, Spanish tú/usted, ...), use the informal one, unless the CEO asked for the formal one. Other people stay in the third person, and so do departments and the CoS ("the CoS proposes" or "I propose" are both fine). Records not read by the CEO stay in the third person: decision records, logs, briefs and handoffs. When a card's text goes into a decision record (`record-decision`), it is rewritten in the third person ("the CEO asked") as well as translated into the file language. Transition: new and edited lines follow this rule; the update that introduced it rewrote the open cards and pending lines once (see its migration note). A reader accepts either form.
 
+## Order of the list
+
+The line order of "Waiting on the CEO" carries no meaning: write a new line where it is convenient. The CoS shows the items in the default order of `schemas/pending-order.md` (overdue first, then urgent, then the closest due date, then the oldest), or in the order the CEO set, kept in the optional `company/pending-order.md` (same schema). The CoS changes that order when the CEO asks, and shows the list in it.
+
 ## Parent and child items
 
 One piece of work often breaks down into several asks, and one decision can open follow-ups. A top-level item can have child items, one level deep, so the list shows what belongs together and what blocks what.
