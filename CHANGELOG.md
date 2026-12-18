@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.47.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.46.0...v0.47.0) (2026-12-18)
+
+
+### Features
+
+* order the pending list by due date and let the CEO set an order ([#229](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/229)) ([d9a956c](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/d9a956c9bdd9aa4009fac7d7b0766f61c9109a94))
+
 ## [0.46.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.45.2...v0.46.0) (2026-12-17)
 
 
