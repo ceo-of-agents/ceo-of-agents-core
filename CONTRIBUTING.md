@@ -103,6 +103,8 @@ So a release is fully automatic, from a merged `feat` or `fix` pull request to t
 - The secret `RELEASE_PLEASE_TOKEN`, as described in step 3.
 - The repository setting "Allow auto-merge" (Settings, General).
 
+After the GitHub Release exists, a last job of the same workflow calls a reusable workflow of the docs site repository, which opens a pull request adding one "What's new" line written from the release notes. Nothing merges it automatically, because merging publishes the site. The job uses the secret `SITE_PR_TOKEN`: a fine-grained personal access token limited to `ceo-of-agents/ceo-of-agents.github.io` with Contents and Pull requests read and write. The job runs after the release, so if it fails the release is unaffected; fix the token or the site workflow and re-run the job.
+
 To release a specific version (for example `1.0.0`), add the footer `Release-As: 1.0.0` to the body of a squash commit on `main`.
 
 The files that carry the version are listed under `extra-files` in `release-please-config.json`: `.claude-plugin/plugin.json` and the lines marked `x-release-please-version` in `skills/init-fleet/SKILL.md`, `schemas/org.yaml` and `docs/design.md`. If you add a place that states the current plugin version, mark the line the same way and list the file there; `scripts/ci/check_manifest.py` checks that every marked line matches `plugin.json`.
