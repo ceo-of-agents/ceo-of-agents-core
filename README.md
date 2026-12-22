@@ -81,7 +81,7 @@ You pick each department, or none. Take the suggested ones as they are, change w
 - **A GitHub account** to host the hq as a private repo (you can add the remote later).
 - **`gh` (GitHub CLI)**, optional: only if your agents work on GitHub, for example to open pull requests or keep your roadmap up to date.
 
-Not needed: coding skills, servers, extra API keys or scheduled jobs. Nothing runs unless you open a session.
+Not needed: coding skills, servers, extra API keys or scheduled jobs. The plugin runs nothing unless you open a session; a scheduled task in your Claude account is set up only if you ask for one.
 
 ## 3. Install
 

@@ -167,11 +167,16 @@ def dedupe(items):
 # be the user's own rules, so the merge leaves them and the CEO is warned.
 ASK_ONLY_RETIRED = ["Bash(git push *)"]
 
+# A bare tool rule in `deny` is the user's own way to block the tool: the merge never removes it.
+KEPT_IN_DENY = ["RemoteTrigger"]
+
 
 def managed_patterns(groups, retired, key="ask"):
     pats = [re.escape(SKILL_RULE)] + [re.escape(r) for r in retired if key == "ask" or r not in ASK_ONLY_RETIRED]
     for g in groups:
         for rule in g["rules"]:
+            if key == "deny" and rule in KEPT_IN_DENY:
+                continue
             for form in {rule, general(rule)}:
                 p = re.escape(form)
                 p = p.replace(re.escape("<slug>") + r"\ \*", r"[A-Za-z0-9-]+/(?:[A-Za-z0-9._-]+\ \*|\*)")

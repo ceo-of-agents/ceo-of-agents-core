@@ -68,6 +68,7 @@
       "Bash(gh project delete *)",
       "Bash(gh run delete *)",
       "Bash(gh cache delete *)",
+      "RemoteTrigger",
       "Bash(gh api *-X*)",
       "Bash(gh api *--method*)",
       "Bash(gh api -f*)",

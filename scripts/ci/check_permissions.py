@@ -57,7 +57,7 @@ from permission_rules import (  # noqa: E402,F401
     tier_of,
 )
 DEFAULT_GATES = ROOT / "gates" / "default.md"
-RULE_FORM = re.compile(r"^(Bash|Edit|Read|Skill)\((.+)\)$")
+RULE_FORM = re.compile(r"^(?:(?:Bash|Edit|Read|Skill)\(.+\)|RemoteTrigger)$")
 SKILLS = ROOT / "skills"
 
 # Programs that run code given in their arguments, or run another command
@@ -291,7 +291,8 @@ DEFAULT_ORG = {
         "free": ["issues-and-labels", "comments", "drafts", "open-pr", "research", "hq-write"],
         "notice": ["push-non-deploy-branch", "hq-commit", "dispatch-pushing-department"],
         "ok": ["merge", "deploy", "publish", "contact-people", "spend-money", "rotate-secrets", "delete-data",
-               "org-or-repo-settings", "change-brand-rules", "change-policy-rules", "file-or-sign", "make-payment"],
+               "org-or-repo-settings", "change-brand-rules", "change-policy-rules", "file-or-sign", "make-payment",
+               "schedule-task"],
     },
     "accounts": {"forbidden_connectors": []},
     "repos": [
@@ -416,7 +417,7 @@ def examples(groups):
     """The exact lists of each example org, written independently of generate()."""
     reads = {"read-github", "github-api-read", "sync-hq", "plugin-files", "edit-hq"}
     guards = expected(groups, {"github-api-write", "confirm-reset"})
-    still_ok = {"release", "settings", "secrets", "delete"}
+    still_ok = {"release", "settings", "secrets", "delete", "scheduled-tasks"}
     # Every example but own-repos has the protected repo partner/site, so push-current asks there.
     base = [SKILL_RULE] + expected(groups, reads | {"commit-hq"})
     push = expected(groups, {"push-current"})
@@ -841,6 +842,10 @@ def check(groups, retired):
     back_deny = merge(to_ask, DEFAULT_ORG, groups, retired)["permissions"]
     if any(r in back_deny["ask"] or r not in back_deny["deny"] for r in base):
         errors.append("regeneration back to gates.destructive: deny did not move the baseline to deny")
+    # schedule-task: a user's own deny of the tool survives every regeneration
+    blocked = merge({"permissions": {"deny": ["RemoteTrigger"]}}, DEFAULT_ORG, groups, retired)["permissions"]
+    if "RemoteTrigger" not in blocked["deny"] or "RemoteTrigger" not in blocked["ask"]:
+        errors.append("regeneration dropped an own RemoteTrigger deny rule, or did not ask for schedule-task")
     return errors
 
 

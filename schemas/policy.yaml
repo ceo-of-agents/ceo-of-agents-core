@@ -29,7 +29,7 @@ schema: policy/1
 gates:
   free: [issues-and-labels, comments, drafts, open-pr, research, hq-write]
   notice: [push-non-deploy-branch, hq-commit, dispatch-pushing-department]
-  ok: [merge, deploy, publish, contact-people, spend-money, rotate-secrets, delete-data, org-or-repo-settings, change-brand-rules, change-policy-rules, file-or-sign, make-payment]
+  ok: [merge, deploy, publish, contact-people, spend-money, rotate-secrets, delete-data, org-or-repo-settings, change-brand-rules, change-policy-rules, file-or-sign, make-payment, schedule-task]
 accounts:
   forbidden_connectors: []
 language:
