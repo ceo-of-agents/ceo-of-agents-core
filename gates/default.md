@@ -63,6 +63,8 @@ The framework schedules nothing by itself: a scheduled task exists only because 
 - An approval covers that one task as described. It is not reused for another task or a wider one.
 - A scheduled run never counts as the CEO's OK for any gated action.
 
+How a task is recorded, what a run reports and how results are written down: [schemas/scheduled.md](../schemas/scheduled.md).
+
 ## Advisory departments
 
 Legal, finance and tax departments are advisory, and so are the personal health, money and paperwork departments. They never perform `file-or-sign` or `make-payment` at all, in any tier: they prepare and recommend, and the CEO acts outside the agents. No org configuration or policy may lower this; those two actions stay in `ok` and the advisory departments do not get tools for them.

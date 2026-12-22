@@ -11,7 +11,7 @@ Reply to the CEO in the chat language set in `org.yaml` (`language.chat`); write
 
 Only the chief of staff (CoS) runs this skill. A department agent never does: it skips the CoS session start.
 
-Why a skill: this routine runs once per session, so it does not need to sit in `CLAUDE.md`, which every session and every agent loads. `CLAUDE.md` keeps the identity, the gates, the house rules and the map; procedures like this one load on demand.
+Why a skill: every session and agent loads `CLAUDE.md`; this once-per-session routine loads on demand.
 
 Run the steps in order. A step marked "only when" is skipped silently when its condition is false.
 
@@ -61,6 +61,8 @@ Every file this skill writes in the hq is written by a `worker` (one tier down, 
 
 12. **Status.** Reply in the chat language with a 3-5 line status (what is new, what is blocked, which decisions wait; name ongoing work by its plain title and state, never as an initiative or by slug) and the pending list by title, never by code alone (each child after its parent, for example `Launch the beta (Store copy for the beta, Price for the beta)`; a `{wait}` parent is a group, not an ask; a line without a title should not exist after the migration; name it by its first words and add its title). Write each title as the chat rules say: in an app session (the system prompt has a line that starts `[ceo-of-agents] app session`) a link `[Merge the login fix](coa:item/ACME-A2)`, in a terminal session `Merge the login fix (ACME-A2)`; never ask the CEO to type a code, plus the one-line results of the steps above that have something to say. While `decisions/` holds only the setup record 0001, open the status with one line from the vision. Then, when a tip applies (rules: `${CLAUDE_PLUGIN_ROOT}/schemas/tips.md`, "At session start"), add at most one tip from `${CLAUDE_PLUGIN_ROOT}/tips/tips.yaml` as the last line, filled from this hq. Then ask what to do.
 
+    **Scheduled tasks** (only when `company/scheduled/` exists and the org is open): follow `${CLAUDE_PLUGIN_ROOT}/skills/session-start/scheduled-results.md`, also for a `[ceo-of-agents] Scheduled results:` message.
+
 ## Continued session
 
 A front end can keep one chat open for the CEO while it renews the Claude session behind it, so that the context does not grow without end. The hq is the memory, as for a new terminal session. The new session's first user message then starts with the marker `[ceo-of-agents] Continued session:` (match this prefix only; the rest of the line can change), followed by the last messages of the chat verbatim, each as its own block, then a line `--- New message ---`, then the CEO's new message.
@@ -86,9 +88,8 @@ A first user message whose first line starts with `[ceo-of-agents] Resume chapte
 
 ## Rules
 
-- Read-only except: `accounts.local.yaml` (step 5), A items in `company/state.md` (steps 3 and 6), and what the `intake` skill writes (step 9) and the period summaries (step 10).
+- Read-only except: `accounts.local.yaml` (step 5), A items in `company/state.md` (steps 3 and 6), and what the `intake` skill writes (step 9), the period summaries (step 10) and scheduled results.
 - In a closed org nothing is written at all (see step 2).
 - Never commit `accounts.local.yaml` or anything under `private/`.
-- The plugin schedules nothing by itself and has no background process (its hooks only guard a department's own shell commands and keep the hq as memory when a session is compacted): this routine runs when the CEO opens a session.
-- A resume-chapter start follows "Resume chapter" (the quiet start, no status).
-- A continued session follows "Continued session": the same rules, with the steps it skips and no status.
+- The plugin schedules nothing and has no background process (its hooks only guard department shell commands and keep the hq as memory on compaction): this routine runs when the CEO opens a session.
+- Resume-chapter and continued sessions follow their own sections: same rules, no status.

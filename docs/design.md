@@ -24,6 +24,7 @@ The pattern was proven in one running instance (the reference instance, the auth
 - No hosted service. Everything runs locally in Claude Code against files the CEO owns.
 - No scheduled automation by default. Rhythms (weekly brief, reviews) run on demand.
 - The framework itself runs nothing on a schedule, but that is not a ban on the CEO's own scheduled tasks: when asked to change one, the chief of staff lists the existing tasks and edits the right one in place (`update_scheduled_task` in the desktop app's Code tab, `/schedule update` for cloud tasks; a session-scoped loop has no update, so it is deleted and recreated), and without a scheduling tool it gives the steps in the Claude app. Creating a task or widening one is the gate action `schedule-task` (tier `ok`); pausing, narrowing and deleting one need only the CEO's request.
+- A scheduled task has a record in the hq (`company/scheduled/<slug>.md`, `scheduled/1`, `schemas/scheduled.md`), instructions from one template and a strict report block at the end of each run (`scripts/scheduled_report.py` reads it). The hq keeps facts and the chief of staff's own words, never sentences from a run; results are collected only after the CEO's yes (or handed over by a front end), and closing the org pauses the recorded tasks. Tasks get their instructions only: letting a run open the org's files is defined and not offered yet.
 - Agents never take outward-facing or irreversible actions without passing the gate.
 - Finance, tax and legal departments are advisory. They never file, sign or submit anything and are not a substitute for professionals.
 - Not a project-management tool. Issues and the roadmap stay in GitHub (the repos and Project registered in `org.yaml`); hq links to them, and the agents keep them current as they work.
@@ -59,9 +60,10 @@ ceo-of-agents/
     department/      custom department: charter + agent; the document index of every department
     workers/         reader and worker agent templates: one shared pair per instance, one department pair per non-advisory department
     policies-repo/   policy.yaml and README.md for the holding's separate policies repo
+    scheduled/       instructions of a scheduled task, filled by the CoS; not rendered into a new hq
   catalog/           department catalog (charter + agent template each)
   skills/            init-fleet; CoS procedures: session-start, intake, record-decision, weekly-brief, hq-version, departments, product-repos, initiatives, portfolio-brief, draft-skill
-  schemas/           state.md, org.yaml, portfolio.yaml, policy.yaml, handoff, decision card, decision record, document lifecycle, initiative, boot set, CEO todo list, chat threads (`thread/2`, `periods/1`), tips file, department looks (`looks.yaml`), connected skills (`skills.yaml`)
+  schemas/           state.md, org.yaml, portfolio.yaml, policy.yaml, handoff, decision card, decision record, document lifecycle, initiative, boot set, CEO todo list, chat threads (`thread/2`, `periods/1`), tips file, department looks (`looks.yaml`), connected skills (`skills.yaml`), scheduled tasks (`scheduled/1`)
   tips/              tips.yaml: contextual tips (a text and a phrase to say)
   gates/             default approval-gate table
   migrations/        vN-to-vN+1 diffs
@@ -88,6 +90,7 @@ There is no `agents/` dir: Claude Code auto-registers every `.md` under a plugin
     skill-origins/<name>/       optional: the saved original (base) of each org copy of a skill, never edited after the copy; written by the desktop app; committed like any hq change, never read at session start, not in the boot set
     skill-drafts/<name>/        optional: skill drafts and unused copies (a `SKILL.md` and its files), written by the desktop app or the chief of staff (`draft-skill`); they load nowhere until added, and adding one moves its folder to `.claude/skills/<name>/`; committed like any hq change, never read at session start, not in the boot set
     briefs/                     dated briefs
+    scheduled/                  optional: one record per scheduled task in the CEO's Claude account (`scheduled/1`, `schemas/scheduled.md`), created with the first task; not in the boot set
   decisions/README.md           index of decision records
   decisions/NNNN-<slug>.md      numbered decision records
   inbox/                        handoffs, deleted once processed
