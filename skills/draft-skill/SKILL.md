@@ -33,4 +33,12 @@ Only the chief of staff (CoS) runs this skill. A draft is a proposal: it is writ
 7. Commit with notice, one plain line (for example `docs: draft skill <name>`). Nothing else is committed with it. No decision card and no OK are needed: a draft changes nothing the org uses.
 8. Tell the CEO in one or two plain sentences: the draft is saved and loads nowhere yet, the lines to review (the org-specific bullets), and that it can be added to the chief of staff or a department from the Skills area of the app, or by asking you.
 
-Adding the skill is a separate step: it creates `.claude/skills/<name>/` and the record in `company/skills.yaml`, and changes the department's agent file. If the CEO asks for it in chat, do it as a plain hq write and say "Skills connected: <name> to <department>"; if the skill needs tools or connectors the department lacks, that part goes through a decision card for the tools only (see the `departments` skill).
+## Adding a draft from chat
+
+A separate step, only when the CEO asks: a plain hq write, through a `worker`.
+
+1. If `.claude/skills/<name>/` already exists, change neither folder: tell the CEO what differs between the two and ask.
+2. Move, never copy, the whole `company/skill-drafts/<name>/` folder, supporting files included, to `.claude/skills/<name>/`. Verify that the draft folder is gone. Keep any `copies.<name>` entry and `company/skill-origins/<name>/` as they are.
+3. If the CEO names who gets it, add `org/<name>` to that role in `company/skills.yaml` and, for a department, `<name>` to `skills:` in its agent, reader and worker files.
+
+Say "Skills connected: <name> to <department>" (with no role: that it is added to the org). If the skill needs tools or connectors the department lacks, that part goes through a decision card for the tools only (see the `departments` skill).
