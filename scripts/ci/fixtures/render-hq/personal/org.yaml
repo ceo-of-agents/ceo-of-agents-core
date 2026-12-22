@@ -57,7 +57,7 @@ departments:
 gates:                          # action ids from the framework gate table
   free: [issues-and-labels, comments, drafts, open-pr, research, hq-write]
   notice: [push-non-deploy-branch, hq-commit, dispatch-pushing-department]
-  ok: [merge, deploy, publish, contact-people, spend-money, rotate-secrets, delete-data, org-or-repo-settings, change-brand-rules, change-policy-rules, file-or-sign, make-payment]
+  ok: [merge, deploy, publish, contact-people, spend-money, rotate-secrets, delete-data, org-or-repo-settings, change-brand-rules, change-policy-rules, file-or-sign, make-payment, schedule-task]
   destructive: deny   # deny | ask: destructive commands (force push, deletes, history rewrites) refused, or asked every time
 accounts:
   forbidden_connectors: []   # optional: connectors no agent of this org may use; added only through a decision

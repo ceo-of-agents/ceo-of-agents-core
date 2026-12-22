@@ -3,7 +3,7 @@ schema: policy/1
 gates:                 # minimum tier per action; companies may only move actions to a stricter tier
   free: [issues-and-labels, drafts, open-pr, research, hq-write]
   notice: [comments, push-non-deploy-branch, hq-commit, dispatch-pushing-department]
-  ok: [merge, deploy, publish, contact-people, spend-money, rotate-secrets, delete-data, org-or-repo-settings, change-brand-rules, change-policy-rules, file-or-sign, make-payment]
+  ok: [merge, deploy, publish, contact-people, spend-money, rotate-secrets, delete-data, org-or-repo-settings, change-brand-rules, change-policy-rules, file-or-sign, make-payment, schedule-task]
 accounts:
   forbidden_connectors: []   # added later through a CEO-approved commit (change-policy-rules)
 language:

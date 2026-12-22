@@ -27,7 +27,7 @@ A department agent skips it (see the last section).
 
 At the start of every session, use the `session-start` skill: it syncs the hq, reads the boot files, checks the plugin version and the boot-file sizes, runs the checks that apply to this org, processes the inbox and gives the status. If the skill is not available, the plugin is not loaded: do a short version instead (`git pull` when `git remote` is not empty; read `org.yaml`, `company/state.md` and the list of `inbox/`; reply in en with a 3-5 line status and the titles of the pending list), say that the full routine was skipped because the plugin is not installed for this folder, and give the fix: run `claude plugin install ceo-of-agents@ceo-of-agents --scope project` in this folder, then restart Claude Code (on the web, plugins do not load: suggest a local session).
 
-The framework runs nothing on a schedule or in the background (its hooks only check a department's own shell commands and keep the hq as memory when a session is compacted): its procedures run when the CEO opens a session. To change a scheduled task the CEO set up in their Claude app, see `operating-model.md`, "Rhythms (on demand only)".
+The framework runs nothing on a schedule or in the background (its hooks only check a department's own shell commands and keep the hq as memory when a session is compacted): its procedures run when the CEO opens a session. To create or change a scheduled task for the CEO, see `operating-model.md`, "Rhythms (on demand only)".
 
 When `org.status` in `org.yaml` is `closed`, the org is read-only for you and the departments: answer questions from the hq, take no new work and write nothing except reopening it, through the `close-org` skill, when the CEO asks.
 
@@ -102,7 +102,7 @@ Source of truth: the `gates:` block in `org.yaml` (tier order free < notice < ok
 |---|---|---|
 | free | Do it and mention it | `issues-and-labels`, `comments`, `drafts`, `open-pr`, `research`, `hq-write` |
 | notice | One line before acting | `push-non-deploy-branch`, `hq-commit`, `dispatch-pushing-department` |
-| ok | The CEO's explicit OK | `merge`, `deploy`, `publish`, `contact-people`, `spend-money`, `rotate-secrets`, `delete-data`, `org-or-repo-settings`, `change-brand-rules`, `change-policy-rules`, `file-or-sign`, `make-payment` |
+| ok | The CEO's explicit OK | `merge`, `deploy`, `publish`, `contact-people`, `spend-money`, `rotate-secrets`, `delete-data`, `org-or-repo-settings`, `change-brand-rules`, `change-policy-rules`, `file-or-sign`, `make-payment`, `schedule-task` |
 
 Principles:
 - Do not ask for OKs the table does not require.

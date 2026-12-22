@@ -8,7 +8,7 @@ Three tiers, ordered `free < notice < ok`. An org may change the table in `org.y
 |---|---|---|
 | free | Do it and mention it | `issues-and-labels`, `comments`, `drafts`, `open-pr`, `research`, `hq-write` |
 | notice | One line before acting: what, where, content. Do not wait for a reply | `push-non-deploy-branch`, `hq-commit`, `dispatch-pushing-department` |
-| ok | The CEO's explicit OK, as a narrow and exact request, batched into the pending list | `merge`, `deploy`, `publish`, `contact-people`, `spend-money`, `rotate-secrets`, `delete-data`, `org-or-repo-settings`, `change-brand-rules`, `change-policy-rules`, `file-or-sign`, `make-payment` |
+| ok | The CEO's explicit OK, as a narrow and exact request, batched into the pending list | `merge`, `deploy`, `publish`, `contact-people`, `spend-money`, `rotate-secrets`, `delete-data`, `org-or-repo-settings`, `change-brand-rules`, `change-policy-rules`, `file-or-sign`, `make-payment`, `schedule-task` |
 
 ## Actions in plain language
 
@@ -37,6 +37,7 @@ The setup wizard shows the meaning and the example to the CEO, never the id. The
 | `change-policy-rules` | Change gates, policies or charters' approval rules | change this approval table |
 | `file-or-sign` | File, sign, accept or submit anything legally or officially binding | sign a contract or submit a tax return |
 | `make-payment` | Pay, transfer or authorize a payment | pay an invoice |
+| `schedule-task` | Create a scheduled task in your Claude account, or widen one: more connectors, a new place to write, more knowledge of this org, a more frequent schedule, changed instructions | set up a task that checks your open items every Monday morning |
 
 ## Principles
 
@@ -54,6 +55,14 @@ The table applies to the org's own repos. A repo that other people work on is ma
 - Advanced, only when the CEO asks: an owner pattern `owner/*` with one `protected` value for all that owner's repos, and exact items as exceptions.
 - The flag is not inferred from the repo owner: the plugin cannot tell whether an account or an org is the CEO's own.
 
+## Scheduled tasks
+
+The framework schedules nothing by itself: a scheduled task exists only because the CEO asked for it. Creating one, or widening one (as listed above), is `schedule-task`.
+
+- Pausing, narrowing (fewer connectors, less often) or deleting a task is not gated: once the CEO asks, that request is enough, with no further OK.
+- An approval covers that one task as described. It is not reused for another task or a wider one.
+- A scheduled run never counts as the CEO's OK for any gated action.
+
 ## Advisory departments
 
 Legal, finance and tax departments are advisory, and so are the personal health, money and paperwork departments. They never perform `file-or-sign` or `make-payment` at all, in any tier: they prepare and recommend, and the CEO acts outside the agents. No org configuration or policy may lower this; those two actions stay in `ok` and the advisory departments do not get tools for them.
@@ -66,7 +75,7 @@ An org copies the block below into `org.yaml` under `gates:` and moves action id
 gates:
   free: [issues-and-labels, comments, drafts, open-pr, research, hq-write]
   notice: [push-non-deploy-branch, hq-commit, dispatch-pushing-department]
-  ok: [merge, deploy, publish, contact-people, spend-money, rotate-secrets, delete-data, org-or-repo-settings, change-brand-rules, change-policy-rules, file-or-sign, make-payment]
+  ok: [merge, deploy, publish, contact-people, spend-money, rotate-secrets, delete-data, org-or-repo-settings, change-brand-rules, change-policy-rules, file-or-sign, make-payment, schedule-task]
 ```
 
 ## Permission rules

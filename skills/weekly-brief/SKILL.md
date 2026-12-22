@@ -11,7 +11,7 @@ Reply to the CEO in the chat language set in `org.yaml` (`language.chat`); write
 
 Closed org: when `org.status` in `org.yaml` is `closed`, say that the org is closed and read-only, and stop: this skill writes nothing. Only the Reopen procedure of the `close-org` skill writes in a closed org.
 
-On demand only: no scheduled automation. Never invent numbers; every number carries a source and a date, and unknowns are written as unknown.
+On demand only: the plugin schedules nothing by itself. Never invent numbers; every number carries a source and a date, and unknowns are written as unknown.
 
 Every file this skill writes in the hq is written by a `worker` (one tier down, explicit model) from your instructions, and you read the diff; commits, pushes and `gh` writes stay with you.
 
