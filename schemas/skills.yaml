@@ -22,7 +22,8 @@
 #   company/skill-origins/<name>/    the saved original ("base") of a copy, as it was
 #                                    when copied; never edited afterwards
 #   company/skill-drafts/<name>/     drafts and unused copies; they load nowhere
-#                                    until added
+#                                    until added. Adding one moves its folder to
+#                                    .claude/skills/<name>/
 #   Adapting a copy from chat edits only .claude/skills/<name>/, never the base:
 #   the app derives "adapted" from the fingerprints.
 #

@@ -8,6 +8,8 @@ Rules:
 - The script behaves as documented on small fixture hqs: every problem listed in
   the schema is flagged, a clean hq (or none at all) is ok, and it never fails
   with an exit code (it flags, never blocks).
+- The draft-skill skill moves a draft when it adds it, so a skill is never left
+  in two folders.
 """
 import hashlib
 import os
@@ -218,8 +220,18 @@ def schema_example(errors):
     errors.extend(f"schemas/skills.yaml example: {line}" for line in found)
 
 
+def draft_is_moved(errors):
+    """Adding a draft from chat moves its folder, as the desktop app does."""
+    text = (ROOT / "skills" / "draft-skill" / "SKILL.md").read_text(encoding="utf-8")
+    section = text.partition("## Adding a draft from chat")[2]
+    for fragment in ("already exists", "Move, never copy", "supporting files", "draft folder is gone"):
+        if fragment not in section:
+            errors.append(f"skills/draft-skill/SKILL.md, \"Adding a draft from chat\": missing {fragment!r}")
+
+
 def main():
     errors = []
+    draft_is_moved(errors)
     schema_example(errors)
     fingerprint_layout(errors)
     unreadable_file(errors)
