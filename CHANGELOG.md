@@ -2,6 +2,18 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.48.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.47.0...v0.48.0) (2026-12-22)
+
+
+### Features
+
+* add the schedule-task approval gate for scheduled tasks ([#236](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/236)) ([8b397fa](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/8b397faa0b78c38b89ff10c944de3f372bcdc2e7))
+
+
+### Bug fixes
+
+* **draft-skill:** move a draft when adding it and clean up leftovers ([#234](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/234)) ([54fc354](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/54fc35448e4b3f02bac739d1e638e58a5ba783d5))
+
 ## [0.47.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.46.0...v0.47.0) (2026-12-18)
 
 
