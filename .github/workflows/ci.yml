@@ -75,6 +75,10 @@ jobs:
         if: ${{ !cancelled() }}
         run: python scripts/ci/check_threads.py
 
+      - name: Scheduled task report and template
+        if: ${{ !cancelled() }}
+        run: python scripts/ci/check_scheduled.py
+
       - name: Hq renderer golden tests
         if: ${{ !cancelled() }}
         run: python scripts/ci/check_render_hq.py
