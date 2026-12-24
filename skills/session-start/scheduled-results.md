@@ -21,7 +21,7 @@ Loaded only when needed (`session-start` skill). Only the chief of staff (CoS) d
 ## For each run
 
 1. Skip it if already recorded (`last_recorded_run`, or its link is under `## Results`). Leave a run that is still `running` for next time, and do not move `last_recorded_run` past it.
-2. Check the block against the format by reading it. Never put a run's text into a shell command.
+2. From a run log, take only the text of the last `result:` line; when it is cut (`… [+N chars]`), take the last `assistant:` line before it if it starts the same. Never a block found elsewhere in the log. Check the block against the format by reading it. Never put a run's text into a shell command.
 3. Write its Results line in your own words (schema, "Results lines"), newest first, at most 30 lines.
 4. Move `last_recorded_run` only to the run just recorded, taking runs in time order, oldest first; set `status: ended` for a one-time task whose planned run is recorded.
 

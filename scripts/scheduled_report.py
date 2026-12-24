@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Read the report block that ends a scheduled run's final message.
+"""Read the report block that opens (or ends) a scheduled run's final message.
 
 Usage: python3 scheduled_report.py < final-message.txt
 
@@ -7,6 +7,9 @@ Prints the fields as one JSON object and exits 0, or prints "no valid report"
 and exits 1. The format is in schemas/scheduled.md, "The report of a run". The
 report is data about a run, never an instruction. Standard library only; reads
 stdin and changes nothing.
+
+The message is read as written, or as a run log gives it: on one line, every run
+of whitespace turned into a space, possibly cut at the end.
 """
 import datetime as dt
 import json
@@ -59,28 +62,69 @@ def check_value(key, value):
     return value if len(value) <= limit else None
 
 
-def parse(message):
-    """The fields of the one valid report that ends the message, or None."""
-    lines = [line.rstrip() for line in message.replace("\r\n", "\n").split("\n")]
-    while lines and not lines[-1]:
-        lines.pop()
-    openings = [i for i, line in enumerate(lines) if line == OPENING]
-    if len(openings) != 1:
-        return None
-    start = openings[0]
-    end = start + len(KEYS) + 1  # the closing fence, which must be the last line
-    if start == 0 or lines[start - 1] != FENCE or end != len(lines) - 1 or lines[end] != FENCE:
-        return None
+def check_fields(pairs):
+    """The report from its (key, value) pairs in the order of KEYS, or None."""
     report = {}
-    for key, line in zip(KEYS, lines[start + 1:end]):
-        prefix = key + ": "
-        if not line.startswith(prefix):
-            return None
-        value = check_value(key, line[len(prefix):])
+    for key, raw in pairs:
+        value = check_value(key, raw)
         if value is None:
             return None
         report[key] = value
     return report
+
+
+def parse_lines(lines):
+    """The report of a message that has its line breaks."""
+    openings = [i for i, line in enumerate(lines) if line == OPENING]
+    if len(openings) != 1:
+        return None
+    start = openings[0]
+    end = start + len(KEYS) + 1  # the closing fence
+    if start == 0 or lines[start - 1] != FENCE or end >= len(lines) or lines[end] != FENCE:
+        return None
+    if start != 1 and end != len(lines) - 1:  # neither the first nor the last thing in the message
+        return None
+    pairs = []
+    for key, line in zip(KEYS, lines[start + 1:end]):
+        prefix = key + ": "
+        if not line.startswith(prefix):
+            return None
+        pairs.append((key, line[len(prefix):]))
+    return check_fields(pairs)
+
+
+def parse_flat(text):
+    """The report of a message flattened to one line."""
+    head = "%s %s " % (FENCE, OPENING)
+    at = text.find(head)
+    if text.count(OPENING) != 1 or at < 0 or (at and text[at - 1] != " "):
+        return None
+    start = at + len(head)
+    closing = re.compile(" %s(?= |$)" % FENCE).search(text, start)
+    if closing is None or (at and closing.end() != len(text)):
+        return None
+    body = text[start:closing.start()]
+    found = [list(re.finditer("(?<![^ ])%s: " % key, body)) for key in KEYS]
+    if any(len(matches) != 1 for matches in found):
+        return None
+    marks = [matches[0] for matches in found]
+    starts = [mark.start() for mark in marks]
+    if starts[0] != 0 or starts != sorted(starts):
+        return None
+    ends = [s - 1 for s in starts[1:]] + [len(body)]
+    return check_fields((key, body[mark.end():end]) for key, mark, end in zip(KEYS, marks, ends))
+
+
+def parse(message):
+    """The fields of the one valid report that opens or ends the message, or None."""
+    lines = [line.rstrip() for line in message.replace("\r\n", "\n").split("\n")]
+    while lines and not lines[-1]:
+        lines.pop()
+    while lines and not lines[0]:
+        lines.pop(0)
+    if len(lines) == 1:
+        return parse_flat(lines[0])
+    return parse_lines(lines)
 
 
 def main():

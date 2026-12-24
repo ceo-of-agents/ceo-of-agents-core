@@ -2,10 +2,12 @@
 """Check scripts/scheduled_report.py and the instructions template against schemas/scheduled.md.
 
 Rules:
-- The parser accepts a valid report block and prints it as JSON, and answers
+- The parser accepts a valid report block at the start or the end of the
+  message, with its line breaks or flattened to one line as a run log gives it,
+  and prints it as JSON, and answers
   "no valid report" for an unknown, missing or duplicate key, a wrong order, a
   second block, a wrong outcome, a bad or too long value, an extra line in the
-  block, or text after it.
+  block, or text on both sides of it.
 - The report block in the schema and in templates/scheduled/instructions.md is
   the same text, with the parser's opening line and keys in order, and its
   limits are the parser's. The unfilled block is not a valid report.
@@ -102,7 +104,8 @@ def check_parser():
         "wrong order": message([good[1], good[0]] + good[2:]),
         "extra blank line": message(good[:3] + [""] + good[3:]),
         "second block": message(good) + message(good, before=""),
-        "text after the block": message(good, after="\nBye.\n"),
+        "text before and after the block": message(good, after="\nBye.\n"),
+        "block first and again at the end": message(good, before="") + message(good),
         "no fence": "\n".join([scheduled_report.OPENING] + good),
         "nothing": "Done.",
     }
@@ -119,6 +122,8 @@ def check_parser():
         check(scheduled_report.parse(message(lines_of(dict(GOOD, **{key: value})))) is not None,
               "value at the limit rejected: " + key)
 
+    check_places(good)
+
     def run(text):
         return subprocess.run([sys.executable, str(SCRIPT)], input=text, capture_output=True, text=True, timeout=30)
 
@@ -128,6 +133,47 @@ def check_parser():
     done = run("Done.")
     check(done.returncode == 1 and done.stdout.strip() == "no valid report",
           "command line: missing report is not 'no valid report'")
+
+
+def flat(text):
+    """A message as a run log gives it: every run of whitespace is one space."""
+    return " ".join(text.split())
+
+
+def cut(text, size):
+    return "%s\u2026 [+%d chars]" % (text[:size], len(text) - size)
+
+
+def check_places(good):
+    first = message(good, before="", after="\n\n# The full report\n\n```\ncode\n```\nMore.\n")
+    last = message(good)
+    whole = scheduled_report.parse(last)
+    for name, text in [("first", first), ("first, blank lines before", "\n\n" + first),
+                       ("flattened, alone", flat(message(good, before=""))),
+                       ("flattened, first", flat(first)), ("flattened, last", flat(last)),
+                       ("flattened, first, cut below the block", cut(flat(first), flat(first).index("# The") + 3))]:
+        check(scheduled_report.parse(text) == whole, "good example rejected: " + name)
+
+    def summary(value):
+        return lines_of(dict(GOOD, summary=value))
+
+    log = "tool_result: %s\nassistant: Done.\nresult: Done.\n" % flat(message(good, before=""))
+    bad = {
+        "flattened, text on both sides": flat(message(good, after="\nBye.\n")),
+        "flattened, key in the summary": flat(message(summary("Found changed: 2 items."), before="")),
+        "flattened, two openings": flat(message(good, before="") + message(good, before="")),
+        "flattened, opening named below": flat(first + scheduled_report.OPENING),
+        "flattened, cut inside the block": cut(flat(first), flat(first).index("summary: ") + 12),
+        "flattened, block at the end cut": cut(flat(last), len(flat(last)) - 8),
+        "flattened, unknown key": flat(message(good[:4] + ["note: x"] + good[4:], before="")),
+        "flattened, missing key": flat(message(good[:-1], before="")),
+        "flattened, wrong order": flat(message([good[1], good[0]] + good[2:], before="")),
+        "flattened, empty value": flat(message(good[:8] + ["proposes: "] + good[9:], before="")),
+        "flattened, no closing fence": flat("\n".join(["```", scheduled_report.OPENING] + good)),
+        "fake block in a tool_result line of a log": log,
+    }
+    for name, text in bad.items():
+        check(scheduled_report.parse(text) is None, "bad example accepted: " + name)
 
 
 def block(text):

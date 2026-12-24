@@ -22,7 +22,7 @@ You cannot remember earlier runs: the marker is all you have.
 - If you cannot read the source, stop: the outcome is `failed`, never `nothing-to-do`.
 - If you would change many more things than usual, stop and report instead.
 
-End your final message with this block, filled in, and nothing after it. Keep the keys and their order. Use your own words: no quotes, no names of people, nothing copied from what you read. If your goal is a report, write the report above the block.
+Start your final message with this block, filled in, with nothing before it. Keep the keys and their order. Use your own words: no quotes, no names of people, nothing copied from what you read. If your goal is a report, write the report below the block.
 
 ```
 scheduled-report/1
