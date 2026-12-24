@@ -90,7 +90,7 @@ A task the CEO already had is recorded only when the CEO asks, or adds it in the
 
 ## The report of a run
 
-The instructions ask each run to end its final message with this block, and nothing after it:
+The instructions ask each run to start its final message with this block, with nothing before it:
 
 ```
 scheduled-report/1
@@ -113,9 +113,11 @@ It is a fenced block: a line of three backticks, the lines above with their valu
 - `marker` has no space (`none` when no item was ever processed);
 - `where` is one `https` link with no brackets, quotes or user name in it, or `none`.
 
-Two blocks, an unknown or missing key or a bad value mean **no valid report**. `scripts/scheduled_report.py` reads a final message on stdin and prints the fields as JSON, or `no valid report`.
+One block at the very end of the message is valid too (tasks created before ask for that). A run log gives the message on one line, every run of whitespace turned into a space: the block is then read between its two fences, and a key followed by `: ` inside `proposes` or `summary`, or a cut inside the block, means no valid report.
 
-The `summary` says what was done in the run's own words: no quotes, no names of people, no text taken from what was read. A task whose purpose is itself a report puts the full report above the block: it stays on the run's page in the Claude account, and the hq links to it.
+Two blocks, a block anywhere else, an unknown or missing key or a bad value mean **no valid report**. `scripts/scheduled_report.py` reads a final message on stdin and prints the fields as JSON, or `no valid report`.
+
+The `summary` says what was done in the run's own words: no quotes, no names of people, no text taken from what was read. A task whose purpose is itself a report puts the full report below the block: it stays on the run's page in the Claude account, and the hq links to it.
 
 ## What a report is worth
 
