@@ -11,6 +11,8 @@ Rules:
   limits are the parser's. The unfilled block is not a valid report.
 - The record example in the schema has every field of scheduled/1 with a valid
   value, and both body sections.
+- A record as the desktop app writes it is valid too, and its special values are
+  in the schema.
 - The rule about a run's words is the same sentence in the schema and in the
   procedure, and the session-start skill and the close-org skill point to them.
 
@@ -35,6 +37,34 @@ GOOD = {
     "skipped": "1", "unsure": "0", "marker": "2026-03-09T07:55", "where": "https://example.com/requests#new",
     "proposes": "none", "summary": "Added three new requests.",
 }
+APP_RECORD = """---
+schema: scheduled/1
+title: Unnamed task
+task_id: trig_0000example
+owner: cos
+status: "on"
+when: see the instructions
+timezone: Europe/Rome
+reads: see the instructions
+updates: see the instructions
+never: see the instructions
+if_unsure: see the instructions
+knows: instructions
+connectors: not known
+approved: 2026-03-02
+approval: added in the app
+instructions_version: 1
+last_recorded_run: none
+---
+
+# Unnamed task
+
+## Instructions
+
+List the new requests.
+
+## Results
+"""
 errors = []
 
 
@@ -106,6 +136,23 @@ def block(text):
     return found[0] if len(found) == 1 else None
 
 
+def check_record(name, text):
+    record = re.search(r"\A---\n(.*?)^---\n(.*)\Z", text, re.M | re.S)
+    check(record is not None, "%s: no frontmatter" % name)
+    if not record:
+        return
+    fields = dict(line.split(": ", 1) for line in record.group(1).splitlines())
+    check(tuple(fields) == FIELDS, "%s: fields differ from scheduled/1" % name)
+    check(fields.get("schema") == "scheduled/1", "%s: schema" % name)
+    check(fields.get("status") in ('"on"', "paused", "ended", "removed"), "%s: status" % name)
+    check(fields.get("knows") == "instructions", "%s: knows must be instructions" % name)
+    check(re.fullmatch(r"\d{4}-\d{2}-\d{2}", fields.get("approved", "")) is not None, "%s: approved" % name)
+    check(re.fullmatch(r"[1-9]\d*", fields.get("instructions_version", "")) is not None,
+          "%s: instructions_version" % name)
+    for heading in ("## Instructions", "## Results"):
+        check(heading in record.group(2), "%s: no %s" % (name, heading))
+
+
 def check_texts():
     schema = read("schemas/scheduled.md")
     template = read("templates/scheduled/instructions.md")
@@ -124,21 +171,18 @@ def check_texts():
     for rel, text in [("schemas/scheduled.md", schema), ("scheduled-results.md", procedure)]:
         check(RULE in text, "%s: the rule about a run's words is missing or reworded" % rel)
 
-    example = re.search(r"^```\n---\n(.*?)^---\n(.*?)^```$", schema, re.M | re.S)
+    example = re.search(r"^```\n(---\n.*?)^```$", schema, re.M | re.S)
     check(example is not None, "schemas/scheduled.md: no record example")
     if example:
-        fields = dict(line.split(": ", 1) for line in example.group(1).splitlines())
-        check(tuple(fields) == FIELDS, "record example: fields differ from scheduled/1")
-        check(fields.get("schema") == "scheduled/1", "record example: schema")
-        check(fields.get("status") in ('"on"', "paused", "ended", "removed"), "record example: status")
-        check(fields.get("knows") == "instructions", "record example: knows must be instructions")
-        check(re.fullmatch(r"\d{4}-\d{2}-\d{2}", fields.get("approved", "")) is not None, "record example: approved")
-        check(re.fullmatch(r"[1-9]\d*", fields.get("instructions_version", "")) is not None,
-              "record example: instructions_version")
-        for heading in ("## Instructions", "## Results"):
-            check(heading in example.group(2), "record example: no %s" % heading)
-        for name in FIELDS:
-            check("| `%s` |" % name in schema, "schemas/scheduled.md: field %s is not in the table" % name)
+        check_record("record example", example.group(1))
+    check_record("app record", APP_RECORD)
+    for name in FIELDS:
+        check("| `%s` |" % name in schema, "schemas/scheduled.md: field %s is not in the table" % name)
+    rows = {line.split("`")[1]: line for line in schema.splitlines() if line.startswith("| `")}
+    for field, value in [("title", "Unnamed task"), ("connectors", "not known"),
+                         ("approval", "added in the app"), ("approval", "approved in the app")]:
+        check("`%s`" % value in rows.get(field, ""), "schemas/scheduled.md: %s is not in the row of %s" % (value, field))
+    check("`see the instructions`" in schema, "schemas/scheduled.md: see the instructions is not documented")
 
     skill = read("skills/session-start/SKILL.md")
     check("skills/session-start/scheduled-results.md" in skill, "session-start does not point to the procedure")
