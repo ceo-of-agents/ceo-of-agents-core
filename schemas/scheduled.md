@@ -155,10 +155,11 @@ What the rule does **not** cover:
 
 A desktop app later than 1.3.0 also writes Results lines and the waiting item, only for a task that already has a record: it never creates one.
 
-- Line: `- YYYY-MM-DD HH:MM succeeded; read N, changed N, skipped N, unsure N; [run](url); [where](url); "sentence"`. `[where]` is optional; with no accepted sentence it ends `see the run`, unquoted; with no report it says `finished, no report` or `no report` and ends at the run; with no URL the run is `run <id>`.
+- Line: `- YYYY-MM-DD HH:MM <state>; read N, changed N, skipped N, unsure N; [run](url); [where](url); "sentence"`. `[where]` is optional; with no accepted sentence it ends `see the run`, unquoted; `<state>` is the run's own (`succeeded`, `failed`, ...), and runs that did not succeed are recorded too; with no report a succeeded run says `finished, no report`, any other `no report`, and the line ends at the run; with no URL the run is `run <id>`.
+- With the lines the app also moves `last_recorded_run` to the newest run it recorded, and sets `status: ended` when a one-time task's last run is recorded.
 - Item in `company/state.md`: `- ACME-A7 [normal] {ok|do}: **<task name>**: A scheduled run proposes: "...", see company/scheduled/<slug>.md (due <today+14>) (since <today>; by cos)`. Other leads: `A scheduled run asks you to check:`; without a sentence, `...proposes something` or `...asks you to check`. The lead is in the app's language, the sentence in the chat language.
-- `{ok}` only when exactly one run asks, it is a proposal, its sentence was accepted and no item is already open for the task; otherwise `{do}`. A rewrite keeps code, urgency, due and since. Only `next_action` changes besides, and only when an item is added.
-- An item is written only for a succeeded run with a report that says failed or partial, has `unsure` above 0, carries a proposal, changed things despite nothing to do, or had unusual volume.
+- `{ok}` only when exactly one run asks, it is a proposal, its sentence was accepted and no item is already open for the task; otherwise `{do}`. A rewrite keeps code, urgency, due and since. In `company/state.md` only `next_action` changes besides, and only when an item is added.
+- An item is written only for a succeeded run with a report that says failed or partial, has `unsure` above 0, carries a proposal, changed things despite nothing to do, or had unusual volume. A run that did not succeed, or has no report, gets its line and no item.
 - The app never removes an item, carries out a proposal or commits. It never records the runs that app 1.3.0 handed over.
 
 How the CoS collects and records results: `skills/session-start/scheduled-results.md`.
