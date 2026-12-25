@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.49.3](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.49.2...v0.49.3) (2026-12-25)
+
+
+### Bug fixes
+
+* **session-start:** describe the app as a writer of scheduled results ([#245](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/245)) ([a14a5fa](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/a14a5fa6f0f16ebcc7c9dd7c2c8f0c739138a480))
+
 ## [0.49.2](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.49.1...v0.49.2) (2026-12-24)
 
 
