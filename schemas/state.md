@@ -1,6 +1,6 @@
 # Schema: company/state.md (`state/1`)
 
-The living snapshot of one org. It is the standard interface a holding reads (read-only) to compose the CEO pending list. Owner: the chief of staff (CoS). Departments never edit it; they report changes in a handoff.
+The living snapshot of one org. It is the standard interface a holding reads (read-only) to compose the CEO pending list. Owner: the chief of staff (CoS). Departments never edit it; they report changes in a handoff. The desktop app also writes a waiting item for a scheduled run, titled with the task name, its lead in the app's language (`schemas/scheduled.md`, "What the app records").
 
 ## Frontmatter (all fields required)
 
