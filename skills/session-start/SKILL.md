@@ -91,5 +91,5 @@ A first user message whose first line starts with `[ceo-of-agents] Resume chapte
 - Read-only except: `accounts.local.yaml` (step 5), A items in `company/state.md` (steps 3 and 6), and what the `intake` skill writes (step 9), the period summaries (step 10) and scheduled results.
 - In a closed org nothing is written at all (see step 2).
 - Never commit `accounts.local.yaml` or anything under `private/`.
-- The plugin schedules nothing and has no background process (its hooks only guard department shell commands and keep the hq as memory on compaction): this routine runs when the CEO opens a session.
+- The plugin schedules nothing and has no background process (its hooks only guard department calls and keep the hq as memory on compaction): this routine runs when the CEO opens a session.
 - Resume-chapter and continued sessions follow their own sections: same rules, no status.

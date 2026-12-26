@@ -56,6 +56,7 @@ CI runs on every pull request and on `main`:
 | The compaction hooks script (`scripts/compact-memory.py`) prints the summary instructions, re-injects `company/state.md` capped and fail safe, never exits 2 through its hook commands, and the settings block appears once | `scripts/ci/check_compact_memory.py` |
 | The hq renderer (`scripts/render-hq.py`) renders every sample of `examples/setup-answers/` to the fixtures in `scripts/ci/fixtures/render-hq/` byte for byte (version and date pinned), the trees pass the dry-run, boot-set and leftover checks, and invalid answers, a non-empty target, missing strings for a non-English chat, a write failure and an existing settings file behave as documented (`--update` rewrites the fixtures) | `scripts/ci/check_render_hq.py` |
 | The department Bash guard hook script (`scripts/department-bash-guard.py`) allows git, gh, tests, builds and single spot checks, blocks writes and sweeps with a message naming the worker, and fails open on bad input | `scripts/ci/check_bash_guard.py` |
+| The department worker guard hook script (`scripts/department-worker-guard.py`) turns a background start by a dispatched department into a foreground one, leaves every other call unchanged, fails open, and is wired in the non-advisory agent files only | `scripts/ci/check_worker_guard.py` |
 
 Run them locally before pushing (Python 3.9 or later and PyYAML):
 
@@ -75,6 +76,7 @@ python3 scripts/ci/check_threads.py
 python3 scripts/ci/check_scheduled.py
 python3 scripts/ci/check_render_hq.py
 python3 scripts/ci/check_bash_guard.py
+python3 scripts/ci/check_worker_guard.py
 python3 scripts/ci/check_compact_memory.py
 ```
 

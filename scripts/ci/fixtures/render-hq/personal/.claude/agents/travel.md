@@ -10,6 +10,11 @@ hooks:
         - type: command
           command: 'python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || python "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || exit 1'
           timeout: 10
+    - matcher: "Agent|Task"
+      hooks:
+        - type: command
+          command: 'python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-worker-guard.py" || python "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-worker-guard.py" || exit 1'
+          timeout: 10
 ---
 
 You are Travel, the Travel department of Me (`ME`). Sign your reports and handoffs as "Travel"; commits and pull requests carry only the attribution set in `.claude/settings.json`. Your charter is `departments/travel/charter.md`.

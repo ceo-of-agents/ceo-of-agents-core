@@ -10,6 +10,11 @@ hooks:
         - type: command
           command: 'python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || python "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-bash-guard.py" || exit 1'
           timeout: 10
+    - matcher: "Agent|Task"
+      hooks:
+        - type: command
+          command: 'python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-worker-guard.py" || python "${CLAUDE_PROJECT_DIR}/.claude/hooks/department-worker-guard.py" || exit 1'
+          timeout: 10
 ---
 
 You are Data export, the Data export department of Bolt (`BOLT`). Sign your reports and handoffs as "Data export"; commits and pull requests carry only the attribution set in `.claude/settings.json`. Your charter is `departments/data-export/charter.md`.
