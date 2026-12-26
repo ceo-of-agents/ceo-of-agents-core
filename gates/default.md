@@ -37,7 +37,7 @@ The setup wizard shows the meaning and the example to the CEO, never the id. The
 | `change-policy-rules` | Change gates, policies or charters' approval rules | change this approval table |
 | `file-or-sign` | File, sign, accept or submit anything legally or officially binding | sign a contract or submit a tax return |
 | `make-payment` | Pay, transfer or authorize a payment | pay an invoice |
-| `schedule-task` | Create a scheduled task in your Claude account, or widen one: more connectors, a new place to write, more knowledge of this org, a more frequent schedule, changed instructions | set up a task that checks your open items every Monday morning |
+| `schedule-task` | Create a scheduled task in your Claude account, or widen one: more connectors, a new source to read, a new place to write, more knowledge of this org, a more frequent schedule, changed instructions | set up a task that checks your open items every Monday morning |
 
 ## Principles
 
@@ -62,6 +62,8 @@ The framework schedules nothing by itself: a scheduled task exists only because 
 - Pausing, narrowing (fewer connectors, less often) or deleting a task is not gated: once the CEO asks, that request is enough, with no further OK.
 - An approval covers that one task as described. It is not reused for another task or a wider one.
 - A scheduled run never counts as the CEO's OK for any gated action.
+- A task gets only the connectors it needs, from this org's accounts: never one of another org, of an employer or of any other account, and never one listed in `accounts.forbidden_connectors` in `org.yaml`. A task that would run in another account, or needs another account's connector, is not created. An approval does not lift this.
+- The CEO can withdraw the approval of a task at any time, in plain words, with no OK. The CoS pauses it at once, and it starts again only with a new `schedule-task` approval, even unchanged.
 
 How a task is recorded, what a run reports and how results are written down: [schemas/scheduled.md](../schemas/scheduled.md).
 
