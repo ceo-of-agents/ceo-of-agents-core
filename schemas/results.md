@@ -39,7 +39,9 @@ The department reports the title and the path in its own answer. The CoS marks t
 
 ## What a front end does
 
-- It treats the mark as a claim. It checks that the file exists, is inside the hq or a registered repo (links resolved first), and was written in that turn or named by the CEO. It never opens anything else.
+- It treats the mark as a claim. It checks that the file exists and is inside the hq or a registered repo (links resolved first). It never opens a file that fails these checks.
+- When the file was written does not matter. A result from an earlier turn is valid too: a department often finishes in one turn and the CoS reports it in a later one.
+- Whether it opens a result by itself is its own choice. The mark never asks for that.
 - A missing or wrong mark breaks nothing: the answer still reads as text.
 - A front end that supports the link form says so by naming `coa:result` in its session line.
 

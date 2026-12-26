@@ -6,6 +6,8 @@ Rules:
   parser below gives it, with at least 6 valid and 8 invalid links.
 - The schema's table of forms has its two rows: the link form for a session
   whose app line names coa:result, the plain form for any other session.
+- The schema's front end section says that a result from an earlier turn is
+  valid, and no longer asks that the file was written in that turn.
 - The bullet in the template CLAUDE.md and the one in the template
   operating-model.md hold both forms and the condition on coa:result.
 - No other line of the template CLAUDE.md repeats the forms.
@@ -81,6 +83,14 @@ def check_forms(schema):
         check(plain == "%s (%s)" % parsed, "%s: the two form rows do not name the same result" % SCHEMA)
 
 
+def check_front_end(schema):
+    section = schema.partition("\n## What a front end does\n")[2].partition("\n## ")[0]
+    check("A result from an earlier turn is valid" in section,
+          "%s: the front end section does not say that a result from an earlier turn is valid" % SCHEMA)
+    check("written in that turn" not in schema,
+          "%s: a result must not have to be written in that turn" % SCHEMA)
+
+
 def bullet(rel, start):
     found = [line for line in read(rel).splitlines() if line.startswith(start)]
     check(len(found) == 1, "%s: no single bullet that starts '%s'" % (rel, start))
@@ -103,6 +113,7 @@ def main():
     schema = read(SCHEMA)
     check_examples(schema)
     check_forms(schema)
+    check_front_end(schema)
     check_templates()
     for error in errors:
         print("error: " + error)
