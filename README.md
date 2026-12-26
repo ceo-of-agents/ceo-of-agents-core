@@ -10,7 +10,7 @@
 
 <p align="center">
   <a href="#3-install"><img alt="Claude Code plugin" src="https://img.shields.io/badge/Claude%20Code-plugin-2DD4BF?style=flat-square&labelColor=0F172A"></a>
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/github/license/ceo-of-agents/ceo-of-agents-core?style=flat-square&labelColor=0F172A&color=94A3B8"></a>
+  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-94A3B8?style=flat-square&labelColor=0F172A"></a>
   <a href="https://github.com/ceo-of-agents/ceo-of-agents-core/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/ceo-of-agents/ceo-of-agents-core?label=release&style=flat-square&labelColor=0F172A&color=A78BFA"></a>
   <a href="https://github.com/ceo-of-agents/ceo-of-agents-core/actions/workflows/ci.yml?query=branch%3Amain"><img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/ceo-of-agents/ceo-of-agents-core/ci.yml?branch=main&label=CI&style=flat-square&labelColor=0F172A&color=2DD4BF"></a>
   <img alt="Status: early" src="https://img.shields.io/badge/status-early-94A3B8?style=flat-square&labelColor=0F172A">
