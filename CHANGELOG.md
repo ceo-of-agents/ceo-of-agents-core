@@ -2,6 +2,18 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.51.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.50.0...v0.51.0) (2026-12-26)
+
+
+### Features
+
+* make dispatched departments wait for their workers ([#250](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/250)) ([2c25bc9](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/2c25bc9af3acbe5399daaf5f15db8154f6c6d716))
+
+
+### Bug fixes
+
+* complete the approval rules for scheduled tasks ([#251](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/251)) ([c7283fe](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/c7283fe3d4ba7c813f28b319d4307860b53ba6fe))
+
 ## [0.50.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.49.3...v0.50.0) (2026-12-26)
 
 
