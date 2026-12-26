@@ -58,6 +58,7 @@ LOOK_DEFAULTS = {
 }
 SWATCHES = ("steel", "silver", "blue", "navy", "pink", "fuchsia", "plum", "lime", "moss")  # picker order, neutral left out
 HOOK_SCRIPT = ".claude/hooks/department-bash-guard.py"
+WORKER_HOOK_SCRIPT = ".claude/hooks/department-worker-guard.py"
 COMPACT_SCRIPT = ".claude/hooks/compact-memory.py"
 COMPACT_HOOKS = (("PreCompact", "auto|manual", "precompact"), ("SessionStart", "compact", "restore"))
 STOP_WORDS = {"the", "a", "an", "of", "and", "or", "in", "to", "for", "with", "that", "on", "by", "at", "from", "as"}
@@ -963,6 +964,7 @@ def department_files(ctx, values):
             files[".claude/agents/%s-worker.md" % d["agent"]] = render_template(template("workers/department-worker.md"), ctx, dv, "department-worker")
     if ctx["any_agent_tool"]:
         files[HOOK_SCRIPT] = read_text(ROOT / "scripts" / "department-bash-guard.py")
+        files[WORKER_HOOK_SCRIPT] = read_text(ROOT / "scripts" / "department-worker-guard.py")
     files[COMPACT_SCRIPT] = read_text(ROOT / "scripts" / "compact-memory.py")  # every org: the hq stays the memory on compaction
     return files
 
@@ -1098,7 +1100,7 @@ def self_checks(ctx, files, values, items, settings_text, errors, policy_files):
     collect(ctx["answers"])
     framework_text = template_blob()
     for rel, text in texts.items():
-        if rel == HOOK_SCRIPT:
+        if rel in (HOOK_SCRIPT, WORKER_HOOK_SCRIPT):
             continue
         for number, line in enumerate(text.split("\n"), 1):
             if re.search(r"\{\{|<!-- (IF|END IF)|# (IF|END IF)", line):
@@ -1187,8 +1189,8 @@ def self_checks(ctx, files, values, items, settings_text, errors, policy_files):
                 errors.append("%s: the description holds `: ` or ` #`, which breaks the YAML" % rel)
         d = models.get(name)
         if d is not None:
-            hook = "department-bash-guard.py" in front
-            if d["has_agent"] != hook:
+            hooks = ["department-%s-guard.py" % guard in front for guard in ("bash", "worker")]
+            if hooks != [d["has_agent"]] * 2:
                 errors.append("%s: the hooks block must be present exactly for a department with an Agent tool" % rel)
             tools_line = re.search(r"^tools: (.*)$", front, re.M).group(1)
             if d["has_agent"]:

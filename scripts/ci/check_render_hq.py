@@ -147,9 +147,10 @@ def check_hooks(name, hq):
             fail("%s: the %s hook must be present exactly once with matcher %s and the documented command" % (name, event, matcher))
     agents = hq / ".claude" / "agents"
     has_agent_tool = any(re.search(r"^tools: .*\bAgent\(", p.read_text(encoding="utf-8"), re.M) for p in agents.glob("*.md")) if agents.is_dir() else False
-    guard = (hq / ".claude" / "hooks" / "department-bash-guard.py").is_file()
-    if guard != has_agent_tool:
-        fail("%s: department-bash-guard.py must exist exactly when an agent file has Agent( (script: %s, Agent(: %s)" % (name, guard, has_agent_tool))
+    for script in ("department-bash-guard.py", "department-worker-guard.py"):
+        guard = (hq / ".claude" / "hooks" / script).is_file()
+        if guard != has_agent_tool:
+            fail("%s: %s must exist exactly when an agent file has Agent( (script: %s, Agent(: %s)" % (name, script, guard, has_agent_tool))
 
 
 def positive(update, tmp):
