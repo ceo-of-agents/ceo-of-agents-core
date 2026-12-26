@@ -10,12 +10,13 @@ One exception: the sentence the desktop app writes in double quotes ("What the a
 
 ## Record
 
-One file per task: `company/scheduled/<slug>.md`. The folder is created with the first task; when it is absent there are no tasks and nothing costs anything. Two writers: the chief of staff (CoS), and the desktop app when the CEO adds a task or keeps a change there. The app never commits: the CoS commits what it changed (`company/scheduled/`, `company/state.md`) with its next hq commit, in one plain line such as "Scheduled task added: <slug>", with no decision card.
+One file per task: `company/scheduled/<slug>.md`. The folder is created with the first task; when it is absent there are no tasks and nothing costs anything. Two writers: the chief of staff (CoS), and the desktop app when the CEO creates or adds a task or keeps a change there. The app never commits: the CoS commits what it changed (`company/scheduled/`, `company/state.md`) with its next hq commit, in one plain line such as "Scheduled task added: <slug>", with no decision card.
 
 ```
 ---
 schema: scheduled/1
 title: Weekly list of new requests
+why: requests from users waited weeks for an answer
 task_id: trig_0000example
 owner: cos
 status: "on"
@@ -48,6 +49,7 @@ last_recorded_run: none
 |---|---|
 | `schema` | `scheduled/1` |
 | `title` | the task's plain name, or `Unnamed task` |
+| `why` | optional: why the task exists, one sentence with the CEO's reason, not what it does |
 | `task_id` | the id of the task in the Claude account. Written only after the task was created and read back |
 | `owner` | an agent name, or `cos` |
 | `status` | `on`, `paused`, `ended` (a one-time task that has run) or `removed` (deleted in the account; the file stays). Quote `"on"`: YAML reads a bare `on` as true |
@@ -60,9 +62,11 @@ last_recorded_run: none
 | `knows` | `instructions` or `org` (see "What a task knows") |
 | `connectors` | the list of connectors, `none`, or `not known` (never read it as none) |
 | `approved` | date of the CEO's approval, `YYYY-MM-DD` |
-| `approval` | the code of the pending item or decision that holds it, or, when the CEO approved in the app, `added in the app` or `approved in the app` (a change) |
+| `approval` | the code of the pending item or decision that holds it, or, when the CEO approved in the app, `added in the app`, `created in the app` or `approved in the app` (a change); `withdrawn YYYY-MM-DD` when the CEO withdrew it ("Withdrawing an approval") |
 | `instructions_version` | integer, from 1; every change of the instructions raises it |
 | `last_recorded_run` | id or start time of the last run recorded, or `none` |
+
+The CoS writes `why` when it creates a task, and asks the CEO only if the reason is not clear from the request. A record without it (an older one, or one written by the desktop app) is valid: never report it as a problem and never guess the reason. Quote the value when it holds `: ` or `#`: broken YAML makes the whole record unreadable to the app. The app keeps the field when it rewrites a record, but does not show it.
 
 A task that existed before it was added has no answers to some fields: the app writes `see the instructions` in `reads`, `updates`, `never` and `if_unsure`, and in `when` if it cannot tell the time. It is a valid value: never guess a better one. An approval in the app covers the task as it was then, and nothing more.
 
@@ -73,22 +77,38 @@ A record never holds an account email, a secret or a run's transcript.
 ## What a task knows
 
 - `instructions`: the task gets its instructions and nothing else of the org.
-- `org`: the task can also open the org's files. **Not offered and not used yet**: a run that has the repository could change it, and the guard against that is not proven. Until a later version of this file says otherwise, the CoS creates every task with `knows: instructions` and attaches no repository.
+- `org`: the task can also open the org's files. The hq's GitHub repository is attached to the task, so Claude copies it for each run.
 
-The default that will hold later: a task that reads what other people write **and** writes in a shared place starts with `instructions`; the CEO can switch it and is told that information about the org could end up where the task writes. Other tasks start with `org`. A task that knows the org is told not to open `## Results`: that is a request, not a lock.
+Only the desktop app gives a task the org (since 1.3.0): when the hq is on GitHub, after a choice the CEO makes, and it writes `knows: org` in the record. It removes the edit, write, shell, web and publishing tools and tells the run not to change the org. That is a request and a reduced tool list, not a lock: only a rule on GitHub can stop a write, and the guard is not proven.
+
+The app's default is `org`. It is `instructions` when the hq is not on GitHub, and for a task that both reads what others write and writes where others look: then the app warns that information about the org could end up there.
+
+The CoS creates every task with `knows: instructions` and attaches no repository. For a task that must know the org it points the CEO to the app. Giving a task the org is widening. The CoS accepts `knows: org` in a record from the app and never "corrects" it.
 
 ## Creating and changing a task
 
 Creating a task, or widening one, is the gate action `schedule-task`: the approval comes before the change.
 
+A task gets only the connectors it needs, and only ones that belong to this org's accounts: never one of another org, of an employer or of any other account, and never one listed in `accounts.forbidden_connectors` in `org.yaml`. A scheduled task runs in the Claude account it is created in, with that account's connectors: when that is not this org's account, or the connector needed belongs to another account, do not create the task; say so. An approval does not lift this.
+
 1. Fill the instructions template. Name the connectors, or say explicitly that there are none: a task created with no connector list gets every connector of the account.
 2. The summary the CEO approves says plainly that the connector list, the source and the destination are requests, not locks. A public report says the saved connector list may not be enforced ([anthropics/claude-code#104370](https://github.com/anthropics/claude-code/issues/104370)).
 3. Create the task, then read it back and compare name, time, connectors, repository and instructions. Tell the CEO any difference and pause the task.
-4. Write the record, with the id that was read back (and `status: paused` when step 3 paused it).
+4. Write the record, with `why` and the id that was read back (and `status: paused` when step 3 paused it).
 
-A wider task (more connectors, a new place to write, more knowledge of the org, a more frequent schedule, changed instructions) needs a new approval before the change. Pausing, narrowing or deleting one needs only the CEO's request. Read the task back after every change, and raise `instructions_version` when the instructions changed. A task paused by closing the org is resumed only when the CEO names it (`close-org` skill): unchanged, it needs no new approval.
+A wider task (more connectors, a new source to read, a new place to write, more knowledge of the org, a more frequent schedule, changed instructions) needs a new approval before the change. A changed `reads` in the record counts even when little else changes. Pausing, narrowing or deleting one needs only the CEO's request. Read the task back after every change, and raise `instructions_version` when the instructions changed. A task paused by closing the org is resumed only when the CEO names it (`close-org` skill): unchanged, it needs no new approval, unless its approval was withdrawn.
 
 A task the CEO already had is recorded only when the CEO asks, or adds it in the app.
+
+## Withdrawing an approval
+
+The CEO can withdraw the approval of a task at any time, in plain words. That needs no OK.
+
+- The CoS pauses the task at once (it deletes it only if the CEO asks), reads it back, and in the record sets `status: paused` and `approval: withdrawn YYYY-MM-DD`. `approved` stays; git keeps the earlier code.
+- In the same step the CoS records the runs already done and not recorded yet (`skills/session-start/scheduled-results.md`): a paused task is not collected later. What they propose is not carried out without a new OK.
+- If the task cannot be paused, say plainly that it keeps running and give the steps on the Claude page where the CEO's scheduled tasks are listed. `status` stays as it really is.
+- Unlike a paused task, it starts again only with a new approval (`schedule-task`), even unchanged. The new approval overwrites `approval`.
+- The desktop app does not know this value: its Resume does not check it. A record that is `on` with a withdrawn approval is told to the CEO, and the CoS asks whether to pause the task or approve it again.
 
 ## The report of a run
 

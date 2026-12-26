@@ -12,9 +12,10 @@ Rules:
   the same text, with the parser's opening line and keys in order, and its
   limits are the parser's. The unfilled block is not a valid report.
 - The record example in the schema has every field of scheduled/1 with a valid
-  value, and both body sections.
-- A record as the desktop app writes it is valid too, and its special values are
-  in the schema.
+  value, and both body sections. `why` is optional and comes after `title`.
+- Records as the desktop app writes them are valid too, and their special values
+  are in the schema.
+- The schema and gates/default.md both name a new source to read as widening.
 - The rule about a run's words is the same sentence in the schema and in the
   procedure, and the session-start skill and the close-org skill point to them.
 
@@ -34,6 +35,7 @@ SCRIPT = ROOT / "scripts" / "scheduled_report.py"
 RULE = "The hq keeps facts and the chief of staff's own words, never sentences from a run."
 FIELDS = ("schema", "title", "task_id", "owner", "status", "when", "timezone", "reads", "updates", "never",
           "if_unsure", "knows", "connectors", "approved", "approval", "instructions_version", "last_recorded_run")
+SOURCE = "a new source to read"
 GOOD = {
     "outcome": "done", "read": "12", "period": "2026-03-02 to 2026-03-09T08:00+01:00", "changed": "3",
     "skipped": "1", "unsure": "0", "marker": "2026-03-09T07:55", "where": "https://example.com/requests#new",
@@ -67,6 +69,8 @@ List the new requests.
 
 ## Results
 """
+APP_ORG_RECORD = APP_RECORD.replace("knows: instructions", "knows: org").replace(
+    "approval: added in the app", "approval: created in the app")
 errors = []
 
 
@@ -188,10 +192,14 @@ def check_record(name, text):
     if not record:
         return
     fields = dict(line.split(": ", 1) for line in record.group(1).splitlines())
-    check(tuple(fields) == FIELDS, "%s: fields differ from scheduled/1" % name)
+    expected = FIELDS
+    if "why" in fields:
+        expected = FIELDS[:2] + ("why",) + FIELDS[2:]
+        check(fields["why"] != "", "%s: empty why" % name)
+    check(tuple(fields) == expected, "%s: fields differ from scheduled/1" % name)
     check(fields.get("schema") == "scheduled/1", "%s: schema" % name)
     check(fields.get("status") in ('"on"', "paused", "ended", "removed"), "%s: status" % name)
-    check(fields.get("knows") == "instructions", "%s: knows must be instructions" % name)
+    check(fields.get("knows") in ("instructions", "org"), "%s: knows" % name)
     check(re.fullmatch(r"\d{4}-\d{2}-\d{2}", fields.get("approved", "")) is not None, "%s: approved" % name)
     check(re.fullmatch(r"[1-9]\d*", fields.get("instructions_version", "")) is not None,
           "%s: instructions_version" % name)
@@ -221,14 +229,26 @@ def check_texts():
     check(example is not None, "schemas/scheduled.md: no record example")
     if example:
         check_record("record example", example.group(1))
+        check("\nwhy: " in example.group(1), "record example: no why")
+        check("\nknows: instructions\n" in example.group(1), "record example: knows must be instructions")
+        check_record("record example without why", re.sub(r"(?m)^why: .*\n", "", example.group(1)))
     check_record("app record", APP_RECORD)
-    for name in FIELDS:
+    check_record("app record that knows the org", APP_ORG_RECORD)
+    for name in FIELDS + ("why",):
         check("| `%s` |" % name in schema, "schemas/scheduled.md: field %s is not in the table" % name)
     rows = {line.split("`")[1]: line for line in schema.splitlines() if line.startswith("| `")}
     for field, value in [("title", "Unnamed task"), ("connectors", "not known"),
-                         ("approval", "added in the app"), ("approval", "approved in the app")]:
-        check("`%s`" % value in rows.get(field, ""), "schemas/scheduled.md: %s is not in the row of %s" % (value, field))
+                         ("approval", "added in the app"), ("approval", "approved in the app"),
+                         ("approval", "created in the app"), ("approval", "withdrawn YYYY-MM-DD"),
+                         ("knows", "instructions"), ("knows", "org"), ("why", "optional")]:
+        found = value if value == "optional" else "`%s`" % value
+        check(found in rows.get(field, ""), "schemas/scheduled.md: %s is not in the row of %s" % (value, field))
     check("`see the instructions`" in schema, "schemas/scheduled.md: see the instructions is not documented")
+
+    wider = [line for line in schema.splitlines() if line.startswith("A wider task (")]
+    check(len(wider) == 1 and SOURCE in wider[0], "schemas/scheduled.md: the wider task list lacks: " + SOURCE)
+    row = [line for line in read("gates/default.md").splitlines() if line.startswith("| `schedule-task` |")]
+    check(len(row) == 1 and SOURCE in row[0], "gates/default.md: the schedule-task row lacks: " + SOURCE)
 
     skill = read("skills/session-start/SKILL.md")
     check("skills/session-start/scheduled-results.md" in skill, "session-start does not point to the procedure")
