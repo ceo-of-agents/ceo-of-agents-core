@@ -14,7 +14,7 @@ Usage: python3 streams.py [--hq <dir>] [--today YYYY-MM-DD] <command> ...
   refuse reopen <slug> --words W
   tag [<slug>] [--app-line "<session line>" | --terminal]
   proposed
-  index
+  index                     rebuild the index and the groups of the waiting list
   list [--events <slug>] [--part K [--found <json file or ->] | --estimate]
   find --words "<text>"
   group
@@ -23,8 +23,8 @@ find, list, group and open --show only read.
 
 A writing command checks everything first: on anything invalid it prints one
 "refused:" line (a taken slug also the matches of find), exits 1 and changes nothing. Otherwise it writes each file
-through a temporary file and a rename, rebuilds the index and prints the lines
-of check-streams.py. Frontmatter is edited line by line, so unknown fields and
+through a temporary file and a rename, rebuilds the index, then the groups of the
+waiting list (cs.group_plan), and prints the lines of check-streams.py. Frontmatter is edited line by line, so unknown fields and
 the body survive. Standard library only; PyYAML is used when present.
 """
 import argparse
@@ -360,11 +360,32 @@ class Hq:
         return [rel for _, _, rel in temps]
 
 
-def finish(hq, extra=()):
+def regroup(hq):
+    """(files written, lines to print) of bringing the groups of the waiting list up to date."""
+    try:
+        hq.changes = cs.group_plan(hq.root, hq.today)[0]
+        if not hq.changes:
+            return [], []
+        old = cs.heads_of((hq.root / "company/state.md").read_bytes().decode("utf-8"))
+        new = cs.heads_of(hq.changes["company/state.md"])
+        lines = [f"grouped: {title}" for code, (title, kids) in new.items() if old.get(code) != (title, kids)]
+        lines += [f"ungrouped: {title}" for code, (title, _) in old.items() if code not in new]
+        return hq.save(), lines
+    except Exception as error:  # the command's own writes are saved: report, never hide them
+        return [], [f"groups not updated: {error}"]
+
+
+def finish(hq, extra=(), before=((), ())):
+    """before: what a regroup() the command already made returned."""
     hq.build_index()
-    written = hq.save()
+    saved = hq.save()
+    grouped, lines = regroup(hq)
+    written = list(dict.fromkeys([*before[0], *saved, *grouped]))
+    failed = any(x.startswith("groups not updated:") for x in lines)  # said once
+    earlier = [x for x in before[1] if not (failed and x.startswith("groups not updated:"))]
+    lines = list(dict.fromkeys([*earlier, *lines]))
     print("wrote: " + (", ".join(written) or "nothing"))
-    for line in extra:
+    for line in [*extra, *lines]:
         print(line)
     lines, error = cs.report(hq.root, "HEAD", hq.today)
     print("\n".join(lines) if lines else f"check skipped: {error}")
@@ -442,7 +463,7 @@ def open_items(hq):
     for rel in cs.ITEM_FILES:
         lines = (hq.read(rel) or "").splitlines()
         for item in cs.parse_items("\n".join(lines)):
-            if item["section"] != "open" or not item["code"]:
+            if item["section"] != "open" or not item["code"] or item["head"]:
                 continue
             line = lines[item["line"] - 1]
             bold = re.search(r"\*\*(.+?)\*\*", line)
@@ -697,8 +718,9 @@ def left_behind(hq, old):
               if item["section"] == "open" and f"stream {old}" in item["parts"]}
     ids = listed(hq, old)
     titles = {code: title for code, _, title in open_items(hq)}
+    heads = {i["code"] for i in cs.parse_items(hq.read("company/state.md") or "") if i["head"]}
     items = [code for code in titles if code in marked or f"item:{code}" in ids]
-    items += [x[5:] for x in ids if x.startswith("item:") and x[5:] not in titles]
+    items += [x[5:] for x in ids if x.startswith("item:") and x[5:] not in titles and x[5:] not in heads]
     out = [f"still on {old}: item {code} {titles.get(code, '')}".rstrip() for code in items]
     cards = {Path(rel).stem: (rel, front.get("title"), old in card_tags(front)) for rel, front, _ in topic_cards(hq)}
     names = [n for n, (_, _, tagged) in cards.items() if tagged or f"topic:{n}" in ids]
@@ -807,6 +829,8 @@ def mark_item(hq, code, slug, guard):
             break
     else:
         return False, f"dropped item:{code}: not open any more: note its outcome if the diary lacks it"
+    if item["head"]:
+        return False, f"dropped item:{code}: the head of a group, never marked"
     if item["parts"]:
         known = hq.slugs()
         other = [p for p in item["parts"] if cs.part_slug(p) not in known or hq.resolve(cs.part_slug(p)) != slug]
@@ -850,11 +874,15 @@ def cmd_tag(hq, args):
             pages.append((page, slug, listed(hq, page)))
     if not any(ids for _, _, ids in pages):
         print("nothing to tag")
+        if cs.group_plan(hq.root, hq.today)[0]:  # a front end's close lists nothing but loosens a group
+            finish(hq)
         return
     if args.terminal or args.app_line is not None:
         guard = cs.app_guard_line("" if args.terminal else args.app_line, cs.minimum_version())
     else:
         guard = "pass --app-line or --terminal to write markers"
+    before = regroup(hq)  # before any marker: a marker never takes a group's room
+    hq.changes = {}
     messages, cards, items, left = [], 0, 0, 0
     for page, slug, ids in pages:
         still = []
@@ -883,7 +911,7 @@ def cmd_tag(hq, args):
             hq.changes[rel] = set_to_tag(hq.read(rel), still)
             updated = cs.parse_date(hq.front(page).get("updated"))
             hq.edit_page(page, {"updated": max(updated or hq.today, hq.today).isoformat()})
-    finish(hq, messages + [f"tagged: {cards} card(s), {items} item(s); left: {left}"])
+    finish(hq, messages + [f"tagged: {cards} card(s), {items} item(s); left: {left}"], before)
 
 
 def cmd_refuse(hq, args):

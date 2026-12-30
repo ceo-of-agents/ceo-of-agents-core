@@ -27,6 +27,8 @@ Rules:
   no proposal, more than are shown first. find: accents, closed streams, weights.
   "## To tag": its format, the tag command, merge, split and how readers count
   the listed cards and items. All of it also without PyYAML.
+- Groups of the waiting list: every item line survives, a second run changes
+  nothing and check-boot-set.sh accepts the result.
 """
 import hashlib
 import importlib.util
@@ -1582,6 +1584,341 @@ def slug_cases(errors, env, label):
         w.refused("new slug", "open", "--from", "-", text=as_json(proposal(slug="ok\n")), fragment="invalid")
 
 
+# Groups in the waiting list
+
+def waiting(*lines, nxt=9):
+    return (f"---\nschema: state/1\norg_id: ACME\nnext_action: {nxt}\n---\n## Open decisions\n- none\n\n"
+            "## Waiting on the CEO\n" + "".join(x + "\n" for x in lines or ("- none",)))
+
+
+def ask(n, stream_="beta-launch", urgency="normal", due="2026-03", title="Store copy", kind="ok", code="A"):
+    part = f"; stream {stream_}" if stream_ else ""
+    due = f"(due {due}) " if due else ""
+    return (f"- ACME-{code}{n} [{urgency}] {{{kind}}}: **{title} {n}**: approve it "
+            f"{due}(since 2026-03-02{part})")
+
+
+def head(code, title="Beta launch", urgency="normal", due="2026-03", since=TODAY):
+    due = f"(due {due}) " if due else ""
+    return f"- ACME-A{code} [{urgency}] {{wait}}: **{title}**: {due}(since {since})"
+
+
+def under(*lines):
+    return [f"  {x}" for x in lines]
+
+
+def groups_hq(*lines, pages=(("beta-launch", "Beta launch"), ("supplier-choice", "Supplier choice")), extra=None,
+              state_text=None, **kwargs):
+    files = {"company/state.md": state_text or waiting(*lines, **kwargs),
+             "streams/README.md": index(open_=tuple(row(slug, title) for slug, title in pages))}
+    for slug, title in pages:
+        files.update(stream(slug, events=diary("- none"), title=title, _body=f"\n# {title}\n"))
+    files.update(extra or {})
+    return files
+
+
+ITEM_LINE_RE = re.compile(r"^\s*- ACME-[AD]\d+ \[\w+\] \{(?:ok|do|decide)\}")
+
+
+def asks(text):
+    return sorted(x.strip() for x in text.split("\n") if ITEM_LINE_RE.match(x))
+
+
+def grouping(errors, w, name, *args, lines=None, nxt=None, present=(), absent=()):
+    """Run a command (default: index). Every item line survives once, the list
+    keeps the boot format and a second run changes no byte of it."""
+    path, order = w.root / "company" / "state.md", w.root / "company" / "pending-order.md"
+
+    def bytes_():
+        return path.read_bytes(), order.read_bytes() if order.is_file() else None
+
+    def fail(what):
+        errors.append(f"{w.label}groups {name!r}: {what}")
+
+    before = path.read_bytes().decode("utf-8")
+    out = w.ok(f"groups {name}", *(args or ("index",)))
+    text = path.read_bytes().decode("utf-8")
+    if (args[:1] != ("tag",)) and asks(before) != asks(text):
+        fail(f"item lines were lost or changed:\n{text}")
+    codes = re.findall(r"^\s*- (ACME-[AD]\d+)", text, re.M)
+    if len(codes) != len(set(codes)):
+        fail(f"a code appears twice:\n{text}")
+    if lines is not None:
+        got = text.replace("\r", "").split("## Waiting on the CEO\n", 1)[1].split("\n## ", 1)[0].rstrip("\n").split("\n")
+        if got != list(lines):
+            fail("the list is\n" + "\n".join(got) + "\nexpected\n" + "\n".join(lines) + f"\n{out}")
+    if nxt is not None and f"\nnext_action: {nxt}" not in text:
+        fail(f"next_action is not {nxt}:\n{text}")
+    if not all(x in out for x in present) or any(x in out for x in absent):
+        fail(f"unexpected output:\n{out}")
+    boot = subprocess.run(["sh", str(ROOT / "scripts" / "check-boot-set.sh"), str(w.root)],
+                          capture_output=True, text=True).stdout
+    for what in ("pending lines nested wrongly", "pending lines not in the line format",
+                 "pending lines with a malformed due marker"):
+        if f"{what}: 0" not in boot:
+            fail(f"check-boot-set.sh reports {what}:\n{boot}")
+    first = bytes_()
+    again = w.ok(f"groups {name} again", "index")
+    if bytes_() != first or "grouped:" in again:
+        fail(f"a second run changed the list:\n{again}\n{path.read_text(encoding='utf-8')}")
+    return out
+
+
+def put(w, text, rel="company/state.md"):
+    """Change a file by hand and commit, as the CoS or a front end would."""
+    write(w.root, {rel: text})
+    commit(w.root)
+
+
+def head_cases(errors, env, label):
+    """The waiting list groups two or more items of one open stream under a head."""
+    a1, a3 = ask(1), ask(3, urgency="high", due="2026-02-20")
+    other = ask(2, "", "low", "2026-04", "Call the bank", "do")
+
+    def writer(tmp, files):
+        return Writer(errors, Path(tmp), env, label, files)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        w = writer(tmp, groups_hq(a1, other, a3))
+        code, out = run(w.root, env=env)
+        if "warning: the groups of the waiting list are out of date: run streams.py index" not in out or "verdict: ok" not in out:
+            errors.append(f"{label}groups: no warning before index:\n{out}")
+        grouping(errors, w, "two items", lines=[head(9, urgency="high"), *under(a1, a3), other], nxt=10,
+                 present=("grouped: Beta launch", ", company/state.md\n"), absent=("groups of the waiting list",))
+        _, out = run(w.root, env=env)
+        if "groups of the waiting list" in out:
+            errors.append(f"{label}groups: still a warning after index:\n{out}")
+
+        a4 = ask(4, due="2026-Q2")
+        put(w, w.read("company/state.md") + a4 + "\n")
+        grouping(errors, w, "a third joins", lines=[head(9, urgency="high", due="2026-Q2"), *under(a1, a3, a4), other], nxt=10)
+        # Refresh: the only high and latest child leaves.
+        put(w, w.read("company/state.md").replace(f"  {a3}\n", "").replace(f"  {a4}\n", "") + ask(5, due="") + "\n")
+        a5 = ask(5, due="")
+        grouping(errors, w, "refresh", lines=[head(9), *under(a1, a5), other], nxt=10)
+        put(w, w.read("company/state.md").replace(f"  {a5}\n", ""))
+        grouping(errors, w, "down to one", lines=[a1, other], present=("ungrouped: Beta launch",))
+        if w.read("company/state.md") != waiting(a1, other, nxt=10):
+            errors.append(f"{label}groups down to one is not byte for byte:\n{w.read('company/state.md')}")
+        put(w, waiting(head(9), other, nxt=10))
+        grouping(errors, w, "down to zero", lines=[other])
+        put(w, waiting(head(9), nxt=10))
+        grouping(errors, w, "only a childless head", lines=["- none"])
+
+    # Not moved, not counted, never touched.
+    parent, child = ask(1), ask(4, "", title="Legal text")
+    hand = "- ACME-A7 [high] {wait}: **Beta launch**: approved, runs when the items below are done (due 2026-03) (since 2026-03-01)"
+    mixed = "- ACME-A8 [high] {wait}: **Office move**: (since 2026-03-01)"
+    with tempfile.TemporaryDirectory() as tmp:
+        w = writer(tmp, groups_hq(parent, *under(child), ask(3), hand, *under(ask(5)), mixed,
+                                  *under(ask(6), ask(10, "supplier-choice"))))
+        before = w.read("company/state.md")
+        grouping(errors, w, "children and hand-made parents")
+        if w.read("company/state.md") != before:
+            errors.append(f"{label}groups touched parents:\n{w.read('company/state.md')}")
+
+    # A head with something else in its block is left alone, and its stream gets no second one.
+    with tempfile.TemporaryDirectory() as tmp:
+        frozen = [head(9), *under(ask(1), ask(3, "")), "    a note by hand"]
+        w = writer(tmp, groups_hq(*frozen, ask(5), ask(6), nxt=10))
+        grouping(errors, w, "hand-edited block", lines=[*frozen, ask(5), ask(6)])
+
+    # Close loosens, reopen regroups; neither is an outcome problem.
+    with tempfile.TemporaryDirectory() as tmp:
+        w = writer(tmp, groups_hq(a1, a3))
+        grouping(errors, w, "before close")
+        grouping(errors, w, "close", "close", "beta-launch", "--text", "You closed it.", lines=[a1, a3],
+                 present=("ungrouped: Beta launch",), absent=("problem:",))
+        grouping(errors, w, "closed stays loose", lines=[a1, a3])
+        grouping(errors, w, "reopen", "reopen", "beta-launch", "--text", "You reopened it.",
+                 lines=[head(10, urgency="high"), *under(a1, a3)], nxt=11)
+    with tempfile.TemporaryDirectory() as tmp:  # a front end's close writes no To tag: tag still loosens
+        w = writer(tmp, groups_hq(head(9), *under(a1, a3), nxt=10))
+        shut_ = {"streams/beta-launch/stream.md": page(status="closed", closed="2026-03-04"),
+                 "streams/README.md": index(open_=(row("supplier-choice", "Supplier choice"),), closed=(closed_row(),))}
+        write(w.root, shut_)
+        commit(w.root)
+        grouping(errors, w, "front end close", "tag", lines=[a1, a3], present=("nothing to tag",))
+        before = snapshot(w.root)
+        code, out = w.cli("tag")
+        if out != "nothing to tag\n" or snapshot(w.root) != before:
+            errors.append(f"{label}groups: tag with nothing to do wrote: {out}")
+
+    # A stream a front end creates by hand after the fact: tag and index group it.
+    b1, b2 = ask(1, ""), ask(3, "")
+    for args in (("tag", "--terminal"), ("index",)):
+        with tempfile.TemporaryDirectory() as tmp:
+            w = writer(tmp, groups_hq(b1, b2, pages=()))
+            made = stream(events=diary("- none"), _body=to_tag("item:ACME-A1", "item:ACME-A3"))
+            made["streams/README.md"] = index()
+            write(w.root, made)
+            commit(w.root)
+            marked = [x.replace("2026-03-02)", "2026-03-02; stream beta-launch)") for x in (b1, b2)]
+            grouping(errors, w, f"by hand then {args[0]}", *args,
+                     lines=[head(9), *under(*(marked if args[0] == "tag" else (b1, b2)))])
+
+    # Membership: To tag, a marker wins over To tag, two listings give none.
+    both = ("item:ACME-A1", "item:ACME-A3", "item:ACME-A5", "item:ACME-A9")
+    extra = {**stream(events=diary("- none"), _body=to_tag(*both)),
+             **stream("supplier-choice", events=diary("- none"), title="Supplier choice",
+                      _body="\n# Supplier choice\n\n## To tag\n\n- item:ACME-A5\n")}
+    m1, m3, m5 = ask(1, ""), ask(3, "supplier-choice"), ask(5, "")
+    with tempfile.TemporaryDirectory() as tmp:
+        w = writer(tmp, groups_hq(m1, m3, m5, ask(6, "supplier-choice"), extra=extra))
+        grouping(errors, w, "membership", lines=[m1, head(9, "Supplier choice"), *under(m3, ask(6, "supplier-choice")), m5])
+
+    # A head is never a fact, an item or a mark.
+    with tempfile.TemporaryDirectory() as tmp:
+        w = writer(tmp, groups_hq(head(9, "Supplier choice"), *under(ask(1, "supplier-choice"), ask(3, "supplier-choice")),
+                                  nxt=10, extra=stream(events=diary("- none"), _body=to_tag("item:ACME-A9"))))
+        code, out = w.cli("list", "--events", "supplier-choice")
+        if "item:ACME-A9" in out or "item:ACME-A1" not in out:
+            errors.append(f"{label}groups: a head in list:\n{out}")
+        _, out = w.cli("group")
+        if "open items: 2\n" not in out or "open items: 1\n" in out:
+            errors.append(f"{label}groups: a head is counted:\n{out}")
+        grouping(errors, w, "tag a head", "tag", "--terminal",
+                 present=("dropped item:ACME-A9: the head of a group, never marked",))
+
+    # Scheduled lines stay top level; 298 characters go in, 299 stay.
+    scheduled = ("- ACME-A5 [normal] {do}: **Weekly report**: read it, see company/scheduled/weekly-report.md "
+                 "(due 2026-03) (since 2026-03-02; by cos)")
+    listed_ = stream(events=diary("- none"), _body=to_tag("item:ACME-A5"))
+    with tempfile.TemporaryDirectory() as tmp:
+        w = writer(tmp, groups_hq(scheduled, ask(1), extra=listed_))
+        grouping(errors, w, "scheduled not counted", lines=[scheduled, ask(1)])
+        put(w, waiting(head(9), *under(ask(1), scheduled, ask(3)), nxt=10))
+        grouping(errors, w, "scheduled goes back", lines=[head(9), *under(ask(1), ask(3)), scheduled])
+    long = {n: ask(1, title="x" * (n - len(ask(1, title="")))) for n in (298, 299)}
+    with tempfile.TemporaryDirectory() as tmp:
+        w = writer(tmp, groups_hq(long[299], ask(3)))
+        grouping(errors, w, "299 characters", lines=[long[299], ask(3)])
+        put(w, waiting(long[298], ask(3)))
+        grouping(errors, w, "298 characters", lines=[head(9), *under(long[298], ask(3))])
+
+    # Merge joins two groups; a D item is a child like the others.
+    s1, s2 = ask(4, "supplier-choice"), ask(6, "supplier-choice", code="D", kind="decide")
+    with tempfile.TemporaryDirectory() as tmp:
+        w = writer(tmp, groups_hq(ask(1), s1, ask(3), s2))
+        grouping(errors, w, "two groups", lines=[head(9), *under(ask(1), ask(3)),
+                                                 head(10, "Supplier choice"), *under(s1, s2)], nxt=11)
+        w.ok("merge grouped", "merge", "supplier-choice", "--into", "beta-launch", "--text", "You joined the two.")
+        moved = [x.replace("stream supplier-choice", "stream beta-launch") for x in (s1, s2)]
+        grouping(errors, w, "merged", lines=[head(9), *under(ask(1), ask(3), *moved)], nxt=11)
+    with tempfile.TemporaryDirectory() as tmp:  # a second head of one stream is dissolved
+        w = writer(tmp, groups_hq(head(9), *under(ask(1), ask(3)), ask(2, ""), head(10), *under(ask(4), ask(5)), nxt=11))
+        grouping(errors, w, "second head", lines=[head(9), *under(ask(1), ask(3), ask(4), ask(5)), ask(2, "")])
+    with tempfile.TemporaryDirectory() as tmp:  # a renamed stream keeps its head, with the new title
+        w = writer(tmp, groups_hq(head(9, "Old name", since="2026-03-01"), *under(ask(1), ask(3)), nxt=10))
+        grouping(errors, w, "renamed", lines=[head(9, since="2026-03-01"), *under(ask(1), ask(3))])
+
+    # CRLF survives, and a code never goes back.
+    with tempfile.TemporaryDirectory() as tmp:
+        crlf = waiting(ask(1), ask(12), nxt=3).replace("\n", "\r\n")
+        w = writer(tmp, groups_hq(state_text=crlf))
+        grouping(errors, w, "crlf", nxt=14)
+        got = (w.root / "company" / "state.md").read_bytes().decode("utf-8")
+        want = crlf.replace("next_action: 3", "next_action: 14").replace(
+            ask(1) + "\r\n" + ask(12), "\r\n".join([head(13), *under(ask(1), ask(12))]))
+        if got != want:
+            errors.append(f"{label}groups crlf: {got!r}")
+
+    head_budget_cases(errors, env, label)
+    head_order_cases(errors, env, label)
+
+
+def padded(lines, size):
+    """A state.md of exactly this many bytes."""
+    base = waiting(*lines) + "\n## Notes\n"
+    return base + "x" * (size - len(base.encode("utf-8")) - 1) + "\n"
+
+
+def head_budget_cases(errors, env, label):
+    long_title = "Extraordinarily complicated marketplace relaunch"
+    pages = (("relaunch", long_title), ("pens", "Pens"))
+    r1, r2, p1, p2 = ask(1, "relaunch"), ask(2, "relaunch"), ask(3, "pens"), ask(4, "pens")
+    note = f"note: the items of {long_title} stay loose: grouping them would put company/state.md over 8192 bytes"
+    small = len(f"{head(9, 'Pens')}\n".encode()) + 4
+
+    def writer(tmp, files):
+        return Writer(errors, Path(tmp), env, label, files)
+
+    with tempfile.TemporaryDirectory() as tmp:
+        text = padded((r1, r2, p1, p2), script.STATE_MAX - small - 5)
+        w = writer(tmp, groups_hq(pages=pages, state_text=text))
+        grouping(errors, w, "a smaller stream still fits", lines=[r1, r2, head(9, "Pens"), *under(p1, p2)],
+                 present=(note,))
+    with tempfile.TemporaryDirectory() as tmp:
+        text = padded((r1, r2), script.STATE_MAX - 20)
+        w = writer(tmp, groups_hq(pages=pages, state_text=text))
+        grouping(errors, w, "over budget", present=(note,))
+        if w.read("company/state.md") != text:
+            errors.append(f"{label}groups over budget changed the file")
+    with tempfile.TemporaryDirectory() as tmp:  # a group already there stays in a file over its budget
+        text = padded((head(9, "Pens"), *under(p1, p2), r1), script.STATE_MAX + 200)
+        w = writer(tmp, groups_hq(pages=pages, state_text=text))
+        grouping(errors, w, "kept over budget")
+        if w.read("company/state.md") != text:
+            errors.append(f"{label}groups: an over budget file lost its group")
+    with tempfile.TemporaryDirectory() as tmp:  # one child and a loose one that does not fit: no head
+        text = padded((head(9, "Pens"), *under(p1), p2), script.STATE_MAX - 1)
+        w = writer(tmp, groups_hq(pages=pages, state_text=text))
+        grouping(errors, w, "one child, no room", lines=[p1, p2], present=("stay loose",))
+
+    # `tag` groups before it marks: the head and the indents fit, only one of the two markers does too.
+    a1, a3 = ask(1, ""), ask(3, "")
+    listed_ = stream(events=diary("- none"), _body=to_tag("item:ACME-A1", "item:ACME-A3"))
+    marker = len("; stream beta-launch")
+    taken = len(f"{head(9)}\n".encode()) + 4 + 1  # the head, two indents, next_action 9 -> 10
+    text = padded((a1, a3), script.STATE_MAX - taken - marker - 5)
+    with tempfile.TemporaryDirectory() as tmp:
+        w = writer(tmp, groups_hq(state_text=text, extra=listed_))
+        out = grouping(errors, w, "tag groups before it marks", "tag", "--terminal", nxt=10,
+                       lines=[head(9), *under(ask(1), a3)],
+                       present=("grouped: Beta launch", "left: 1", "kept item:ACME-A3 listed for beta-launch: "
+                                "company/state.md would be over 8192 bytes"))
+        wrote = next((x for x in out.split("\n") if x.startswith("wrote: ")), "")
+        if wrote.count("company/state.md") != 1 or len(w.read("company/state.md").encode("utf-8")) > script.STATE_MAX:
+            errors.append(f"{label}groups tag: state.md listed twice or over its budget:\n{out}")
+        w.expect("still listed", "streams/beta-launch/stream.md", "- item:ACME-A3", absent=("item:ACME-A1",))
+        first = snapshot(w.root)
+        out = w.ok("tag groups again", "tag", "--terminal", present=("wrote: nothing", "left: 1"))
+        if snapshot(w.root) != first:
+            errors.append(f"{label}groups tag: a second run changed the hq:\n{out}")
+
+    # A company/ that cannot be written: said once, by `tag` too, and nothing in it changes.
+    if os.name == "posix" and os.geteuid() != 0:
+        with tempfile.TemporaryDirectory() as tmp:
+            w = writer(tmp, groups_hq(a1, a3, extra=listed_))
+            before = w.read("company/state.md")
+            (w.root / "company").chmod(0o555)
+            try:
+                code, out = w.cli("tag")
+            finally:
+                (w.root / "company").chmod(0o755)
+            if code != 0 or out.count("groups not updated: cannot write") != 1 or w.read("company/state.md") != before:
+                errors.append(f"{label}groups not updated: exit {code}:\n{out}")
+
+
+def head_order_cases(errors, env, label):
+    order = ("---\nschema: pending-order/1\nlast_updated: 2026-03-01\n---\n\n# Order of the pending list\n\n"
+             "- ACME-A2\n- ACME-A3 (by ceo)\n- ACME-A1 (by cos)\n")
+    a1, a2, a3 = ask(1), ask(2, ""), ask(3)
+    with tempfile.TemporaryDirectory() as tmp:
+        w = Writer(errors, Path(tmp), env, label, groups_hq(a1, a2, a3, extra={"company/pending-order.md": order}))
+        grouping(errors, w, "order: grouped")
+        w.expect("head takes the place", "company/pending-order.md", f"last_updated: {TODAY}",
+                 "- ACME-A2\n- ACME-A9 (by ceo)\n", absent=("ACME-A1", "ACME-A3"))
+        put(w, w.read("company/pending-order.md").replace(TODAY, "2026-03-01"), "company/pending-order.md")
+        a4 = ask(4)
+        put(w, w.read("company/state.md") + a4 + "\n")
+        grouping(errors, w, "order: a third joins")
+        w.expect("unchanged", "company/pending-order.md", "last_updated: 2026-03-01")
+        grouping(errors, w, "order: closed", "close", "beta-launch", "--text", "You closed it.")
+        w.expect("children back", "company/pending-order.md", f"last_updated: {TODAY}",
+                 "- ACME-A2\n- ACME-A1 (by ceo)\n- ACME-A3 (by ceo)\n- ACME-A4 (by ceo)\n", absent=("ACME-A9",))
+
+
 def main():
     errors = []
     schema_sync(errors)
@@ -1604,6 +1941,7 @@ def main():
             git_cases(errors, cases)
             writer_cases(errors, env, label)
             scheduled_item_cases(errors, env, label)
+            head_cases(errors, env, label)
     script.threads.yaml = loader
     for error in errors:
         print(f"error: {error}")

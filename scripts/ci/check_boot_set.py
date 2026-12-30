@@ -145,6 +145,12 @@ def behaviour(errors):
     case("wait on an A parent", hq(state=pending(
         "- ACME-A7 [high] {wait}: approved 2026-01-14, runs when the items below are done (since 2026-01-12)",
         "  - ACME-A8 [normal] {do}: rename the folder (since 2026-01-12)")), nested0)
+    case("stream group head", hq(state=pending(
+        "- ACME-A9 [normal] {wait}: **Beta launch**: (due 2026-03) (since 2026-03-10)",
+        "  - ACME-A8 [normal] {do}: **Store copy**: write it (due 2026-03) (since 2026-03-02; stream beta-launch)",
+        "- ACME-A11 [low] {wait}: **Supplier choice**: (since 2026-03-10)",
+        "  - ACME-A10 [low] {ok}: **Pick one**: approve it (since 2026-03-02)")),
+         nested0 + ["pending lines not in the line format: 0", "pending lines with a malformed due marker: 0"])
     case("orphan child", hq(state=pending("  - ACME-A8 [normal] {ok}: approve it (since 2026-01-12)")),
          ["pending lines nested wrongly: 1", "pending lines not in the line format: 0", "verdict: 1 issue(s)"])
     case("child after none", hq(state=pending("- none", "  - ACME-A8 [normal] {ok}: approve it")),

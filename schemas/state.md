@@ -142,6 +142,7 @@ One piece of work often breaks down into several asks, and one decision can open
 - A new ask that belongs to an open item goes under it as a child. An existing item can move under a parent: it keeps its code and since date (and its due date, unless it is later than the parent's).
 - Counting: a summary counts every line that asks something (kind `ok`, `do` or `decide`), children included; a `{wait}` line is a group, not an ask (for example "6 items, 2 groups"). When listing items, each child comes after its parent: `Launch the beta (Store copy for the beta, Price for the beta)`.
 - `wait` is valid for an A or a D code, only on a top-level line that has at least one child.
+- A stream's group: `scripts/streams.py` puts two or more items of one open stream under a generated `{wait}` parent whose text is empty, the one exception to the line format above: `- ACME-A9 [normal] {wait}: **Beta launch**: (due 2026-03) (since 2026-03-10)` (`schemas/stream.md`, "Groups in the waiting list"). The CoS never writes or edits one, nor adds a child under it by hand: write the item at top level, the script moves it. A grouped item that gets follow-ups of its own goes back to top level, with its children under it: no grandchildren.
 - "Open decisions" stays flat (never indented).
 
 ## Codes

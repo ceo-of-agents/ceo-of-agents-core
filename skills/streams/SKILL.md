@@ -48,11 +48,11 @@ Read `${CLAUDE_PLUGIN_ROOT}/schemas/stream.md` now. Only on the CEO's OK or ask.
 - `close <slug> --text T [--line L]`, `reopen <slug> --text T`, `merge <a> --into <b> --text T`
 - Split (`open` with split fields): only when the CEO asks, or a fit check finds 4 or more events that do not help answer. Work and its estimate, or rules and delivery, are one subject; size is no reason.
 
-Writes go in worker briefs; you run only `list`, `find`, `group`, `open --show`, `check-streams.py`. Closing never touches waiting items. One commit per merge or split.
+Writes go in worker briefs; you run only `list`, `find`, `group`, `open --show`, `check-streams.py`. Closing edits no item. One commit per merge or split.
 
 ## Proposals
 
-When a group is due (at most one a week) or the CEO asks:
+When a group is due (weekly at most) or the CEO asks:
 
 1. `group`: read all, unfiled list too, not memory; note `maybe closed` facts there.
 2. One message: open, merge, close (line says done, no open item), split, fix a question or about; over 12 open, one merge or close. Nothing refused without new facts.
@@ -62,16 +62,16 @@ When a group is due (at most one a week) or the CEO asks:
 
 With history, when the CEO or a front end asks:
 
-1. `list --estimate`: tell the CEO the size.
+1. `list --estimate`: say the size.
 2. One worker: `list`, then `list --part K --found <last answer>` per further part, no other file; save the final JSON outside the hq.
 3. `open --from <json> --show`: show 30 first (title, line, question), then "Show {n} more"; if cut, say so, offer a retry.
 4. A worker runs `open --from <json> --pick <chosen>`, then adds allowed markers in list order within the `state.md` budget; say how many did not fit.
 
 ## Check and commit
 
-Commit a front end's writes with your next one; a worker runs `tag --app-line '<session line>'` (or `--terminal`), `index` if needed, and rewrites its close event in the CEO lines' language if different.
+Commit front-end writes with your next one; a worker runs `tag --app-line '<session line>'` (or `--terminal`), `index` if needed, and rewrites its close event in the CEO lines' language if needed.
 
-Run `check-streams.py` (path in Note); fix each `problem:`. If it cannot run, commit and say `Streams check skipped: <reason>`.
+Run `check-streams.py` (path in Note); fix each `problem:`, run what a groups `warning:` names. If it cannot run, commit and say `Streams check skipped: <reason>`.
 
 Commit with notice (`hq-commit`): a line to the CEO, `docs: open stream <slug>`, the session's attribution lines, or the running skill's commit. Then `git push origin HEAD` if a remote exists.
 

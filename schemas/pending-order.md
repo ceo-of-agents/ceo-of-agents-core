@@ -64,6 +64,8 @@ The CoS writes the file in a normal hq commit, never in the same turn as an unre
 - **An item leaves the list** (done, dropped, promoted to the other file as a new code, moved under a parent): delete its line in the same commit. Delete the file when its last line goes.
 - **A new item** is not added to the file: it shows after the ranked items, in the default order. When that puts an urgent item (`high`, or overdue) below the ranked ones, say so in one line in the status and offer to move it up.
 
+When `scripts/streams.py` groups a stream's items (`schemas/stream.md`, "Groups in the waiting list"), it also updates this file: the head takes the place of its first ranked child, and the children of a dissolved head take its place.
+
 ## Holdings
 
 The portfolio brief of a holding keeps its own order across orgs; it does not read this file.

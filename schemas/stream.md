@@ -50,6 +50,7 @@ Starting values, all here.
 | `FIT_LAST` | 10 | events in a fit check |
 | `CATCH_UP` | 15 | events read to catch up |
 | `FIT_MISFITS` | 4 | misfits in a fit check that call for a split |
+| `CHILD_MAX` | 298 | characters of an item line that can go under a group's head |
 
 ## `stream.md`
 
@@ -186,6 +187,19 @@ Only this line holds the version; the check reads it. `unset` would mean nobody 
 
 Before adding markers to several items at once, compare the size of `company/state.md` with its byte budget (`schemas/boot-set.md`). Add those that fit, in list order, and tell the CEO in one line how many were left out. `company/todo.md` has no such budget.
 
+## Groups in the waiting list
+
+In "Waiting on the CEO" of `company/state.md`, two or more top-level items of one open stream sit under one generated parent, the head. A script does it, never the model: every writing command of `streams.py` (`index` alone is enough), also `tag` with nothing to tag. `check-streams.py` only warns that the groups are out of date.
+
+`- ACME-A9 [normal] {wait}: **Beta launch**: (due 2026-03) (since 2026-03-10)`
+
+- **Head.** No text after the title, no owner, never a stream marker. Title: the stream's title without `*` and `:`, else the slug. Urgency: the highest of its children. Due: the latest of its children by the last day of the period, as written; none when no child has one. Since: the day the head was made. Code: the next A code, `next_action` moves past it. A `{wait}` line of this shape is a head when its title is a stream's, or all its children are of one stream; any other parent is hand-made and never touched.
+- **Member.** The one stream of the item's marker (merged followed); without a marker, the one stream that lists `item:<code>` under `## To tag`. The stream must be open.
+- **What moves.** A top-level `{ok}`, `{do}` or `{decide}` line with a since marker, with no children and no lines under it, at most `CHILD_MAX` characters. Never a scheduled task's line. An item that needs its own children leaves the group: it goes back to top level with them under it.
+- **Changes.** A child that is no longer a member goes back to top level. A head with fewer than two children, of a stream that is not open, or second of its stream, is dissolved. A moved line changes only by its two spaces of indent. A head with other lines in its block is left alone.
+- **Budget.** A stream is grouped only if `company/state.md` stays within its byte budget; else its items stay loose and a note says so. A file already over it never grows, and keeps its groups. `tag` groups before it adds markers, so a marker never takes a group's room.
+- **Order.** In `company/pending-order.md` the head takes the place of its first ranked child; the children of a dissolved head take its place.
+
 ## Opening, and proposals
 
 Open only with the CEO's OK on that stream, when:
@@ -224,7 +238,7 @@ The CEO can close a stream at any time by saying so. The group proposes to close
 - When a new open item or a new decision is on its subject, the CoS proposes to reopen it. Only the CEO's OK or direct request does: `streams.py reopen <slug> --text T`, same slug and history, one dated event. Never a merged one.
 - A no is noted with `streams.py refuse reopen <slug> --words W` and not repeated without a newer item or decision.
 
-Closing never changes waiting items. Markers and records that name a closed stream are valid. A marker reads as no stream and needs no event when the item closes; the CoS drops it when it next rewrites the line.
+Closing changes no waiting item: it only loosens their group, and reopening groups them again. Markers and records that name a closed stream are valid. A marker reads as no stream and needs no event when the item closes; the CoS drops it when it next rewrites the line.
 
 ## Merging and splitting
 
@@ -259,11 +273,11 @@ It writes nothing else: it never reopens, and makes no merge, split, marker, ite
 
 ## Check
 
-`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check-streams.py"` from the hq root, before a commit that touches `streams/`, adds or removes a marked item, or records a decision. Every writing command of `streams.py` runs it. It compares with the last commit (`--base <ref>`) and prints:
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check-streams.py"` from the hq root, before a commit that touches `streams/`, adds or removes a marked item, or records a decision. Every writing command of `streams.py` runs it, after updating the groups of the waiting list. It compares with the last commit (`--base <ref>`) and prints:
 
 - `problem:` a file or name that breaks this schema; an event in two diaries of a family; a family that lost more event lines than it gained; a stream part on a scheduled task's line; under `## To tag`, a line that is not `- topic:<slug>` or `- item:<code>`, a duplicate, an empty section, one that is not last or appears twice; a marked item closed with no new event line in its family (a moved line is not new);
-- `warning:` a new record with no `Stream` line; an open stream whose `line_as_of` is older than the `updated` of a topic card linked to it; an index over `INDEX_MAX`;
-- `note:` how many ids are still listed under `## To tag` (run `streams.py tag`); how many new outcomes belong to no stream; a proposal group is due (`Last proposals` is `PROPOSAL_DAYS` old, or `none` with a stream or an unfiled fact).
+- `warning:` a new record with no `Stream` line; an open stream whose `line_as_of` is older than the `updated` of a topic card linked to it; an index over `INDEX_MAX`; groups of the waiting list out of date (run `streams.py index`);
+- `note:` how many ids are still listed under `## To tag` (run `streams.py tag`); how many new outcomes belong to no stream; a proposal group is due (`Last proposals` is `PROPOSAL_DAYS` old, or `none` with a stream or an unfiled fact); a stream's items left loose for the budget.
 
 It never blocks. Fix the problems in the same commit.
 

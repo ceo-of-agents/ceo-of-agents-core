@@ -43,6 +43,10 @@ a note and only the static checks run.
 When a group of proposals is due it says so in a note; streams.py group gives
 what the group needs.
 
+group_plan() plans the groups of the waiting list ("Groups in the waiting
+list"): the check only warns when they are out of date, and notes a group left
+loose for the budget of company/state.md. streams.py writes them.
+
 Prints one line per problem, warning or note and a last line
 "verdict: ok" or "verdict: N problem(s)". Changes nothing on disk and exits 0,
 except exit 2 for a bad argument. Needs only the standard library; with PyYAML
@@ -126,6 +130,17 @@ MARKER_RE = re.compile(
     r"(?:\s*\[escalate: holding\])?(?:;? history in \S+)?\s*$")
 # What ends the text of the line a front end writes for a scheduled task, before its markers.
 SCHEDULED_RE = re.compile(r", see company/scheduled/[^\s()/]+\.md(?: \(due [^()]*\))?\s*$")
+URGENCIES = ("low", "normal", "high")
+# A generated head: nothing after the bold title but the due and since markers.
+HEAD_RE = re.compile(r"^- (?P<code>[A-Za-z0-9]+-A\d+) \[(?P<urgency>high|normal|low)\] \{wait\}: \*\*(?P<title>[^*:]+)\*\*: "
+                     r"(?:\(due (?P<due>[^()]*)\) )?\(since (?P<since>\d{4}-\d{2}-\d{2})\)\s*$")
+MOVABLE_RE = re.compile(r"^- [A-Za-z0-9]+-[AD]\d+ \[(?:high|normal|low)\] \{(?:ok|do|decide)\}: ")
+CHILD_RE = re.compile(r"^  - [A-Za-z0-9]+-[AD]\d+\b")
+DUE_RE = re.compile(r"\(due ([^()]*)\) \(since ")
+PERIOD_RE = re.compile(r"^(\d{4})(?:-(\d{2})(?:-(\d{2}))?|-Q([1-4]))?$")
+RANK_RE = re.compile(r"^- ([A-Za-z0-9]+-[ADT]\d+)( \(by (?:ceo|cos)\))?\s*$")
+WAITING = "## Waiting on the CEO"
+CHILD_MAX = 298  # characters of a line that two more spaces keep within 300
 SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 MINIMUM_RE = re.compile(r"^Minimum app version for stream markers: `([^`]*)`", re.M)
 VERSION_RE = re.compile(r"^\d+(?:\.\d+)+$")
@@ -550,7 +565,7 @@ def duplicate_problems(streams):
 
 
 def check_streams_dir(root):
-    """(streams, problems, warnings); streams: {slug: {status, merged_into, split_from, line_as_of, events, to_tag}}."""
+    """(streams, problems, warnings); streams: {slug: {title, status, merged_into, split_from, line_as_of, events, to_tag}}."""
     folder = root / "streams"
     streams, pages, problems, warnings, refused = {}, {}, [], [], {}
     if not folder.is_dir():
@@ -559,7 +574,7 @@ def check_streams_dir(root):
         if not path.is_dir() or path.name.startswith(".") or not any(path.iterdir()):  # git keeps no empty folder
             continue
         slug, where = path.name, f"streams/{path.name}"
-        streams[slug] = {"status": None, "merged_into": None, "split_from": None, "line_as_of": None, "events": [], "to_tag": []}
+        streams[slug] = {"title": None, "status": None, "merged_into": None, "split_from": None, "line_as_of": None, "events": [], "to_tag": []}
         pages[slug] = None
         if not SLUG_RE.match(slug) or slug == "none":
             problems.append(f"{where}: the folder name is not a valid slug")
@@ -572,6 +587,7 @@ def check_streams_dir(root):
             problems.extend(f"{where}/stream.md: {item}" for item in page_problems(text))
             front, body = split_card(text)
             if front is not None:
+                streams[slug]["title"] = front.get("title")
                 streams[slug]["status"] = front.get("status")
                 for field in ("merged_into", "split_from"):
                     value = front.get(field)
@@ -609,7 +625,7 @@ def parse_items(text):
     """Item lines of the sections that matter: {section, code, line, parts}. section
     is "open" (Waiting on the CEO, todo Open), "decisions" (Open decisions) or "done";
     parts are the stream parts of the trailing marker, scheduled says the line is one a
-    front end writes for a scheduled task."""
+    front end writes for a scheduled task, head that it has the shape of a group's head."""
     items, section = [], None
     for number, line in enumerate(text.splitlines(), 1):
         if line.startswith("## "):
@@ -624,12 +640,18 @@ def parse_items(text):
         if section is None or not (line.startswith("- ") or line.startswith("  - ")):
             continue
         code = ITEM_RE.match(line)
-        marker = MARKER_RE.search(line)
-        parts = [p.strip() for p in marker.group(1).split(";")] if marker else []
-        parts = [p for p in parts if re.match(r"stream\b", p)]
+        parts, scheduled = marker_of(line)
         items.append({"section": section, "code": code.group(1) if code else None, "line": number, "parts": parts,
-                      "scheduled": bool(marker and SCHEDULED_RE.search(line[:marker.start()]))})
+                      "scheduled": scheduled, "head": bool(HEAD_RE.match(line))})
     return items
+
+
+def marker_of(line):
+    """(stream parts of the trailing marker, True on the line of a scheduled task)."""
+    marker = MARKER_RE.search(line)
+    parts = [p.strip() for p in marker.group(1).split(";")] if marker else []
+    return ([p for p in parts if re.match(r"stream\b", p)],
+            bool(marker and SCHEDULED_RE.search(line[:marker.start()])))
 
 
 def part_slug(part):
@@ -648,7 +670,7 @@ def filed_items(streams, texts):
     found, still_open = {}, set()
     for rel, text in texts:
         for item in parse_items(text):
-            if item["section"] != "open":
+            if item["section"] != "open" or item["head"]:
                 continue
             key = item["code"] or (rel, item["line"])
             still_open.add(key)
@@ -798,7 +820,7 @@ def base_problems(root, ref, streams):
         old = parse_items(git(root, "show", f"{ref}:./{rel}") or "")
         base_codes.update(i["code"] for i in old if i["code"])
         for item in old:
-            if item["section"] == "open" and item["code"]:
+            if item["section"] == "open" and item["code"] and not item["head"]:
                 slugs = list(filter(None, map(part_slug, item["parts"])))
                 before.extend((slug, item["code"]) for slug in slugs)
                 if not slugs:
@@ -811,7 +833,7 @@ def base_problems(root, ref, streams):
             codes_now.add(item["code"])
             if item["section"] == "open":
                 still_open.add(item["code"])
-                if item["code"] not in base_codes and re.search(r"-[AD]\d+$", item["code"]):
+                if item["code"] not in base_codes and not item["head"] and re.search(r"-[AD]\d+$", item["code"]):
                     promoted.update(family[s] for s in map(part_slug, item["parts"]) if s in family)
 
     old_lines = {}
@@ -876,6 +898,281 @@ def base_problems(root, ref, streams):
         if unfiled:
             notes.append(f"{len(unfiled)} outcome(s) since {ref} belong to no stream")
     return out, warnings, notes
+
+
+# Groups in the waiting list
+
+def group_title(streams, slug):
+    """The title of a stream's head: no '*' or ':', the slug when nothing is left."""
+    title = streams[slug]["title"]
+    title = " ".join(title.replace("*", "").replace(":", "").split()) if isinstance(title, str) else ""
+    return title or slug
+
+
+def member_of(streams, line):
+    """The stream an item line belongs to (marker, else "## To tag"), or None."""
+    parts, _ = marker_of(line)
+    if parts:
+        slug = part_slug(parts[0]) if len(parts) == 1 else None
+        return resolve(streams, slug) if slug in streams else None
+    code = ITEM_RE.match(line)
+    found = {resolve(streams, s) for s, info in streams.items() if code and f"item:{code.group(1)}" in info["to_tag"]}
+    return found.pop() if len(found) == 1 else None
+
+
+def head_stream(streams, block):
+    """The stream a block's top line is the head of, or None when it is no head."""
+    head = HEAD_RE.match(block[0])
+    if not head:
+        return None
+    kids = [member_of(streams, x[2:]) for x in block[1:] if CHILD_RE.match(x)]
+    if kids and kids[0] and kids.count(kids[0]) == len(kids):
+        return kids[0]
+    found = {resolve(streams, s) for s in streams if group_title(streams, s) == head.group("title")}
+    return min(found, key=lambda s: (streams[s]["status"] != "open", s not in kids, s)) if found else None
+
+
+def due_end(value):
+    """The last day of a due period, or None."""
+    match = PERIOD_RE.match(value)
+    if not match:
+        return None
+    year, month, day, quarter = match.groups()
+    try:
+        if day:
+            return dt.date(int(year), int(month), int(day))
+        month = int(month) if month else 3 * int(quarter or 4)
+        return dt.date(int(year) + month // 12, month % 12 + 1, 1) - dt.timedelta(days=1)
+    except ValueError:
+        return None
+
+
+def head_line(code, title, children, since, eol):
+    """The head of these child lines: the highest urgency, the latest due date."""
+    urgency, due, latest = "low", None, None
+    for line in children:
+        found = re.search(r"\[(high|normal|low)\]", line)
+        urgency = max(urgency, found.group(1) if found else "normal", key=URGENCIES.index)
+        dues = DUE_RE.findall(line)
+        end = due_end(dues[-1]) if dues else None
+        if end and (latest is None or end > latest):
+            due, latest = dues[-1], end
+    due = f"(due {due}) " if due else ""
+    return f"- {code} [{urgency}] {{wait}}: **{title}**: {due}(since {since}){eol}"
+
+
+def to_blocks(lines):
+    """The lines of a section: a list item with the indented lines under it is a
+    list of lines, anything else a string."""
+    nodes, number = [], 0
+    while number < len(lines):
+        if not lines[number].startswith("- "):
+            nodes.append(lines[number])
+            number += 1
+            continue
+        end = number + 1
+        for at in range(number + 1, len(lines)):
+            if lines[at].strip():
+                if lines[at][0] not in " \t":
+                    break
+                end = at + 1
+        nodes.append(lines[number:end])
+        number = end
+    return nodes
+
+
+def block_lines(nodes):
+    return [x for node in nodes for x in ([node] if isinstance(node, str) else node)]
+
+
+def heads_of(text):
+    """{code: (title, child codes)} of the head-shaped lines of the waiting list."""
+    out, lines = {}, text.split("\n")
+    for node in to_blocks(lines):
+        head = None if isinstance(node, str) else HEAD_RE.match(node[0])
+        if head:
+            codes = [ITEM_RE.match(x).group(1) for x in node[1:] if CHILD_RE.match(x)]
+            out[head.group("code")] = (head.group("title"), codes)
+    return out
+
+
+def rank_plan(text, before, after, today):
+    """pending-order.md after the groups changed; before and after are heads_of()."""
+    front, _ = split_card(text)
+    if (front or {}).get("schema") != "pending-order/1":
+        return text
+    lines = text.split("\n")
+
+    def ranked():
+        return {m.group(1): i for i, m in enumerate(map(RANK_RE.match, lines)) if m}
+
+    for code, (_, children) in before.items():  # a head that goes: its children take its place
+        at = ranked().get(code)
+        if code in after or at is None:
+            continue
+        by, eol = RANK_RE.match(lines[at]).group(2) or "", "\r" if lines[at].endswith("\r") else ""
+        lines[at:at + 1] = [f"- {x}{by}{eol}" for x in children if x not in ranked()]
+    for code, (_, children) in after.items():
+        found = sorted(i for c, i in ranked().items() if c in children)
+        if not found:
+            continue
+        if code not in ranked():  # the head takes the place of its first ranked member
+            first = found.pop(0)
+            lines[first] = lines[first].replace(RANK_RE.match(lines[first]).group(1), code, 1)
+        for at in reversed(found):
+            del lines[at]
+    if "\n".join(lines) == text:
+        return text
+    return re.sub(r"^(last_updated:[ \t]*)[^\r\n]*", rf"\g<1>{today.isoformat()}", "\n".join(lines), count=1, flags=re.M)
+
+
+def group_plan(root, today):
+    """({path: new text}, notes) that bring the groups of the waiting list up to
+    date (schemas/stream.md, "Groups in the waiting list"). Writes nothing."""
+    state = root / "company" / "state.md"
+    if not (root / "streams").is_dir() or not state.is_file():
+        return {}, []
+    try:
+        text = state.read_bytes().decode("utf-8")
+    except (OSError, UnicodeError):
+        return {}, []
+    lines = text.split("\n")
+    front_end = next((i for i, x in enumerate(lines[1:], 1) if x.rstrip() == "---"), 0)
+    if lines[0].rstrip() != "---" or not front_end:
+        return {}, []
+    front = "\n".join(lines[1:front_end])
+    org = re.search(r"""^org_id:[ \t]*["']?([A-Za-z0-9]+)["']?[ \t]*(?:#.*)?\r?$""", front, re.M)
+    counter = [i for i in range(1, front_end) if re.match(r"next_action:[ \t]*\d+[ \t]*(?:#.*)?\r?$", lines[i])]
+    at = [i for i, x in enumerate(lines) if x.rstrip() == WAITING]
+    if not org or not counter or len(at) != 1:
+        return {}, []
+    counter, start = counter[0], at[0] + 1
+    end = next((i for i in range(start, len(lines)) if lines[i].startswith("## ")), len(lines))
+    org, eol = org.group(1), "\r" if lines[at[0]].endswith("\r") else ""
+    streams = check_streams_dir(root)[0]
+    used = [int(n) for n in re.findall(rf"\b{org}-A(\d+)\b", text)]
+    stored = int(re.search(r"\d+", lines[counter]).group())
+    code_number = max([stored] + [n + 1 for n in used])
+    nodes = to_blocks(lines[start:end])
+    notes = []
+
+    def is_open(slug):
+        return slug in streams and streams[slug]["status"] == "open"
+
+    def position(node):
+        return next(i for i, x in enumerate(nodes) if x is node)
+
+    def assemble():
+        out = lines[:start] + block_lines(nodes) + lines[end:]
+        if created:
+            out[counter] = re.sub(r"\d+", str(code_number), out[counter], count=1)
+        return "\n".join(out)
+
+    def size():
+        return len(assemble().encode("utf-8"))
+
+    created = False
+
+    # 1. Shrink.
+    heads, blocked = {}, set()
+    for node in [x for x in nodes if not isinstance(x, str)]:
+        slug = head_stream(streams, node)
+        if slug is None:
+            continue
+        if not all(CHILD_RE.match(x) for x in node[1:]):
+            blocked.add(slug)  # hand-edited: left as it is
+            continue
+        keep = is_open(slug) and slug not in heads
+        stay, leave = [], []
+        for child in node[1:]:
+            stays = keep and member_of(streams, child[2:]) == slug and not marker_of(child)[1]
+            (stay if stays else leave).append(child)
+        back = [[child[2:]] for child in leave]
+        where = position(node)
+        if keep:
+            node[1:] = stay
+            nodes[where + 1:where + 1] = back
+            heads[slug] = node
+        else:
+            nodes[where:where + 1] = back
+
+    def movable(node):
+        if isinstance(node, str) or len(node) != 1 or not MOVABLE_RE.match(node[0]):
+            return None
+        line = node[0].rstrip("\r")
+        marker = MARKER_RE.search(line)
+        if not marker or not marker.group(0).startswith("(since ") or marker_of(line)[1] or len(line) > CHILD_MAX:
+            return None
+        slug = member_of(streams, line)
+        return slug if is_open(slug) and slug not in blocked else None
+
+    # 2. Refresh, 3. grow, 4. drop the groups of one; dropping one frees room, so go round again.
+    limit = 0
+    while True:
+        for slug, head in heads.items():
+            match = HEAD_RE.match(head[0])
+            line = head_line(match.group("code"), group_title(streams, slug), head[1:], match.group("since"), eol)
+            if line != head[0]:
+                before, previous = size(), head[0]
+                head[0] = line
+                if before <= STATE_MAX < size():
+                    head[0] = previous
+        limit = limit or max(STATE_MAX, len(text.encode("utf-8")), size())  # an already larger file does not grow
+        notes, loose = [], {}
+        for node in nodes:
+            slug = movable(node)
+            if slug:
+                loose.setdefault(slug, []).append(node)
+        where = {slug: position(found[0]) for slug, found in loose.items()}
+        for slug in sorted(loose, key=lambda s: min(where[s], position(heads[s]) if s in heads else where[s])):
+            head, found = heads.get(slug), loose[slug]
+            if head is None and len(found) < 2:
+                continue
+            children = (head[1:] if head else []) + [f"  {node[0]}" for node in found]
+            old, was = list(nodes), (code_number, created)
+            title = group_title(streams, slug)
+            if head is None:
+                code, since = f"{org}-A{code_number}", today.isoformat()
+                code_number, created = code_number + 1, True
+                new = []
+                nodes[position(found[0])] = new
+            else:
+                match = HEAD_RE.match(head[0])
+                code, since, new = match.group("code"), match.group("since"), head
+            kept = list(new)
+            new[:] = [head_line(code, title, children, since, eol)] + children
+            nodes[:] = [x for x in nodes if not any(x is node for node in found)]
+            if size() > limit:
+                nodes[:], new[:], (code_number, created) = old, kept, was
+                notes.append(f"the items of {title} stay loose: grouping them would put company/state.md "
+                             f"over {STATE_MAX} bytes")
+                continue
+            heads[slug] = new
+        single = [slug for slug, head in heads.items() if len(head) < 3]
+        if not single:
+            break
+        for slug in single:
+            head = heads.pop(slug)
+            where_head = position(head)
+            nodes[where_head:where_head + 1] = [[child[2:]] for child in head[1:]]
+            if not any(not isinstance(x, str) for x in nodes):
+                nodes.insert(where_head, [f"- none{eol}"])
+
+    planned = assemble()
+    if planned == text:
+        return {}, notes
+    changes = {"company/state.md": planned}
+    order = root / "company" / "pending-order.md"
+    if order.is_file():
+        try:
+            old = order.read_bytes().decode("utf-8")
+        except (OSError, UnicodeError):
+            old = None
+        if old is not None:
+            new = rank_plan(old, heads_of(text), heads_of(planned), today)
+            if new != old:
+                changes["company/pending-order.md"] = new
+    return changes, notes
 
 
 # The weekly group
@@ -946,6 +1243,10 @@ def check_hq(root, ref, today=None):
     due = due_note(root, streams, today)
     if due:
         notes.append(due)
+    changes, loose = group_plan(root, today)
+    if changes:
+        warnings.append("the groups of the waiting list are out of date: run streams.py index")
+    notes.extend(loose)
     return problems, warnings, notes
 
 
