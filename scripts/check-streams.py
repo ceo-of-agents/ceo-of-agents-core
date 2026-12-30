@@ -23,6 +23,9 @@ Reads streams/ and checks it against schemas/stream.md:
 - a decision record with "- Stream: <slug>" names an existing stream and some
   diary points to the record ("- Stream: none" is valid);
 - a topic card names only existing streams;
+- state.md, when a stream has one, follows its format, has read no more events than
+  the diary holds, and cites only events it has read; a note says when the state
+  of an open stream is due for a rebuild (streams.py state);
 - "## To tag", when a page has it, is its last section, not empty, and holds one
   "- topic:<slug>" or "- item:<code>" per line, each once; ids still listed
   there are counted in one note;
@@ -57,6 +60,7 @@ STATE_MAX the budget of company/state.md in schemas/boot-set.md;
 scripts/ci/check_streams.py keeps them in sync and tests the rules.
 """
 import datetime as dt
+import hashlib
 import importlib.util
 import re
 import subprocess
@@ -74,6 +78,8 @@ app_version, version_tuple = threads.app_version, threads.version_tuple
 
 SCHEMA_FILE = Path(__file__).resolve().parents[1] / "schemas" / "stream.md"
 PAGE_SCHEMA = "stream/1"
+STATE_SCHEMA = "stream-state/1"
+STATE_SECTIONS = ("Summary", "Where it stands", "Open questions", "Marked items")
 STATUSES = ("open", "closed")
 SECTIONS = ("Open", "Closed")
 KINDS = ("decision", "done", "delivery", "result", "position", "fact")
@@ -109,9 +115,18 @@ FIT_EVERY = 10
 FIT_LAST = 10
 CATCH_UP = 15
 FIT_MISFITS = 4
+STATE_FILE_MAX = 4096
+STATE_LINE_MAX = 300
+STATE_SUMMARY = 5
+STATE_STANDS = 3
+STATE_MARKED = 10
+STATE_BEHIND = 5
 STATE_MAX = 8192  # bytes of company/state.md, schemas/boot-set.md
 
 EVENT_RE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) (" + "|".join(KINDS) + r"): (.+?)(?: \(see ([^\s()]+)\))?$")
+CITED_RE = re.compile(r"(\d{4}-\d{2}-\d{2}) (" + "|".join(KINDS) + r")")
+CITES_RE = re.compile(r"\((" + CITED_RE.pattern.replace("(", "(?:") + r"(?:, " + CITED_RE.pattern.replace("(", "(?:") + r")*)\)$")
+MARKED_RE = re.compile(r"^.+ \([A-Za-z0-9]+-[ADT]\d+\)$")
 OPEN_LINE_RE = re.compile(r"^- \[(.+?)\]\(([A-Za-z0-9_-]+)/stream\.md\): ([^|]+) \| ([^|]+) \| ([^|]+)$")
 CLOSED_LINE_RE = re.compile(r"^- \[(.+?)\]\(([A-Za-z0-9_-]+)/stream\.md\)$")
 REFUSED_RE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) (?:merge with (\S+)|split|reopen): \S.*$")
@@ -391,6 +406,122 @@ def parse_events(text):
     return events, problems
 
 
+# The derived state
+
+def events_id(events):
+    """The fingerprint of diary lines, newest first."""
+    return hashlib.sha1("\n".join(e["raw"] for e in events).encode("utf-8")).hexdigest()[:8]
+
+
+def split_state(text):
+    """(frontmatter or None, {section: [texts of its list lines]}, problems of the shape)."""
+    front, body = split_card(text)
+    if front is None:
+        return None, {}, ["no readable frontmatter"]
+    out, sections, headings, name = [], {}, [], None
+    if not re.search(r"^# \S", body, re.M):
+        out.append("no H1")
+    for line in body.splitlines():
+        if line.startswith("## "):
+            name = line[3:].strip()
+            headings.append(name)
+            sections.setdefault(name, [])
+        elif name and line.startswith("- "):
+            sections[name].append(line[2:].rstrip())
+        elif name and line.strip():
+            out.append(f"{name}: {line!r} is not a list line")
+    if tuple(headings) != STATE_SECTIONS:
+        out.append(f"the sections must be {', '.join(STATE_SECTIONS)}, in this order")
+    return front, sections, out
+
+
+def watermark(front):
+    """(events_read, events_id) of a state, or None when they are not valid."""
+    count, ident = str(front.get("events_read")), str(front.get("events_id"))
+    return (int(count), ident) if re.fullmatch(r"\d{1,6}", count) and re.fullmatch(r"[0-9a-f]{8}", ident) else None
+
+
+def state_problems(text, events):
+    """Problems of one state.md, as a list of strings; events are those of the diary."""
+    front, sections, out = split_state(text)
+    if front is None:
+        return out
+    if front.get("schema") != STATE_SCHEMA:
+        return [f"schema is {front.get('schema')!r}, expected {STATE_SCHEMA}"]
+    size = len(text.encode("utf-8"))
+    if size > STATE_FILE_MAX:
+        out.append(f"{size} bytes, at most {STATE_FILE_MAX}")
+    if parse_date(front.get("as_of")) is None:
+        out.append("as_of must be a YYYY-MM-DD date")
+    mark = watermark(front)
+    if mark is None:
+        out.append("events_read must be a number and events_id 8 hexadecimal characters")
+    elif mark[0] > len(events):
+        out.append(f"events_read is {mark[0]} but the diary has {len(events)} events: rebuild it")
+    for name, limit in (("Summary", STATE_SUMMARY), ("Where it stands", STATE_STANDS), ("Open questions", None),
+                        ("Marked items", STATE_MARKED)):
+        lines = sections.get(name)
+        if lines is None:
+            continue
+        optional = name in ("Open questions", "Marked items")
+        if not lines or (not optional and "none" in lines):
+            out.append(f"{name} is empty" + (": write '- none'" if optional else ""))
+        if limit and len(lines) > limit:
+            out.append(f"{name} has {len(lines)} lines, at most {limit}")
+        for line in lines:
+            if len(line) + 2 > STATE_LINE_MAX:
+                out.append(f"{name}: a line is {len(line) + 2} characters, at most {STATE_LINE_MAX}")
+            if name == "Marked items":
+                if line != "none" and not MARKED_RE.match(line):
+                    out.append(f"{name}: {line!r} is not '<title> (<code>)'")
+            elif CODE_RE.search(line):
+                out.append(f"{name}: a line holds a code")
+    if mark and mark[0] and state_reads(mark, events):
+        known = {(e["date"], e["kind"]) for e in events[len(events) - mark[0]:]}
+        cited = sections.get("Summary", []) + sections.get("Where it stands", [])[1:]
+        for line in cited + [x for x in sections.get("Open questions", []) if x != "none"]:
+            found = CITES_RE.search(line)
+            if not found:
+                out.append(f"{line!r} does not end with its events, '(<YYYY-MM-DD> <kind>)'")
+                continue
+            for day, kind in CITED_RE.findall(found.group(1)):
+                if (parse_date(day), kind) not in known:
+                    out.append(f"it cites {day} {kind}, which is no event it has read")
+    return out
+
+
+def state_reads(mark, events):
+    """Whether the oldest events of the diary are still the ones the state read."""
+    count, ident = mark
+    return count <= len(events) and events_id(events[len(events) - count:]) == ident
+
+
+def state_status(text, events, line):
+    """(kind, number of new events). kind: "none" (no state), "whole" (broken, or lines it read
+    changed: only a rebuild from the whole diary is right), "behind", "line" (only the line of the
+    page changed) or "current"."""
+    if text is None:
+        return "none", len(events)
+    front, sections, broken = split_state(text)
+    mark = watermark(front) if front is not None and not broken else None
+    if mark is None or front.get("schema") != STATE_SCHEMA or not state_reads(mark, events):
+        return "whole", len(events)
+    if len(events) > mark[0]:
+        return "behind", len(events) - mark[0]
+    return ("current" if sections["Where it stands"][:1] == [line] else "line"), 0
+
+
+def state_notes(streams):
+    """Open streams whose state is due for a rebuild; one with no state is never due."""
+    out = []
+    for slug, info in sorted(streams.items()):
+        kind, new = info.get("state") or ("none", 0)
+        if info["status"] == "open" and (kind == "whole" or (kind == "behind" and new >= STATE_BEHIND)):
+            why = f"{new} events behind" if kind == "behind" else "no longer built on its diary"
+            out.append(f"streams/{slug}/state.md is {why}: streams.py state {slug}")
+    return out
+
+
 def missing_references(root, events):
     """Problems for hq paths that exist neither in the hq nor under archive/."""
     out = []
@@ -591,6 +722,12 @@ def check_streams_dir(root):
         newest = max((e["date"] for e in events if e["date"]), default=None)
         if line_as_of and newest and line_as_of < newest:
             problems.append(f"{where}/stream.md: line_as_of {line_as_of} is older than the newest event {newest}: check the line")
+        state = path / "state.md"
+        if state.is_file():
+            text = read(state)
+            problems.extend(f"{where}/state.md: {item}" for item in state_problems(text, events))
+            front = split_card(read(page))[0] if page.is_file() else None
+            streams[slug]["state"] = state_status(text, events, (front or {}).get("line"))
     problems.extend(link_problems(streams, refused))
     problems.extend(duplicate_problems(streams))
     index = folder / "README.md"
@@ -943,6 +1080,7 @@ def check_hq(root, ref, today=None):
     listed = sum(len(info["to_tag"]) for info in streams.values())
     if listed:
         notes.append(f'{listed} id(s) still listed under "## To tag": streams.py tag')
+    notes.extend(state_notes(streams))
     due = due_note(root, streams, today)
     if due:
         notes.append(due)

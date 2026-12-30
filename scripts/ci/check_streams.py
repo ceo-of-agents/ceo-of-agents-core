@@ -26,7 +26,10 @@ Rules:
   with the subjects found so far, the estimate, the output bound, a cut answer,
   no proposal, more than are shown first. find: accents, closed streams, weights.
   "## To tag": its format, the tag command, merge, split and how readers count
-  the listed cards and items. All of it also without PyYAML.
+  the listed cards and items. state: the schema example is current on the other two,
+  each rule of the format, what a rebuild reads after a new, a back-dated and a
+  corrected event, a diary that changed meanwhile, and a merge or a split that
+  removes it. All of it also without PyYAML.
 """
 import hashlib
 import importlib.util
@@ -45,6 +48,7 @@ SCRIPT = ROOT / "scripts" / "check-streams.py"
 WRITER = ROOT / "scripts" / "streams.py"
 TEMPLATE = ROOT / "templates" / "instance" / "streams" / "README.md"
 SKILL = ROOT / "skills" / "streams" / "SKILL.md"
+CATCH_UP = SKILL.with_name("catch-up.md")
 ABOUT = "The first public beta: price and testers; not the paid version."
 QUESTION = "Is the beta ready for its first users?"
 TODAY = "2026-03-10"
@@ -199,13 +203,18 @@ def schema_sync(errors):
         errors.append(f"skills/streams/SKILL.md is {SKILL.stat().st_size} bytes, at most {script.SKILL_MAX}")
     skill = SKILL.read_text(encoding="utf-8")
     for pattern, names in ((r"at least (\d+) facts on (\d+) days", ("OPEN_FACTS", "OPEN_DAYS")),
-                           (r"top (\d+) events", ("CATCH_UP",)), (r"a noun, 1 to (\d+) words", ("TITLE_WORDS",)),
+                           (r"a noun, 1 to (\d+) words", ("TITLE_WORDS",)),
                            (r"finds (\d+) or more events", ("FIT_MISFITS",)), (r"over (\d+) open", ("SOFT_OPEN",)),
                            (r"show (\d+) first", ("SHOWN_FIRST",))):
         found = [m.groups() for m in re.finditer(pattern, skill)]
         want = tuple(str(getattr(script, n)) for n in names)
         if found != [want]:
             errors.append(f"skills/streams/SKILL.md must state {', '.join(names)} as {want} once: found {found}")
+    text_up = CATCH_UP.read_text(encoding="utf-8")
+    for pattern, want in ((r"top (\d+) events", script.CATCH_UP), (r"`summary`: at most (\d+) lines", script.STATE_SUMMARY),
+                          (r"`stands`: at most (\d+) lines", script.STATE_STANDS - 1)):
+        if re.findall(pattern, text_up) != [str(want)]:
+            errors.append(f"skills/streams/catch-up.md must state {want} once for {pattern!r}")
     kinds = tuple(re.findall(r"^\| `([a-z]+)` \| (?!`stream)[^|]+\| [^|]+\|$", text, re.M))
     if kinds != script.KINDS:
         errors.append(f"event kinds in schemas/stream.md {kinds} differ from the script {script.KINDS}")
@@ -228,6 +237,14 @@ def schema_sync(errors):
     errors.extend(f"schemas/stream.md page example: {x}" for x in script.page_problems(pages[0]))
     events, problems = script.parse_events(diaries[0])
     errors.extend(f"schemas/stream.md events example: {x}" for x in problems)
+    states = re.findall(r"```markdown\n(---\nschema: stream-state/1.*?)```", text, re.S)
+    if len(states) != 1:
+        errors.append("schemas/stream.md: expected one state example")
+    for example in states:
+        errors.extend(f"schemas/stream.md state example: {x}" for x in script.state_problems(example, events))
+        kind, _ = script.state_status(example, events, script.split_card(pages[0])[0]["line"])
+        if kind != "current":
+            errors.append(f"schemas/stream.md state example: it reads as {kind!r} on the page and diary examples")
     for path in (SCHEMA, SKILL):
         body = path.read_text(encoding="utf-8")
         for banned in ("dormant", "status: active"):
@@ -1341,6 +1358,120 @@ def taken_slug(errors, w):
         errors.append(f"{w.label}writer taken slug: exit {code}:\n{out}")
 
 
+STAND = "You chose a flat price; the store listing is next."
+CITED = "(2026-02-20 done)"
+
+
+def state_file(events=(OLD_EVENT,), summary=(f"The test accounts came first. {CITED}",), stands=(STAND,),
+               questions=("none",), marked=("none",), read=None, ident=None):
+    ident = ident or hashlib.sha1("\n".join(events).encode()).hexdigest()[:8]
+    sections = zip(("Summary", "Where it stands", "Open questions", "Marked items"), (summary, stands, questions, marked))
+    return (f'---\nschema: stream-state/1\nas_of: 2026-03-04\nevents_read: {len(events) if read is None else read}\n'
+            f'events_id: "{ident}"\n---\n\n# State: Beta launch\n'
+            + "".join(f"\n## {name}\n\n" + "".join(f"- {x}\n" for x in lines) for name, lines in sections))
+
+
+def state_check_cases(c):
+    """The format of state.md, and when the check asks for a rebuild."""
+    where = "streams/beta-launch/state.md"
+
+    def case(name, text, *want, events=None, present=(), absent=(), **changes):
+        files = hq(**dict({where: text}, **(stream(events=events, **changes) if events or changes else {})))
+        c.check(f"state: {name}", files, want=want, present=present, absent=absent)
+
+    case("valid", state_file(), absent=("state.md",))
+    case("marked and a question", state_file(questions=(f"Who tests? {CITED}",), marked=("Listing (ACME-A1)",)))
+    case("schema", state_file().replace("stream-state/1", "stream-state/2"), "schema is")
+    case("no frontmatter", "# State\n", "no readable frontmatter")
+    case("as_of", state_file().replace("as_of: 2026-03-04", "as_of: soon"), "as_of must be")
+    case("watermark", state_file(read="many"), "events_read must be a number")
+    case("too many read", state_file(read=2), "events_read is 2 but the diary has 1")
+    case("section missing", state_file().replace("## Open questions", "## Questions"), "the sections must be")
+    case("no H1", state_file().replace("# State: Beta launch", ""), "no H1")
+    case("prose", state_file() + "Some words.\n", "is not a list line")
+    case("empty section", state_file(questions=()), "Open questions is empty")
+    case("empty summary", state_file(summary=("none",)), "Summary is empty", "does not end with its events")
+    case("long summary", state_file(summary=(f"One. {CITED}",) * 6), "Summary has 6 lines, at most 5")
+    case("long stand", state_file(stands=(STAND,) + (f"One. {CITED}",) * 3), "Where it stands has 4 lines, at most 3")
+    case("many marked", state_file(marked=("X (ACME-A1)",) * 11), "Marked items has 11 lines, at most 10")
+    case("bad marked", state_file(marked=("ACME-A1 the listing",)), "is not '<title> (<code>)'")
+    case("code", state_file(summary=(f"ACME-A1 is open. {CITED}",)), "a line holds a code")
+    case("long line", state_file(summary=("x" * 290 + f" {CITED}",)), "a line is")
+    case("big file", state_file(questions=tuple(f"{n} " + "\u00e9" * 250 + f" {CITED}" for n in range(8))), "bytes, at most 4096")
+    case("no citation", state_file(summary=("The accounts came first.",)), "does not end with its events")
+    case("unknown citation", state_file(summary=("It came. (2026-02-20 done, 2026-02-21 fact)",)), "it cites 2026-02-21 fact")
+    case("empty diary", state_file(events=(), summary=("You asked for a launch.",)), events=diary("- none"))
+    new = [f"- 2026-03-0{n} done: Step {n}." for n in (4, 3, 2, 1)] + ["- 2026-02-27 done: Step 0."]
+    due = "note: streams/beta-launch/state.md is"
+    case("4 behind", state_file(), events=diary(*new[1:], OLD_EVENT), absent=(due,))
+    case("5 behind", state_file(), events=diary(*new, OLD_EVENT), present=(f"{due} 5 events behind: streams.py state beta-launch",))
+    case("corrected line", state_file(), events=diary(OLD_EVENT.replace("ready", "open")), present=(f"{due} no longer built on its diary",))
+    case("back-dated", state_file(), events=diary(OLD_EVENT, "- 2026-02-18 done: Older."), present=(f"{due} no longer built",))
+    c.check("state: closed is never due", hq(**{where: state_file(), "streams/README.md": index(("- none",), (closed_row(),))},
+            **stream(events=diary(*new, OLD_EVENT), status="closed", closed="2026-03-04")), absent=(due,))
+
+
+def state_writer_cases(errors, env, label):
+    """streams.py state: what it prints, what it writes, what it refuses."""
+    where, note = "streams/beta-launch/state.md", ("note", "beta-launch", "--kind", "done")
+    with tempfile.TemporaryDirectory() as tmp:
+        w = Writer(errors, Path(tmp), env, label, hq(item(text="**Approve ACME-A9 listing**: now"), item("ACME-A2", marker="")))
+
+        def show(name, *present, absent=()):
+            before = snapshot(w.root)
+            code, out = w.cli("state", "beta-launch")
+            if code or snapshot(w.root) != before or not all(x in out for x in present) or any(x in out for x in absent):
+                errors.append(f"{label}state shows {name!r}: exit {code}:\n{out}")
+            return re.search(r"^read: (\S+)$", out, re.M).group(1)
+
+        def answer(read, summary=f"It's begun. {CITED}", **extra):
+            return json.dumps(dict({"read": read, "summary": [summary], "stands": [], "questions": []}, **extra))
+
+        def write_state(name, text, present=()):
+            w.ok(name, "state", "beta-launch", "--from", "-", text=text, present=present)
+
+        read = show("none", "state: none yet", OLD_EVENT, "- Approve listing (ACME-A1)", absent=("ACME-A2", "State so far"))
+        write_state("state written", answer(read, questions=[f"Who tests? {CITED}"]), (f"wrote: {where}",))
+        w.expect("state content", where, "events_read: 1\n", f"as_of: {TODAY}", f"## Where it stands\n\n- {STAND}\n",
+                 f"- Who tests? {CITED}", "## Marked items\n\n- Approve listing (ACME-A1)\n")
+        show("current", "state: current", "State so far:", "last event: 2026-02-20 done", "newest first:\n- none")
+        for name, text, fragment in (
+                ("not JSON", "{", "not valid JSON"), ("a list", "[]", "must be an object"), ("extra key", answer(read, line="x"), "must be an object"),
+                ("text for a list", answer(read, stands="x"), "stands must be a list"), ("no summary", answer(read, summary=""), "is missing or empty"),
+                ("a code", answer(read, f"ACME-A1 waits. {CITED}"), "holds a code"), ("no event", answer(read, "It began."), "does not end"),
+                ("another read", answer("00000000"), "the diary is not the one"), ("too much", answer(read, stands=[f"x {CITED}"] * 3), "at most 3")):
+            w.refused(f"state {name}", "state", "beta-launch", "--from", "-", text=text, fragment=fragment)
+        w.refused("state of nothing", "state", "nope")
+
+        w.ok("new event", *note, "--text", "The copy is approved.", "--line-unchanged")
+        w.refused("state of an older diary", "state", "beta-launch", "--from", "-", text=answer(read), fragment="run state")
+        read = show("behind", "state: behind, 1 new", "State so far:", f"New events, newest first:\n- {TODAY} done: The copy is approved.\n",
+                    absent=(f"\n{OLD_EVENT}",))
+        write_state("state rebuilt", answer(read, f"The copy is approved. ({TODAY} done)"))
+        w.ok("line only", "line", "beta-launch", "--line", "You wait for the store.")
+        read = show("line", "state: the line changed, no new event", "State so far:")
+        write_state("state after a line", answer(read))
+        w.expect("state line", where, "- You wait for the store.\n")
+        w.ok("back-dated", *note, "--text", "An older step.", "--date", "2026-02-10", "--line-unchanged")
+        read = show("whole", "state: rebuild it from the whole diary", OLD_EVENT, "- 2026-02-10 done: An older step.", absent=("State so far",))
+        write_state("state after a back-dated event", answer(read))
+        event = "event:beta-launch:" + hashlib.sha1(OLD_EVENT.encode()).hexdigest()[:8]
+        split = proposal("Store page", facts=[event], split_from="beta-launch", split_text="The page started.",
+                         split_text_from="You split the store page out.")
+        w.ok("split removes the state", "open", "--from", "-", text=as_json(split), present=(f"{where} (removed)",))
+        write_state("state after a split", answer(show("after a split", "state: none yet"), f"The copy is approved. ({TODAY} done)"))
+        w.ok("merge removes the state", "merge", "beta-launch", "--into", "store-page", "--text", "One subject.",
+             present=(f"{where} (removed)",))
+        if (w.root / where).exists():
+            errors.append(f"{label}state: a merged stream keeps its state")
+    many = hq(*(item(f"ACME-A{n}", text=f"**Step {n}**: go") for n in range(1, 13)))
+    with tempfile.TemporaryDirectory() as tmp:
+        w = Writer(errors, Path(tmp), env, label, many)
+        read = hashlib.sha1(OLD_EVENT.encode()).hexdigest()[:8]
+        w.ok("many marked", "state", "beta-launch", "--from", "-", present=("2 more marked items",),
+             text=json.dumps({"read": read, "summary": [f"It began. {CITED}"]}))
+
+
 EMPTY = {"streams/README.md": index(open_=("- none",)), "company/state.md": state()}
 
 
@@ -1604,6 +1735,8 @@ def main():
             git_cases(errors, cases)
             writer_cases(errors, env, label)
             scheduled_item_cases(errors, env, label)
+            state_check_cases(cases)
+            state_writer_cases(errors, env, label)
     script.threads.yaml = loader
     for error in errors:
         print(f"error: {error}")

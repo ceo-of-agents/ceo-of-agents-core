@@ -10,6 +10,7 @@ The chief of staff (CoS) owns streams (`streams` skill) and writes them with `sc
 streams/README.md        the one index
 streams/<slug>/stream.md  where the CEO stands (the page)
 streams/<slug>/events.md  what happened, one line per event (the diary)
+streams/<slug>/state.md   the fuller picture, rebuilt from the diary (optional)
 ```
 
 `<slug>` matches `^[a-z0-9](?:[a-z0-9-]{0,58}[a-z0-9])?$`, as a topic slug, and is never `none`. Aim for `SLUG_AIM` characters at most. It is never renamed or reused. A document with no department goes in the stream's folder as `YYYY-MM-DD-<slug>.md` (others: `schemas/document.md`).
@@ -50,6 +51,12 @@ Starting values, all here.
 | `FIT_LAST` | 10 | events in a fit check |
 | `CATCH_UP` | 15 | events read to catch up |
 | `FIT_MISFITS` | 4 | misfits in a fit check that call for a split |
+| `STATE_FILE_MAX` | 4096 | bytes of a `state.md` |
+| `STATE_LINE_MAX` | 300 | characters of one of its lines |
+| `STATE_SUMMARY` | 5 | lines of its Summary |
+| `STATE_STANDS` | 3 | lines of its Where it stands |
+| `STATE_MARKED` | 10 | items under its Marked items |
+| `STATE_BEHIND` | 5 | new events after which the check asks for a rebuild |
 
 ## `stream.md`
 
@@ -144,6 +151,62 @@ Pattern: `^- (\d{4}-\d{2}-\d{2}) (decision|done|delivery|result|position|fact): 
 - When the line of a linked topic, or an item with a marker, changes in a way that changes the answer, that is an event.
 - A line checked with nothing to record: `streams.py line <slug> (--line "<answer>" | --line-unchanged)` sets `line_as_of` and `updated`, as after a catch up.
 - A stream with no events is not flagged or closed for that.
+
+## `state.md`
+
+Optional: the picture the one `line` has no room for. It is derived from the diary, never a second source of truth: a stream without one is valid, and it can be deleted and rebuilt at any time.
+
+```markdown
+---
+schema: stream-state/1
+as_of: 2026-03-04
+events_read: 4
+events_id: "160630fa"
+---
+
+# State: Beta launch
+
+## Summary
+
+- The beta needs a price, a store listing and testers. (2026-03-02 delivery, 2026-02-20 done)
+- The store reviews new apps in two days, so the listing sets the date. (2026-02-24 fact)
+
+## Where it stands
+
+- Not yet; you chose a flat price and the store listing is next.
+- The store copy waits for you to read it. (2026-03-02 delivery)
+
+## Open questions
+
+- Who are the first testers? (2026-02-20 done)
+
+## Marked items
+
+- Approve the listing (ACME-A1)
+```
+
+| Part | Rule |
+|---|---|
+| `as_of` | The day it was built |
+| `events_read` | How many diary lines it was built from: the oldest ones |
+| `events_id` | The first 8 characters of the SHA-1 of those lines, newest first, joined by a line break. A back-dated event or a corrected line changes what was read without changing the count; this shows it |
+| Summary | 1 to `STATE_SUMMARY` lines, aim for 3: what the stream is about and how it got here |
+| Where it stands | 1 to `STATE_STANDS` lines. The first is `line` of the page, word for word |
+| Open questions | What is unknown or undecided, one line each, or `- none` |
+| Marked items | The open items that name the stream or are under `## To tag`, `- <title> (<code>)`, the first `STATE_MARKED`, or `- none`. As they were on `as_of`: what waits now is in the pending list |
+
+The four sections, in this order, hold only list lines of at most `STATE_LINE_MAX` characters; the file at most `STATE_FILE_MAX` bytes. Every line of Summary, Where it stands (after the first) and Open questions ends with the events it rests on, `(<date> <kind>)` or `(<date> <kind>, <date> <kind>)`, all of them in the diary; not when the diary is empty. No codes outside Marked items. The text follows the language and voice of CEO-facing lines (`schemas/state.md`).
+
+**Rebuilding.** `streams.py state <slug>` writes nothing. It says how the state stands and prints what a rebuild reads:
+
+- `current`: nothing to do;
+- `behind`: the state so far and only the new events. The state is written again whole;
+- `the line changed`: the state so far, no event;
+- `rebuild it from the whole diary`, or `none yet`: all the events. Never reuse the old text here: a line it read was corrected, back-dated or moved.
+
+It also prints `read: <id>`. `streams.py state <slug> --from <file>` takes `{"read": "<id>", "summary": [...], "stands": [...], "questions": [...]}` and writes the rest itself: the watermark, the first line of Where it stands and the marked items (`stands` holds only the lines after the first). It refuses when the diary changed since that `read`, so no event is ever counted as read when it was not.
+
+When to rebuild: the CEO asks to catch up; before drafting an item for the stream, when it is behind; in the weekly brief, for an open stream whose state is `STATE_BEHIND` or more events behind or no longer built on its diary (the check prints a note). Never by hand: a CEO who disagrees sets a `position` or corrects a diary line, and the next rebuild picks it up. A command that moves events out of a diary removes its `state.md`.
 
 ## Filing
 
@@ -249,7 +312,7 @@ Chat is the normal way to open, close and ask; a front end need not show streams
 - **Create.** It may offer proposed streams with title and `line` (and `question`, since this is a proposal), `SHOWN_FIRST` first. For each ticked one only, it writes `stream.md` (`status: open`), `events.md` and its line under `## Open`. The topic cards and open items of the proposal go under `## To tag` in `stream.md`. Only when `streams/README.md` exists, never over an existing folder, following this schema: events only for things that happened, each dated that day, with references that exist; `- none` if none. A topic card gives no event.
 - **Close.** Exactly the changes of a close in "Closing and reopening", keeping the `line`.
 
-It writes nothing else: it never reopens, and makes no merge, split, marker, item, card, record or delete. If the index does not follow this format, it leaves it alone. It never commits: the CoS does, after the check. Saving those writes, the CoS has a worker run `streams.py tag --app-line '<session line>'` (or `--terminal`), and rewrite the text of a front end's close event in the language of CEO-facing lines (`schemas/state.md`) when it differs. Unticked proposals leave no trace.
+It writes nothing else: it never writes a `state.md` (it may show one, with its `as_of` date), never reopens, and makes no merge, split, marker, item, card, record or delete. If the index does not follow this format, it leaves it alone. It never commits: the CoS does, after the check. Saving those writes, the CoS has a worker run `streams.py tag --app-line '<session line>'` (or `--terminal`), and rewrite the text of a front end's close event in the language of CEO-facing lines (`schemas/state.md`) when it differs. Unticked proposals leave no trace.
 
 ## Other files that name a stream
 
@@ -261,9 +324,9 @@ It writes nothing else: it never reopens, and makes no merge, split, marker, ite
 
 `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check-streams.py"` from the hq root, before a commit that touches `streams/`, adds or removes a marked item, or records a decision. Every writing command of `streams.py` runs it. It compares with the last commit (`--base <ref>`) and prints:
 
-- `problem:` a file or name that breaks this schema; an event in two diaries of a family; a family that lost more event lines than it gained; a stream part on a scheduled task's line; under `## To tag`, a line that is not `- topic:<slug>` or `- item:<code>`, a duplicate, an empty section, one that is not last or appears twice; a marked item closed with no new event line in its family (a moved line is not new);
+- `problem:` a file or name that breaks this schema; an event in two diaries of a family; a family that lost more event lines than it gained; a stream part on a scheduled task's line; under `## To tag`, a line that is not `- topic:<slug>` or `- item:<code>`, a duplicate, an empty section, one that is not last or appears twice; a `state.md` that breaks its format, says it read more events than the diary holds, or cites an event that is not in it; a marked item closed with no new event line in its family (a moved line is not new);
 - `warning:` a new record with no `Stream` line; an open stream whose `line_as_of` is older than the `updated` of a topic card linked to it; an index over `INDEX_MAX`;
-- `note:` how many ids are still listed under `## To tag` (run `streams.py tag`); how many new outcomes belong to no stream; a proposal group is due (`Last proposals` is `PROPOSAL_DAYS` old, or `none` with a stream or an unfiled fact).
+- `note:` the `state.md` of an open stream is due for a rebuild (`STATE_BEHIND` or more new events, or a diary that changed under it); how many ids are still listed under `## To tag` (run `streams.py tag`); how many new outcomes belong to no stream; a proposal group is due (`Last proposals` is `PROPOSAL_DAYS` old, or `none` with a stream or an unfiled fact).
 
 It never blocks. Fix the problems in the same commit.
 

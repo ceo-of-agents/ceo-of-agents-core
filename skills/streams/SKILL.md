@@ -37,7 +37,7 @@ A new item's since marker gets `stream <slug>` only if the app guard allows, nev
 
 ## Catch up
 
-Read the page, top 15 events, marked items; answer in 3-6 lines: `line`, last change, what waits on the CEO. Next commit, and after a stale line warning: `line <slug> (--line "<answer>" | --line-unchanged)`.
+Also before drafting an item of a stream: follow `${CLAUDE_PLUGIN_ROOT}/skills/streams/catch-up.md`. After a stale line warning: `line <slug> (--line "<answer>" | --line-unchanged)`.
 
 ## Open, close, merge, split
 
@@ -48,7 +48,7 @@ Read `${CLAUDE_PLUGIN_ROOT}/schemas/stream.md` now. Only on the CEO's OK or ask.
 - `close <slug> --text T [--line L]`, `reopen <slug> --text T`, `merge <a> --into <b> --text T`
 - Split (`open` with split fields): only when the CEO asks, or a fit check finds 4 or more events that do not help answer. Work and its estimate, or rules and delivery, are one subject; size is no reason.
 
-Writes go in worker briefs; you run only `list`, `find`, `group`, `open --show`, `check-streams.py`. Closing never touches waiting items. One commit per merge or split.
+Writes go in worker briefs; you run only `list`, `find`, `group`, `open --show`, `state <slug>`, `check-streams.py`. Closing never touches waiting items. One commit per merge or split.
 
 ## Proposals
 

@@ -43,7 +43,7 @@ Every file this skill writes in the hq is written by a `worker` (one tier down, 
    - Reasoning session: vague or strategic; propose a conversation first and record only what comes out of it.
    - Later: does not fit now; park it as a low-urgency item rather than dropping it.
    State the route in one short line, then execute. Do not ask for OKs the gate table does not require.
-   Name the stream, one or none (`streams` skill, Route), in the brief.
+   Name the stream, one or none (`streams` skill, Route), in the brief. Before drafting an item or a card for a stream, read where it stands (same skill, Catch up).
    A department task or a decision about work in a registered repo also gets its issue (see "Issue route"), unless one already exists.
    Held work: when you open an issue or a follow-up and do not route it in this turn (cost, priority, capacity), add `- <ORG_ID>-A<n> [urgency] {ok}: **<title>**: start <issue or task>, <who would do it> (due <due>) (since YYYY-MM-DD)` to "Waiting on the CEO" in the same turn and increment `next_action`. When the owner is known (the department you route it to, or `cos`), end the line with `(due <due>) (since YYYY-MM-DD; by <owner>)`; omit it when unknown (`${CLAUDE_PLUGIN_ROOT}/schemas/state.md`, "Owner marker"). The CEO's OK starts it; work already routed and running gets no item.
 
