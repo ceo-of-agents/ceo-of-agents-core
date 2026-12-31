@@ -367,10 +367,12 @@ def card_cases(errors):
 
 
 def streams_field_cases(errors):
-    """The optional streams field: a list of distinct slugs, with and without PyYAML."""
-    wanted = "streams must be a list"
+    """The optional streams field: `none` or a list of distinct slugs, with and without PyYAML."""
+    wanted = "streams"
     cases = [("one slug", "[beta-launch]", False), ("two slugs", "[beta-launch, hiring]", False),
              ("empty list", "[]", False), ("not a list", "beta-launch", True),
+             ("no stream", "none", False), ("list of none", "[none]", True), ("none and a slug", "[hiring, none]", True),
+             ("empty value", "", True),
              ("bad slug", "[Beta Launch]", True), ("repeated slug", "[hiring, hiring]", True),
              ("slug over 60", "[" + "a" * 61 + "]", True)]
     loader = script.yaml
@@ -381,6 +383,8 @@ def streams_field_cases(errors):
                 found = script.card_problems("price-for-the-beta", card(streams=value))
                 if any(wanted in item for item in found) is not flagged or (not flagged and found):
                     errors.append(f"streams case {name!r} (yaml {mode is not None}): got {found}")
+                if "none" in value and flagged and not any("says 'streams: none'" in i for i in found):
+                    errors.append(f"streams case {name!r}: it does not say to write 'streams: none': {found}")
     finally:
         script.yaml = loader
 

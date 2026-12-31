@@ -61,6 +61,8 @@ HOOK_SCRIPT = ".claude/hooks/department-bash-guard.py"
 WORKER_HOOK_SCRIPT = ".claude/hooks/department-worker-guard.py"
 COMPACT_SCRIPT = ".claude/hooks/compact-memory.py"
 COMPACT_HOOKS = (("PreCompact", "auto|manual", "precompact"), ("SessionStart", "compact", "restore"))
+STREAM_SCRIPT = ".claude/hooks/commit-stream-check.py"
+STREAM_EVENTS = ("PostToolUse", "PostToolUseFailure")
 STOP_WORDS = {"the", "a", "an", "of", "and", "or", "in", "to", "for", "with", "that", "on", "by", "at", "from", "as"}
 ARTICLES = {"the", "a", "an"}
 VAGUE = {"anything", "everything", "something", "any", "all"}
@@ -966,6 +968,7 @@ def department_files(ctx, values):
         files[HOOK_SCRIPT] = read_text(ROOT / "scripts" / "department-bash-guard.py")
         files[WORKER_HOOK_SCRIPT] = read_text(ROOT / "scripts" / "department-worker-guard.py")
     files[COMPACT_SCRIPT] = read_text(ROOT / "scripts" / "compact-memory.py")  # every org: the hq stays the memory on compaction
+    files[STREAM_SCRIPT] = read_text(ROOT / "scripts" / "commit-stream-check.py")  # every org: silent without streams/
     return files
 
 
@@ -1006,29 +1009,43 @@ def plugin_key():
     return "%s@%s" % (plugin["name"], market["name"]), plugin["version"]
 
 
+def hook_command(script, args, fallback):
+    path = '"${CLAUDE_PROJECT_DIR}/%s"' % script
+    return "python3 %s%s || python %s%s || exit %d" % (path, args, path, args, fallback)
+
+
 def compact_command(mode):
-    path = '"${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py"'
-    return "python3 %s %s || python %s %s || exit 1" % (path, mode, path, mode)
+    return hook_command(COMPACT_SCRIPT, " " + mode, 1)
 
 
-def add_compact_hooks(settings):
-    """Add the two compaction hooks (templates/migration 213): each only if absent, an older command is replaced."""
+def stream_command():
+    return hook_command(STREAM_SCRIPT, "", 0)
+
+
+def framework_hooks():
+    """(event, matcher, script, command, timeout) of every hook every hq has."""
+    compact = [(event, matcher, COMPACT_SCRIPT, compact_command(mode), 10) for event, matcher, mode in COMPACT_HOOKS]
+    return compact + [(event, "Bash|PowerShell", STREAM_SCRIPT, stream_command(), 30) for event in STREAM_EVENTS]
+
+
+def add_hooks(settings):
+    """Add the framework hooks: each only if absent, an older command is replaced, every other hook is kept."""
     hooks = settings.get("hooks")
     if not isinstance(hooks, dict):
         hooks = settings["hooks"] = {}
-    for event, matcher, mode in COMPACT_HOOKS:
+    for event, matcher, script, command, timeout in framework_hooks():
         entries = hooks.get(event)
         if not isinstance(entries, list):
             entries = hooks[event] = []
-        command = compact_command(mode)
+        name = script.rsplit("/", 1)[-1]
         found = False
         for entry in entries:
             for hook in (entry.get("hooks") or []) if isinstance(entry, dict) else []:
-                if isinstance(hook, dict) and "compact-memory.py" in str(hook.get("command", "")):
+                if isinstance(hook, dict) and name in str(hook.get("command", "")):
                     found = True
                     hook["command"] = command
         if not found:
-            entries.append({"matcher": matcher, "hooks": [{"type": "command", "command": command, "timeout": 10}]})
+            entries.append({"matcher": matcher, "hooks": [{"type": "command", "command": command, "timeout": timeout}]})
 
 
 def settings_file(ctx, existing, key):
@@ -1047,7 +1064,7 @@ def settings_file(ctx, existing, key):
     elif isinstance(attribution, dict):
         settings["attribution"] = {"commit": attribution["commit"], "pr": attribution["pr"]}
     merged = pr.merge(settings, org_data(ctx), pr.load_groups(), pr.load_retired())
-    add_compact_hooks(merged)
+    add_hooks(merged)
     return json.dumps(merged, indent=2, ensure_ascii=False) + "\n"
 
 
@@ -1214,14 +1231,16 @@ def self_checks(ctx, files, values, items, settings_text, errors, policy_files):
             errors.append(".claude/settings.json: permissions.allow must hold %s exactly once" % pr.SKILL_RULE)
         if set(allow) & set(ask):
             errors.append(".claude/settings.json: a rule is in both allow and ask")
-        for event, matcher, mode in COMPACT_HOOKS:
+        for event, matcher, script, command, timeout in framework_hooks():
+            name = script.rsplit("/", 1)[-1]
             n = sum(1 for e in settings.get("hooks", {}).get(event, []) for h in e.get("hooks", [])
-                    if "compact-memory.py" in h.get("command", "") and e.get("matcher") == matcher and h.get("command") == compact_command(mode))
+                    if name in h.get("command", "") and e.get("matcher") == matcher and h.get("command") == command)
             if n != 1:
-                errors.append(".claude/settings.json: the %s compaction hook must be present exactly once" % event)
-        if COMPACT_SCRIPT not in files:
-            errors.append("%s is missing" % COMPACT_SCRIPT)
-        done.append(".claude/settings.json parses as JSON; Skill rule once; no rule in allow and ask; both compaction hooks once")
+                errors.append(".claude/settings.json: the %s hook for %s must be present exactly once" % (event, name))
+        for script in (COMPACT_SCRIPT, STREAM_SCRIPT):
+            if script not in files:
+                errors.append("%s is missing" % script)
+        done.append(".claude/settings.json parses as JSON; Skill rule once; no rule in allow and ask; both compaction hooks and both stream check hooks once")
     except ValueError as exc:
         errors.append(".claude/settings.json does not parse: %s" % exc)
     # state

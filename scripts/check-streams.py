@@ -2,6 +2,7 @@
 """Check an hq's streams, their index and the items that name them.
 
 Usage: python3 check-streams.py [hq-dir] [--base <git ref>] [--today YYYY-MM-DD]
+       python3 check-streams.py [hq-dir] --commit <base> <tip>
        python3 check-streams.py --app-line "<session line>"
        (default hq-dir: the current directory; default base: HEAD; default
        today: the local date)
@@ -40,8 +41,17 @@ neither. Items that had a marker and are no longer open need more new lines than
 vanished ones, unless their stream is closed now; a T item replaced by a new A or
 D item is a promotion, not an outcome; more vanished than new lines means events
 were lost. A new decision record without a Stream line is a warning; outcomes
-that belong to no stream are counted in one note. Without git or a commit this is
-a note and only the static checks run.
+that belong to no stream are counted in one note. A topic card new or changed
+since the base that names no stream (no `streams` field, or one that is neither
+a list nor `none`) is a warning; thread/1 cards, new backfill cards and cards
+listed under "## To tag" are exempt. Without git or a commit this is a note and
+only the static checks run.
+
+With --commit, it compares two commits, never the working tree, and reports only
+what base..tip changed: changed cards that name no stream, name an unknown one or
+are newer than the line of their open stream; what the comparison above finds,
+without its notes; and added decision records whose stream is unknown or has no
+event pointing to them. A tip with no streams/ has nothing to report.
 
 When a group of proposals is due it says so in a note; streams.py group gives
 what the group needs.
@@ -62,9 +72,12 @@ scripts/ci/check_streams.py keeps them in sync and tests the rules.
 import datetime as dt
 import hashlib
 import importlib.util
+import io
 import re
 import subprocess
 import sys
+import tarfile
+import tempfile
 from pathlib import Path
 from urllib.parse import unquote
 
@@ -122,6 +135,8 @@ STATE_STANDS = 3
 STATE_MARKED = 10
 STATE_BEHIND = 5
 STATE_MAX = 8192  # bytes of company/state.md, schemas/boot-set.md
+# What --commit reads of the tip.
+TIP_PATHS = ("streams", "company/threads", "company/state.md", "company/todo.md", "decisions")
 
 EVENT_RE = re.compile(r"^- (\d{4}-\d{2}-\d{2}) (" + "|".join(KINDS) + r"): (.+?)(?: \(see ([^\s()]+)\))?$")
 CITED_RE = re.compile(r"(\d{4}-\d{2}-\d{2}) (" + "|".join(KINDS) + r")")
@@ -145,7 +160,8 @@ SCHEME_RE = re.compile(r"^[A-Za-z][A-Za-z0-9+.-]*:")
 MINIMUM_RE = re.compile(r"^Minimum app version for stream markers: `([^`]*)`", re.M)
 VERSION_RE = re.compile(r"^\d+(?:\.\d+)+$")
 
-USAGE = 'usage: python3 check-streams.py [hq-dir] [--base <git ref>] [--today YYYY-MM-DD] | --app-line "<line>"'
+USAGE = ('usage: python3 check-streams.py [hq-dir] [--base <git ref>] [--today YYYY-MM-DD] '
+         '| [hq-dir] --commit <base> <tip> | --app-line "<line>"')
 
 
 def read(path):
@@ -847,10 +863,13 @@ def pointed_paths(streams):
     return {reference_path(e["ref"]) for s in streams.values() for e in s["events"] if e["ref"]}
 
 
-def record_problems(root, streams):
+def record_problems(root, streams, only=None):
+    """only: the hq paths of the records to check, all of them by default."""
     out, named = [], False
     pointed = pointed_paths(streams)
     for path in record_files(root):
+        if only is not None and f"decisions/{path.name}" not in only:
+            continue
         for value in record_streams(record_header(path)):
             if value == "none" or (value.startswith("<") and value.endswith(">")):
                 continue  # no stream, or a template placeholder
@@ -865,11 +884,15 @@ def record_problems(root, streams):
     return out, named
 
 
-def card_problems(root, streams):
+def topic_cards(root, only=None):
+    """The topic card files; only: the file names to keep."""
+    return [path for path in sorted((root / "company" / "threads").glob("*.md"))
+            if path.name != "README.md" and (only is None or path.name in only)]
+
+
+def card_problems(root, streams, only=None):
     out, named = [], False
-    for path in sorted((root / "company" / "threads").glob("*.md")):
-        if path.name == "README.md":
-            continue
+    for path in topic_cards(root, only):
         front, _ = split_card(read(path))
         for slug in (list_value((front or {}).get("streams")) or []):
             named = True
@@ -878,12 +901,10 @@ def card_problems(root, streams):
     return out, named
 
 
-def line_warnings(root, streams):
+def line_warnings(root, streams, only=None):
     """Open streams whose line was checked before a linked topic card changed."""
     newest = {}
-    for path in sorted((root / "company" / "threads").glob("*.md")):
-        if path.name == "README.md":
-            continue
+    for path in topic_cards(root, only):
         front, _ = split_card(read(path))
         updated = parse_date((front or {}).get("updated"))
         for value in (list_value((front or {}).get("streams")) or []) if updated else []:
@@ -926,9 +947,52 @@ def base_files(root, ref, folder):
     return (git(root, "ls-tree", "-r", "--name-only", ref, "--", folder) or "").splitlines()
 
 
-def base_problems(root, ref, streams):
+def changed_cards(root, ref, tip=None):
+    """{file name: is new} of the topic cards added or modified since ref, in the
+    commit tip or else in the working tree, untracked ones included."""
+    folder = "company/threads"
+    refs = [ref] if tip is None else [ref, tip]
+    names = git(root, "diff", "--relative", "--name-only", "--no-renames", "-z", *refs, "--", folder) or ""
+    if tip is None:
+        names += git(root, "ls-files", "--others", "--exclude-standard", "-z", "--", folder) or ""
+    known = set(base_files(root, ref, folder))
+    out = {}
+    for rel in filter(None, names.split("\0")):
+        parent, _, name = rel.rpartition("/")
+        if parent == folder and name.endswith(".md") and name != "README.md":
+            out[name] = rel not in known
+    return out
+
+
+def untagged_warnings(root, streams, cards):
+    """One warning naming the changed cards (from changed_cards) that name no stream."""
+    listed = {ident for info in streams.values() for ident in info["to_tag"]}
+    names = []
+    for path in topic_cards(root, cards):
+        front = split_card(read(path))[0]
+        if front is None or front.get("schema") == threads.OLD_CARD_SCHEMA:
+            continue
+        value = front.get("streams")
+        if value == "none" or list_value(value) is not None or f"topic:{path.stem}" in listed:
+            continue
+        if cards[path.name] and front.get("source") == "backfill":
+            continue
+        names.append(f"company/threads/{path.name}")
+    if not names:
+        return []
+    shown = 5
+    more = f", +{len(names) - shown} more" if len(names) > shown else ""
+    return [f"{len(names)} changed topic card(s) name no stream: {', '.join(names[:shown])}{more}: "
+            "add 'streams: [<slug>]' or 'streams: none'"]
+
+
+def base_problems(root, ref, streams, tree=None, tip=None, cards=None):
     """(problems, warnings, notes) of what changed since ref: items with a marker that
-    left the lists with no new event, lost events, and outcomes with no stream."""
+    left the lists with no new event, lost events, outcomes with no stream and changed
+    topic cards that name none. root is where git reads; tree holds the files of the
+    present state (root itself unless given) and tip is its commit, None for the
+    working tree."""
+    tree = tree or root
     before, unmarked, base_codes, still_open, codes_now, promoted = [], set(), set(), set(), set(), set()
     family = families(streams)
     for rel in ITEM_FILES:
@@ -941,7 +1005,7 @@ def base_problems(root, ref, streams):
                 if not slugs:
                     unmarked.add(item["code"])
     for rel in ITEM_FILES:
-        path = root / rel
+        path = tree / rel
         for item in parse_items(read(path)) if path.is_file() else []:
             if not item["code"]:
                 continue
@@ -996,10 +1060,12 @@ def base_problems(root, ref, streams):
                        f"add the outcome to streams/{codes[min(codes)]}/events.md")
 
     warnings, notes = [], []
-    if (root / "streams").is_dir():
+    if (tree / "streams").is_dir():
+        cards = changed_cards(root, ref, tip) if cards is None else cards
+        warnings.extend(untagged_warnings(tree, streams, cards))
         known = set(base_files(root, ref, "decisions"))
         unfiled = {code for code in unmarked if code not in still_open}
-        for path in record_files(root):
+        for path in record_files(tree):
             rel = f"decisions/{path.name}"
             if rel in known:
                 continue
@@ -1037,9 +1103,7 @@ def unfiled_facts(root, streams, today):
         date = re.search(r"^- Date:[ \t]*(\S+)", header, re.M)
         facts.append((parse_date(date.group(1)) if date else None, f"decision:{path.name[:4]}",
                       heading.group(1) if heading else path.stem))
-    for path in sorted((root / "company" / "threads").glob("*.md")):
-        if path.name == "README.md":
-            continue
+    for path in topic_cards(root):
         front, _ = split_card(read(path))
         if front and not card_filed(path.stem, front, streams):
             facts.append((parse_date(front.get("updated")), f"topic:{path.stem}", str(front.get("title") or path.stem)))
@@ -1087,6 +1151,56 @@ def check_hq(root, ref, today=None):
     return problems, warnings, notes
 
 
+def output_lines(problems, warnings, notes=()):
+    lines = [f"problem: {x}" for x in problems] + [f"warning: {x}" for x in warnings]
+    lines += [f"note: {x}" for x in notes]
+    lines.append("verdict: ok" if not problems else f"verdict: {len(problems)} problem(s)")
+    return lines
+
+
+# What some commits changed
+
+def materialise(root, tip, target):
+    """Write the TIP_PATHS of the commit tip, as files of the hq, under target.
+    False when git cannot give them."""
+    found = git(root, "ls-tree", "--name-only", tip, "--", *TIP_PATHS)
+    if not found:
+        return found is not None
+    try:
+        data = subprocess.run(["git", "-C", str(root), "archive", "--format=tar", tip, "--", *found.splitlines()],
+                              capture_output=True, check=True).stdout
+    except (OSError, subprocess.CalledProcessError):
+        return False
+    with tarfile.open(fileobj=io.BytesIO(data)) as archive:
+        for member in archive:
+            parts = member.name.split("/")
+            if not member.isfile() or member.name.startswith("/") or ".." in parts:
+                continue
+            path = target.joinpath(*parts)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(archive.extractfile(member).read())
+    return True
+
+
+def commit_report(root, base, tip):
+    """(lines to print, error) for what the commits base..tip changed."""
+    for ref in (base, tip):
+        if git(root, "rev-parse", "--verify", "--quiet", ref + "^{commit}") is None:
+            return [], f"--commit: git cannot resolve {ref!r}"
+    with tempfile.TemporaryDirectory() as tmp:
+        tree = Path(tmp)
+        if not materialise(root, tip, tree):
+            return [], f"--commit: git cannot read {tip!r}"
+        if not (tree / "streams").is_dir():
+            return output_lines([], []), None
+        streams = check_streams_dir(tree)[0]
+        cards = changed_cards(root, base, tip)
+        added = {f"decisions/{p.name}" for p in record_files(tree)} - set(base_files(root, base, "decisions"))
+        problems = card_problems(tree, streams, cards)[0] + record_problems(tree, streams, added)[0]
+        found, warnings, _ = base_problems(root, base, streams, tree, tip, cards)
+        return output_lines(problems + found, line_warnings(tree, streams, cards) + warnings), None
+
+
 def report(root, ref, today=None):
     """(lines to print, error). ref is the base ref asked for."""
     ref, note, error = base_commit(root, ref)
@@ -1095,14 +1209,11 @@ def report(root, ref, today=None):
     problems, warnings, notes = check_hq(root, ref, today)
     if note and "no streams/: nothing to check" not in notes:
         notes.append(note)
-    lines = [f"problem: {x}" for x in problems] + [f"warning: {x}" for x in warnings]
-    lines += [f"note: {x}" for x in notes]
-    lines.append("verdict: ok" if not problems else f"verdict: {len(problems)} problem(s)")
-    return lines, None
+    return output_lines(problems, warnings, notes), None
 
 
 def main(argv):
-    target, ref, today = ".", "HEAD", None
+    target, ref, today, commits = ".", "HEAD", None, None
     args = list(argv)
     while args:
         arg = args.pop(0)
@@ -1111,6 +1222,8 @@ def main(argv):
             return 0
         if arg == "--base" and args:
             ref = args.pop(0)
+        elif arg == "--commit" and len(args) >= 2:
+            commits = (args.pop(0), args.pop(0))
         elif arg == "--today" and args:
             today = parse_date(args.pop(0))
             if today is None:
@@ -1129,7 +1242,10 @@ def main(argv):
     if ref.startswith("-"):
         print(f"error: --base must be a git ref, not {ref!r}", file=sys.stderr)
         return 2
-    lines, error = report(root, ref, today)
+    if commits and any(x.startswith("-") for x in commits):
+        print(f"error: --commit needs two git refs, not {' '.join(commits)!r}", file=sys.stderr)
+        return 2
+    lines, error = commit_report(root, *commits) if commits else report(root, ref, today)
     if error:
         print(f"error: {error}", file=sys.stderr)
         return 2

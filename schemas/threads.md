@@ -68,6 +68,7 @@ line_as_of: 2026-03-04
 opened: 2026-03-02
 updated: 2026-03-04
 source: chat
+streams: none
 ---
 
 # Price for the beta
@@ -98,13 +99,13 @@ Frontmatter:
 | `updated` | date | `YYYY-MM-DD`; updated whenever the card changes; not before `opened` |
 | `resumed_from` | string | Optional. The slug of the earlier topic this one picks up (see "Fewer, broader topics"), matching the slug regex |
 | `source` | string | `chat` or `backfill` |
-| `streams` | list | Optional. Slugs of the streams the topic touches, `[<slug>, <slug>]` |
+| `streams` | list or `none` | The streams the topic touches: `[<slug>, <slug>]`, or `none`. Required when the hq has a `streams/` folder (below) |
 
 Not written any more: `state`, `closed`, `pending`, `theme`. A reader ignores them when present (an old card, or an app that wrote them).
 
 Body, in this order: H1 with the title, then `## Summary` (one to three sentences), `## Where it stands`, `## Branches` (optional; a branch enters only if it got a follow-up; form `- idea|objection|option: <one line>. Outcome: decided|dropped|open.`) and `## Links` (decision records, issues, files). There is no "Still open" section: what waits on the CEO lives only in the pending list. The body is at most 400 words.
 
-`streams` only lets a stream find its topics (`schemas/stream.md`): a topic can name none or several, and cards are never grouped by stream. A card without it, an old one included, is valid.
+`streams` only lets a stream find its topics (`schemas/stream.md`): a topic can name none or several, and cards are never grouped by stream. Write `streams: [<slug>, <slug>]` or `streams: none` (`[]` is read as `none`) on every new or changed `thread/2` card when the hq has a `streams/` folder. An old card without the field stays valid until it is changed. The app's backfill cards are written without it and get it when they are next changed. This needs no schema version change, because a reader treats a missing or unknown value as no stream.
 
 A card is never deleted. A topic has no state: it is not open, waiting or closed; the app shows it by its dates.
 

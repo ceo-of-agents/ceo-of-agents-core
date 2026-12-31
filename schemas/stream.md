@@ -317,18 +317,20 @@ It writes nothing else: it never writes a `state.md` (it may show one, with its 
 ## Other files that name a stream
 
 - Decision record: `- Stream: <slug>` or `- Stream: none` on each new record (`schemas/decision-record.md`); with a slug, a diary has an event pointing to the record.
-- Topic card: optional `streams: [<slug>]` (`schemas/threads.md`).
+- Topic card: `streams: [<slug>]` or `streams: none` on each new or changed card (`schemas/threads.md`).
 - Handoff: optional `stream: <slug>` (`schemas/handoff.md`), copied from the brief.
 
 ## Check
 
-`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check-streams.py"` from the hq root, before a commit that touches `streams/`, adds or removes a marked item, or records a decision. Every writing command of `streams.py` runs it. It compares with the last commit (`--base <ref>`) and prints:
+`python3 "${CLAUDE_PLUGIN_ROOT}/scripts/check-streams.py"` from the hq root, before every hq commit a skill makes. Every writing command of `streams.py` runs it. It compares with the last commit (`--base <ref>`) and prints:
 
 - `problem:` a file or name that breaks this schema; an event in two diaries of a family; a family that lost more event lines than it gained; a stream part on a scheduled task's line; under `## To tag`, a line that is not `- topic:<slug>` or `- item:<code>`, a duplicate, an empty section, one that is not last or appears twice; a `state.md` that breaks its format, says it read more events than the diary holds, or cites an event that is not in it; a marked item closed with no new event line in its family (a moved line is not new);
-- `warning:` a new record with no `Stream` line; an open stream whose `line_as_of` is older than the `updated` of a topic card linked to it; an index over `INDEX_MAX`;
+- `warning:` a new record with no `Stream` line; a new or changed topic card that names no stream (legacy cards, new backfill cards and cards under `## To tag` are exempt); an open stream whose `line_as_of` is older than the `updated` of a topic card linked to it; an index over `INDEX_MAX`;
 - `note:` the `state.md` of an open stream is due for a rebuild (`STATE_BEHIND` or more new events, or a diary that changed under it); how many ids are still listed under `## To tag` (run `streams.py tag`); how many new outcomes belong to no stream; a proposal group is due (`Last proposals` is `PROPOSAL_DAYS` old, or `none` with a stream or an unfiled fact).
 
 It never blocks. Fix the problems in the same commit.
+
+`check-streams.py <hq> --commit <base> <tip>` compares two commits instead, never the working tree, and reports only what `<base>..<tip>` changed: changed cards that name no stream, name an unknown one or are newer than the line of their open stream; what the comparison above finds, without its notes; and added decision records whose stream is unknown or has no event pointing to them. The hq hook `.claude/hooks/commit-stream-check.py` (`PostToolUse` and `PostToolUseFailure`) runs it after every hq commit of the CoS and passes the findings on as a warning; fix them in the next commit.
 
 ## Privacy
 

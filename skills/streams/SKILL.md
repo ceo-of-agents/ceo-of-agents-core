@@ -11,7 +11,7 @@ The CEO sees a stream's title (a noun, 1 to 4 words) and `line`; show `question`
 
 Reply in `language.chat`; files in `language.files`, CEO-facing lines as in `${CLAUDE_PLUGIN_ROOT}/schemas/state.md`. `org.status` `closed` (`org.yaml`): say it is read-only, stop.
 
-Only the CoS runs this. No `streams/`: propose `hq-version`, write nothing. Use titles, not slugs or paths.
+CoS only. No `streams/`: propose `hq-version`, write nothing. Use titles, not slugs or paths.
 
 `streams.py` is `python3 "${CLAUDE_PLUGIN_ROOT}/scripts/streams.py"`, full in briefs. On `refused:`, fix the arguments. Shell text in single quotes (`'` as `'\''`), never double.
 
@@ -71,8 +71,8 @@ With history, when the CEO or a front end asks:
 
 Commit a front end's writes with your next one; a worker runs `tag --app-line '<session line>'` (or `--terminal`), `index` if needed, and rewrites its close event in the CEO lines' language if different.
 
-Run `check-streams.py` (path in Note); fix each `problem:`. If it cannot run, commit and say `Streams check skipped: <reason>`.
+Run `check-streams.py` (path in Note); fix `problem:`, card warnings (hook's: next commit). If it cannot run, commit, say `Streams check skipped: <reason>`.
 
-Commit with notice (`hq-commit`): a line to the CEO, `docs: open stream <slug>`, the session's attribution lines, or the running skill's commit. Then `git push origin HEAD` if a remote exists.
+Commit with notice (`hq-commit`): tell the CEO, `docs: open stream <slug>`, the session's attribution lines, or the running skill's commit. Then `git push origin HEAD` with a remote.
 
 No public repo gets stream names, paths or content.

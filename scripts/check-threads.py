@@ -10,10 +10,11 @@ Reads company/threads/ and checks it against schemas/threads.md:
 - every card (company/threads/<slug>.md, not README.md) is a valid thread/2
   card: schema line, title, line (one sentence on one line, at most 160
   characters, no codes), line_as_of, opened, updated, optional resumed_from,
-  source, optional streams (a list of distinct stream slugs; whether they exist
-  is checked by check-streams.py), the body sections in order, no "Still open"
-  section, and none of the fields that are no longer written (state, closed,
-  pending, theme);
+  source, optional streams (the word `none` for a topic of no stream, or a list
+  of distinct stream slugs, `[]` included, never one holding `none`; whether
+  they exist is checked by check-streams.py, and so is a missing field on a
+  changed card), the body sections in order, no "Still open" section, and none
+  of the fields that are no longer written (state, closed, pending, theme);
 - the index README.md lists every card once, under "## YYYY-MM" headings
   (month of `opened`) newest first, as "- [<title>](<slug>.md): <opened> to
   <updated>", with no state and no theme;
@@ -216,10 +217,12 @@ def card_problems(slug, text):
     resumed = front.get("resumed_from")
     if resumed is not None and (not isinstance(resumed, str) or not SLUG_RE.match(resumed) or resumed == slug):
         out.append("resumed_from must be the slug of another topic")
-    if "streams" in front:
+    if "streams" in front and front["streams"] != "none":
         streams = list_value(front["streams"])
-        if streams is None or not all(isinstance(s, str) and SLUG_RE.match(s) for s in streams) or len(set(streams)) != len(streams):
-            out.append("streams must be a list of distinct stream slugs")
+        if streams is not None and "none" in streams:
+            out.append("a topic of no stream says 'streams: none', not a list holding none")
+        elif streams is None or not all(isinstance(s, str) and SLUG_RE.match(s) for s in streams) or len(set(streams)) != len(streams):
+            out.append("streams must be a list of distinct stream slugs, or 'none'")
     if front.get("source") not in ("chat", "backfill"):
         out.append("source must be chat or backfill")
     for field in LEGACY_FIELDS:
