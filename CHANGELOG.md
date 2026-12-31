@@ -2,6 +2,13 @@
 
 All notable changes to this plugin are recorded here. New entries are written by release-please from the Conventional Commit titles of merged pull requests (see [CONTRIBUTING.md](CONTRIBUTING.md#how-releases-happen)).
 
+## [0.54.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.53.0...v0.54.0) (2026-12-31)
+
+
+### Features
+
+* warn after an hq commit when a stream outcome was not recorded ([#265](https://github.com/ceo-of-agents/ceo-of-agents-core/issues/265)) ([8465434](https://github.com/ceo-of-agents/ceo-of-agents-core/commit/84654347bc1b48157d71c1eec385cce934ab846c))
+
 ## [0.53.0](https://github.com/ceo-of-agents/ceo-of-agents-core/compare/v0.52.0...v0.53.0) (2026-12-30)
 
 
