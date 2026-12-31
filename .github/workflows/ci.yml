@@ -102,3 +102,7 @@ jobs:
       - name: Compaction hooks
         if: ${{ !cancelled() }}
         run: python scripts/ci/check_compact_memory.py
+
+      - name: Stream check after a commit
+        if: ${{ !cancelled() }}
+        run: python scripts/ci/check_commit_hook.py

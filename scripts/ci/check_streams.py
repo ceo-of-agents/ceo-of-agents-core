@@ -17,7 +17,10 @@ Rules:
 - schemas/stream.md and the streams skill name only the statuses open and closed.
 - Behaviour on temporary hqs in git repositories: each rule flags what it should
   and nothing else, including the comparison with the base, the stale line warning,
-  the note that a proposal group is due and the title rule.
+  the note that a proposal group is due, the title rule and the changed topic
+  card that names no stream.
+- --commit: two commits are compared, never the working tree, and only what they
+  changed is reported.
 - The writer: every command gives a result that passes the check, a refused input
   changes nothing (a slug that is not one included), a note on a closed stream
   leaves it closed, a refused reopen is noted, a failed write changes nothing,
@@ -608,6 +611,122 @@ def stale_cases(errors, c):
     merged = dict(shut("old", merged_into="beta-launch", events=diary("- none")),
                   **{"streams/README.md": index(closed=(closed_row("old"),))})
     c.check("stale: card of a merged stream", hq(**merged, **linked("[old]")), present=(want,))
+
+
+CARD = "company/threads/a.md"
+UNTAGGED = "changed topic card(s) name no stream: "
+STALE = "warning: streams/beta-launch/stream.md: line_as_of 2026-03-04 is older than company/threads/a.md (2026-03-06)"
+
+
+def bare(extra="", day="2026-03-04"):
+    """A topic card; extra holds its optional frontmatter lines."""
+    return topic("Offers", day, extra)
+
+
+def untagged_cases(errors, c):
+    """The plain mode: a new or changed topic card names its stream."""
+    one = f"warning: 1 {UNTAGGED}{CARD}: add 'streams: [<slug>]' or 'streams: none'"
+    silent = (UNTAGGED,)
+    old = hq(**{CARD: bare()})
+    c.check("untagged: new card", hq(), {CARD: bare()}, present=(one, "verdict: ok"))
+    c.check("untagged: changed card", old, {CARD: bare("", "2026-03-05")}, present=(one,))
+    c.check("untagged: untouched old card", old, {"company/state.md": state()}, absent=silent)
+    for value in ("none", "[]", "[beta-launch]"):
+        c.check(f"untagged: {value}", hq(), {CARD: bare(f"streams: {value}\n")}, absent=silent)
+    for value in ("beta-launch", ""):
+        c.check(f"untagged: value {value!r}", hq(), {CARD: bare(f"streams: {value}\n")}, present=(one,))
+    backfill = bare().replace("source: chat", "source: backfill")
+    c.check("untagged: new backfill card", hq(), {CARD: backfill}, absent=silent)
+    c.check("untagged: changed backfill card", hq(**{CARD: backfill}), {CARD: backfill + "More.\n"}, present=(one,))
+    c.check("untagged: thread/1", hq(), {CARD: bare().replace("thread/2", "thread/1")}, absent=silent)
+    listed = stream(_body="\n# Beta launch\n\n## To tag\n\n- topic:a\n")
+    c.check("untagged: listed under To tag", hq(**listed), {CARD: bare()}, absent=silent)
+    c.check("untagged: no streams/", {"company/state.md": state()}, {CARD: bare()}, absent=silent)
+    c.check("untagged: README", hq(), {"company/threads/README.md": "# Topics\n"}, absent=silent)
+    many = {f"company/threads/t{n}.md": bare() for n in range(7)}
+    named = ", ".join(f"company/threads/t{n}.md" for n in range(5))
+    c.check("untagged: at most five names", hq(), many, present=(f"warning: 7 {UNTAGGED}{named}, +2 more: add",))
+
+
+def commit_cases(errors, c):
+    """--commit <base> <tip>: only what the commits changed, read from the commits."""
+    def findings(out):
+        return [x for x in out.splitlines() if x.startswith(("problem: ", "warning: ", "note: "))]
+
+    def case(name, before, after, want=(), dirty=None, folder=""):
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = Path(tmp)
+            root = repo / folder
+            git(repo, "init", "-q")
+            write(root, before)
+            commit(repo)
+            write(root, after)
+            commit(repo)
+            write(root, dirty or {})
+            kept = snapshot(repo)
+            code, out = run(root, "--commit", "HEAD~1", "HEAD", env=c.env)
+            changed = snapshot(repo) != kept
+        got = findings(out)
+        problems = sum(x.startswith("problem: ") for x in got)
+        verdict = "verdict: ok" if not problems else f"verdict: {problems} problem(s)"
+        ok = (code == 0 and not changed and len(got) == len(want) and all(any(w in x for x in got) for w in want)
+              and out.strip().splitlines()[-1] == verdict)
+        if not ok:
+            errors.append(f"{c.label}--commit case {name!r}: expected {list(want)}, got exit {code}:\n{out}")
+
+    linked = bare("streams: [beta-launch]\n", "2026-03-06")
+    untagged = f"warning: 1 {UNTAGGED}{CARD}"
+    other = {"company/state.md": state(item("ACME-A9", marker=""))}
+    case("untouched old card", hq(**{CARD: bare()}), other)
+    case("untouched stale card", hq(**{CARD: linked}), other)
+    for value in ("none", "[]", "[beta-launch]"):
+        case(f"tagged {value}", hq(), {CARD: bare(f"streams: {value}\n")})
+    case("new card with no field", hq(), {CARD: bare()}, want=(untagged,))
+    case("new backfill card", hq(), {CARD: bare().replace("source: chat", "source: backfill")})
+    case("thread/1", hq(), {CARD: bare().replace("thread/2", "thread/1")})
+    case("listed under To tag", hq(**stream(_body="\n# Beta launch\n\n## To tag\n\n- topic:a\n")), {CARD: bare()})
+    case("stale line of a changed card", hq(), {CARD: linked}, want=(STALE,))
+    case("tag added later", hq(**{CARD: bare("", "2026-03-06")}), {CARD: linked}, want=(STALE,))
+    case("unknown stream", hq(), {CARD: bare("streams: [nope]\n")}, want=(f"problem: {CARD}: unknown stream nope",))
+    case("unknown stream, old card", hq(**{CARD: bare("streams: [nope]\n")}), other)
+    case("uncommitted edits", hq(), other, dirty={CARD: linked, "decisions/0007-flat-price.md": record("nope"),
+                                                    "company/threads/b.md": bare()})
+    case("uncommitted fix", hq(), {CARD: linked}, want=(STALE,), dirty={CARD: bare("streams: none\n")})
+    broken = dict(stream("hiring", events="no H1\n- what\n", status="odd"), **{
+        "decisions/0001-x.md": record("nope"), "decisions/0002-x.md": "# 0002. Old\n- Date: 2026-03-04\n"})
+    case("old problems elsewhere", hq(**broken), other)
+    path = "decisions/0007-flat-price.md"
+    event = "- 2026-03-04 decision: You chose. (see decisions/0007-flat-price.md)"
+    case("new record with no event", hq(), {path: record()}, want=(f"problem: {path}: no event",))
+    case("new record with an event", hq(), dict(stream(events=diary(event, OLD_EVENT)), **{path: record()}))
+    case("new record, unknown stream", hq(), {path: record("nope")}, want=(f"problem: {path}: unknown stream nope",))
+    case("new record with no Stream line", hq(), {path: "# 0007. Flat price\n- Date: 2026-03-04\n"},
+         want=(f"warning: {path}: a new record needs",))
+    case("changed old record", hq(**{path: record()}), {path: record() + "More.\n"})
+    case("closed item with no event", hq(item()), {"company/state.md": state()},
+         want=("problem: ACME-A1 left the list with no new event",))
+    case("events lost", hq(**stream(events=diary(NEW_EVENT, OLD_EVENT))), stream(events=diary(OLD_EVENT)),
+         want=("problem: events were lost",))
+    case("no notes", hq(), decided(1, "2026-03-04"))
+    case("tip with no streams/", {"company/state.md": state()}, {CARD: bare()})
+    case("streams/ is new", {"company/state.md": state()}, dict(hq(), **{CARD: bare()}), want=(untagged,))
+    case("hq in a subfolder", hq(item()), {"company/state.md": state(), CARD: linked}, folder="hq",
+         want=("ACME-A1 left the list", STALE), dirty={CARD: bare("streams: none\n")})
+    case("new card in a subfolder", hq(), {CARD: bare()}, folder="hq", want=(untagged,))
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        write(root, hq())
+        code, _ = run(root, "--commit", "HEAD", "HEAD", env=c.env)
+        if code != 2:
+            errors.append(f"{c.label}--commit outside a repository: exit {code}")
+        git(root, "init", "-q")
+        commit(root)
+        for args in (("nope", "HEAD"), ("HEAD", "nope"), ("-x", "HEAD"), ("HEAD", "--output=x"), ("HEAD",)):
+            result = subprocess.run([sys.executable, str(SCRIPT), str(root), "--commit", *args], capture_output=True,
+                                    text=True, env=c.env)
+            # one ref only is a usage error
+            if result.returncode != 2 or result.stdout or ("error:" if len(args) > 1 else "usage:") not in result.stderr:
+                errors.append(f"{c.label}--commit {args}: exit {result.returncode}: {result.stdout}{result.stderr}")
 
 
 def crowd(count=13, share=(), refs=(), tails=None, closed=(), last="none"):
@@ -1731,6 +1850,8 @@ def main():
             lifecycle_cases(errors, cases)
             due_cases(errors, cases)
             stale_cases(errors, cases)
+            untagged_cases(errors, cases)
+            commit_cases(errors, cases)
             group_cases(errors, env, label)
             git_cases(errors, cases)
             writer_cases(errors, env, label)

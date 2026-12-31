@@ -129,22 +129,35 @@ def check_tree(name, hq, policies, answers):
                 fail("%s: leftover text in %s near %r" % (name, rel, text[max(0, hit.start() - 12):hit.end() + 12]))
 
 
+def wanted_hooks():
+    """(event, matcher, script name, command, timeout) of the hooks every rendered hq holds."""
+    def command(script, args, fallback):
+        path = '"${CLAUDE_PROJECT_DIR}/.claude/hooks/%s"' % script
+        return "python3 %s%s || python %s%s || exit %d" % (path, args, path, args, fallback)
+
+    out = [(event, matcher, "compact-memory.py", command("compact-memory.py", " " + mode, 1), 10)
+           for event, matcher, mode in (("PreCompact", "auto|manual", "precompact"), ("SessionStart", "compact", "restore"))]
+    return out + [(event, "Bash|PowerShell", "commit-stream-check.py", command("commit-stream-check.py", "", 0), 30)
+                  for event in ("PostToolUse", "PostToolUseFailure")]
+
+
 def check_hooks(name, hq):
-    """Every tree holds the compaction script and both hook entries; the guard script exists exactly when an agent file has Agent(."""
+    """Every tree holds the two hook scripts and their four entries; the guard script exists exactly when an agent file has Agent(."""
     hq = Path(hq)
-    script = hq / ".claude" / "hooks" / "compact-memory.py"
-    if not script.is_file() or script.read_bytes() != (ROOT / "scripts" / "compact-memory.py").read_bytes():
-        fail("%s: .claude/hooks/compact-memory.py is missing or differs from scripts/compact-memory.py" % name)
+    for script in ("compact-memory.py", "commit-stream-check.py"):
+        copy_path = hq / ".claude" / "hooks" / script
+        if not copy_path.is_file() or copy_path.read_bytes() != (ROOT / "scripts" / script).read_bytes():
+            fail("%s: .claude/hooks/%s is missing or differs from scripts/%s" % (name, script, script))
     try:
         hooks = json.loads((hq / ".claude" / "settings.json").read_text(encoding="utf-8")).get("hooks", {})
     except ValueError as exc:
         fail("%s: .claude/settings.json does not parse: %s" % (name, exc))
         return
-    for event, matcher, mode in (("PreCompact", "auto|manual", "precompact"), ("SessionStart", "compact", "restore")):
-        found = [(e.get("matcher"), h) for e in hooks.get(event, []) for h in e.get("hooks", []) if "compact-memory.py" in h.get("command", "")]
-        want = 'python3 "${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py" %s || python "${CLAUDE_PROJECT_DIR}/.claude/hooks/compact-memory.py" %s || exit 1' % (mode, mode)
-        if len(found) != 1 or found[0][0] != matcher or found[0][1].get("command") != want or found[0][1].get("timeout") != 10:
-            fail("%s: the %s hook must be present exactly once with matcher %s and the documented command" % (name, event, matcher))
+    for event, matcher, script, want, timeout in wanted_hooks():
+        found = [(e.get("matcher"), h) for e in hooks.get(event, []) for h in e.get("hooks", []) if script in h.get("command", "")]
+        if len(found) != 1 or found[0][0] != matcher or found[0][1].get("command") != want or found[0][1].get("timeout") != timeout:
+            fail("%s: the %s hook of %s must be present exactly once with matcher %s and the documented command"
+                 % (name, event, script, matcher))
     agents = hq / ".claude" / "agents"
     has_agent_tool = any(re.search(r"^tools: .*\bAgent\(", p.read_text(encoding="utf-8"), re.M) for p in agents.glob("*.md")) if agents.is_dir() else False
     for script in ("department-bash-guard.py", "department-worker-guard.py"):
@@ -253,6 +266,29 @@ def negative(tmp):
             fail("negative: the existing settings keys were not kept")
         if "enabledPlugins" not in merged:
             fail("negative: the merged settings lack enabledPlugins")
+
+    # an existing custom PostToolUse hook is kept next to the framework one, and applying the hooks again changes nothing
+    out = tmp / "neg-hooks"
+    (out / ".claude").mkdir(parents=True)
+    custom = {"matcher": "Edit", "hooks": [{"type": "command", "command": "echo custom"}]}
+    (out / ".claude" / "settings.json").write_text(json.dumps({"hooks": {"PostToolUse": [custom]}}), encoding="utf-8")
+    res = run_render(good, out)
+    if res.returncode != 0:
+        fail("negative: render into a folder with a custom hook failed: %s" % res.stderr.strip())
+    else:
+        merged = json.loads((out / ".claude" / "settings.json").read_text(encoding="utf-8"))
+        if merged["hooks"]["PostToolUse"][:1] != [custom] or len(merged["hooks"]["PostToolUse"]) != 2:
+            fail("negative: the custom PostToolUse hook must be kept, with one framework entry added")
+        check_hooks("neg-hooks", out)
+        again = copy.deepcopy(merged)
+        mod.add_hooks(again)
+        if again != merged:
+            fail("negative: adding the hooks a second time must change nothing")
+        older = copy.deepcopy(merged)
+        older["hooks"]["PostToolUse"][1]["hooks"][0]["command"] = "python3 commit-stream-check.py"
+        mod.add_hooks(older)
+        if older != merged:
+            fail("negative: an older command of a framework hook must be replaced, not added next to it")
 
     # --check writes nothing
     out = tmp / "neg-check"
