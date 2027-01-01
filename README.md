@@ -230,9 +230,9 @@ Run by a CEO, a chief of staff and five departments: engineering and product, de
 
 ### <img src="assets/logo-square.svg" width="56" height="56" align="absmiddle" alt="ceo-of-agents logo">&nbsp; [ceo-of-agents](https://github.com/ceo-of-agents)
 
-This plugin is built by its own fleet: a chief of staff and two departments, with the same structure.
+Run by a CEO, a chief of staff and four departments: engineering, design and brand, legal (advisory) and context engineering, which finds and cuts token use. They build both this plugin and the [desktop app](https://github.com/ceo-of-agents/ceo-of-agents-desktop).
 
-<img src="assets/coa-org-chart.svg" width="100%" alt="ceo-of-agents org chart: the CEO, then Giulia the chief of staff, then two departments: Mike (engineering) and Alpha (design and brand). Handoffs and decisions land as commits in hq">
+<img src="assets/coa-org-chart.png" width="100%" alt="ceo-of-agents org chart: the CEO, who decides and approves, then Giulia the chief of staff, then four departments: Mike (engineering), Alpha (design and brand), Jane (legal, advice only) and Andrej (context engineering, cuts token use). The CEO can also talk to any department directly. All work lands as commits in one git repo">
 
 ## License
 
